@@ -23,6 +23,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 | [Chinese Checkers (跳棋)](games/chinese-checkers/) | Play local, same-screen Chinese Checkers with 2–6 people. |
 | [Five in a Row (五子棋)](games/five-in-a-row/) | Play same-screen 五子棋 with two people, undo moves, and connect five to win. |
 | [Chinese Chess (中国象棋)](games/chinese-chess/) | Play same-screen Chinese Chess with legal move hints, check warnings, undo, and board rotation. |
+| [Chess Club](games/chess-club/) | Play chess with a friend or computer; customize piece shapes and whole-team colors, use hints, and learn the rules. |
 | [Name That Note!](games/name-that-note/) | Identify notes shown on a musical staff. |
 | [Play That Note!](games/play-that-note/) | Find the displayed note on a piano keyboard. |
 | [Piano Note Finder](games/piano-note-finder/) | Play one real piano note and see its name, octave, frequency and microphone level. |
@@ -31,7 +32,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
 ## Project layout
 
@@ -102,6 +103,7 @@ node scripts/test_play_that_note_microphone.cjs
 node scripts/test_find_the_pair.cjs
 node scripts/test_marble_run.cjs
 node scripts/test_chinese_chess.cjs
+node scripts/test_chess_club.cjs
 node scripts/test_little_chef_kitchen.cjs
 node scripts/test_little_print_lab.cjs
 python3 scripts/test_homepage_layout.py
