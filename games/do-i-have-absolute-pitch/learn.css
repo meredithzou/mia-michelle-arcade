@@ -160,5 +160,5 @@ details[open] summary{margin-bottom:16px}
 .pt-roadmap table th:nth-child(3),.pt-roadmap table td:nth-child(3){width:33%}
 }
 .pt-familiarize .pt-piano-reference{flex-basis:100%;margin:0;padding-top:12px;border-top:1px solid #dfd2ef;font-size:14px;line-height:1.7;color:var(--ink)}
-.guide-return{display:flex;justify-content:flex-start}
+.guide-return{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px}
 .pitch-guide-page .guide-return .arcade-return{position:static;inset:auto;z-index:auto}
