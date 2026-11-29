@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e8"><meta name="description" content="A friendly chess game for beginners and growing chess champions.">
+<title>Chess Club · Mia and Michelle's Arcade</title>
+<style>
+:root{--ink:#25394a;--muted:#687782;--paper:#f9f7f1;--card:#fffdf8;--line:#e3e4db;--green:#337c6b;--green-dark:#246453;--light:#f5e6bd;--dark:#78a796;--accent:#e9b949;--piece-outline:#243747;--board-size:min(100%, 66svh, 610px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 0% 0%,#e2efe6,transparent 42%),var(--paper);color:var(--ink);font-family:ui-rounded,"Avenir Next",system-ui,-apple-system,sans-serif;min-height:100vh}button,select{font:inherit;color:inherit}button{touch-action:manipulation;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #c18c22;outline-offset:3px}button:disabled{opacity:.44;cursor:default}
+.shell{max-width:1100px;margin:auto;padding:24px 24px 36px}.mast{display:flex;justify-content:space-between;align-items:center;margin:0 0 24px;gap:14px}.brand{display:flex;align-items:center;gap:13px}.logo{width:58px;height:58px;flex:none;border-radius:19px;display:grid;place-items:center;background:#d4e8dc;color:#34695d;border:1px solid #c4dbcf}.logo svg{width:42px;height:42px}.eyebrow{text-transform:uppercase;font-weight:800;font-size:10px;letter-spacing:2px;color:var(--green-dark)}h1{font-size:clamp(27px,5vw,40px);letter-spacing:-1.7px;line-height:1.05;margin:3px 0 0;font-weight:900}.badge{font-size:12px;letter-spacing:.2px;font-weight:750;padding:8px 12px;border:1px solid #d8e4d8;border-radius:99px;color:var(--green-dark);background:#edf5ed;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:24px;align-items:start}.play-area{min-width:0;display:flex;align-items:center;flex-direction:column}.play-block{width:100%;max-width:610px}.player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:61px;margin:8px 0;transition:background .2s,border .2s}.player.active{border:1.5px solid #7db5a0;background:#e4f2e8}.avatar{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:10px;background:#e9eee7}.avatar svg{height:31px;width:31px}.p-name{font-weight:850;font-size:14px}.p-sub{font-size:11px;color:var(--muted);margin-top:2px}.captured{margin-left:auto;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:48%;min-width:0}.captured svg{width:18px;height:23px;margin-left:-2px}.turn-dot{width:8px;height:8px;display:inline-block;background:#499f78;border-radius:100%;margin-right:5px;vertical-align:1px}.board-wrap{position:relative;overflow:hidden;border:7px solid #35594e;border-radius:15px;box-shadow:0 12px 25px #2e594d22;user-select:none;touch-action:manipulation}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1/1}.sq{border:0;border-radius:0;padding:0;min-width:0;aspect-ratio:1;background:var(--light);position:relative;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;isolation:isolate}.sq.dark{background:var(--dark)}.sq.last{background:#edd58c}.sq.dark.last{background:#adbe77}.sq.selected{background:#f8cf69;box-shadow:inset 0 0 0 3px #b67a1a}.sq.hint{box-shadow:inset 0 0 0 4px #8a5fdd}.sq.check{background:#ec8a7f}.sq.legal:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#23584963;z-index:2;pointer-events:none}.sq.capture:after{width:84%;height:84%;border:4px solid #295e517d;background:transparent}.sq svg{width:86%;height:86%;max-width:84px;max-height:84px;filter:drop-shadow(0 2px 1px #182c3c25);pointer-events:none}.coord{font-size:clamp(8px,1.8vw,12px);font-weight:850;position:absolute;z-index:3;pointer-events:none;line-height:1;color:#497667}.dark .coord{color:#f5e6bd}.rank{top:3px;left:4px}.file{bottom:3px;right:4px}.sidepanel{display:grid;gap:14px;padding-top:8px}.panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:17px;box-shadow:0 4px 13px #263c3110}.label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}.status{display:flex;gap:10px;align-items:center;padding:13px 0 0}.status-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:#e8f2e8;font-size:23px;flex:none}.status strong{font-size:20px;letter-spacing:-.4px;line-height:1.1;display:block}.status small{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.45}.mode{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.choice,.level,.tool{border:1px solid var(--line);background:#f8f8f1;border-radius:10px;font-size:13px;font-weight:770;min-height:40px;padding:7px}.choice.on,.level.on{background:#e1f0e7;border-color:#77ad9b;color:#245e52}.choice span{display:block;font-size:19px;margin-bottom:3px}.level-row{display:flex;gap:6px;margin-top:8px}.level{flex:1;min-height:34px;font-size:12px}.section-gap{margin-top:17px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.tool{display:flex;justify-content:center;align-items:center;gap:6px;background:#fffdf8}.tool:hover:not(:disabled){background:#eef4e9}.new{grid-column:1/-1;background:var(--green);border:none;color:#fff;min-height:45px;font-size:14px}.new:hover:not(:disabled){background:var(--green-dark)}.move-head{display:flex;justify-content:space-between;align-items:center}.moves{max-height:144px;overflow:auto;margin-top:10px;scrollbar-width:thin;font-size:13px;min-height:57px}.m-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:6px;align-items:center;padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums}.m-row:nth-child(odd){background:#f0f3ec}.m-row span:first-child{color:var(--muted);font-weight:650}.empty{color:var(--muted);font-size:12px;line-height:1.5;padding:8px 0}.tips{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.6}.tips strong{color:var(--ink)}.tip-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:13px;font-weight:700}.tip-toggle input{accent-color:var(--green);width:20px;height:20px}.theme-row{display:flex;gap:10px;margin-top:10px}.theme{width:28px;height:28px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #cad2ca}.theme.on{box-shadow:0 0 0 2px var(--green-dark)}.theme[data-theme=mint]{background:linear-gradient(135deg,#f5e6bd 50%,#78a796 50%)}.theme[data-theme=berry]{background:linear-gradient(135deg,#f9dfe5 50%,#ac83ae 50%)}.theme[data-theme=ocean]{background:linear-gradient(135deg,#e8eff9 50%,#769dbb 50%)}.theme[data-theme=classic]{background:linear-gradient(135deg,#f1deb8 50%,#a87b58 50%)}.foot{font-size:11px;color:var(--muted);text-align:center;margin:22px 0 0;letter-spacing:.3px}.promotion{position:fixed;inset:0;z-index:5;background:#172c3d77;display:grid;place-items:center;padding:20px}.promotion[hidden]{display:none}.modal{max-width:390px;width:100%;border-radius:20px;padding:22px;background:var(--card);box-shadow:0 15px 50px #172c3d44;text-align:center}.modal h2{margin:0;font-size:23px}.modal p{font-size:14px;color:var(--muted)}.promo-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.promo-buttons button{border:1px solid #d6e4d5;border-radius:12px;background:#e9f3e8;padding:8px 3px;font-size:11px;font-weight:800}.promo-buttons svg{width:100%;max-width:60px;display:block;margin:auto}.cancel{border:0;background:none;padding:12px;color:var(--muted);font-weight:700}.thinking{animation:pulse 1s alternate infinite}@keyframes pulse{to{opacity:.5}}
+@media(min-width:850px){.play-block{max-width:min(610px,calc(100svh - 226px));min-width:min(430px,100%)}}
+@media(max-width:849px){.shell{max-width:650px;padding:18px 15px 24px}.mast{margin-bottom:13px}.layout{grid-template-columns:1fr;gap:7px}.sidepanel{grid-template-columns:1fr 1fr;gap:10px;width:100%;padding-top:0}.status-panel{grid-column:1/-1}.history-panel,.help-panel{grid-column:span 1}.player{margin:7px 0}.panel{padding:14px}.play-block{max-width:100%}.foot{margin-top:17px}}
+@media(max-width:430px){.shell{padding:12px 10px 22px}.mast{margin-bottom:8px}.logo{width:44px;height:44px;border-radius:13px}.logo svg{width:34px;height:34px}.brand{gap:8px}.eyebrow{font-size:8px;letter-spacing:1.3px}.badge{display:none}.player{padding:7px 8px;min-height:48px}.avatar{width:30px;height:30px}.avatar svg{width:26px;height:26px}.board-wrap{border-width:5px;border-radius:11px}.sidepanel{grid-template-columns:1fr}.history-panel,.help-panel{grid-column:1/-1}.status{padding:8px 0 0}.status strong{font-size:18px}.panel{padding:12px}.sidepanel .controls-panel{order:0}.moves{max-height:110px}}
+
+.customize-btn{grid-column:1/-1;background:#f6f1fc;border-color:#e0d5ed;color:#685391;min-height:43px}.customize-btn:hover:not(:disabled){background:#eae1fa}.piece-modal{width:min(100%,520px);max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;text-align:left;padding:19px}.piece-modal h2{margin:0;font-size:23px}.piece-modal p{margin:5px 0 14px;font-size:12px;line-height:1.5}.custom-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.close-custom{border:1px solid var(--line);background:#f6f5ee;border-radius:10px;width:34px;height:34px;flex:none;font-size:22px;line-height:1}.team-row,.preset-row{display:flex;gap:5px;margin:7px 0 12px}.team-btn,.preset-btn{flex:1;min-width:0;min-height:34px;padding:5px 3px;border:1px solid var(--line);background:#f8f8f1;border-radius:9px;font-size:12px;font-weight:750}.team-btn.on,.preset-btn.on{background:#e1f0e7;border-color:#77ad9b;color:#245e52}.style-grid{margin-top:10px;display:grid;gap:4px}.style-row{display:grid;grid-template-columns:57px repeat(4,minmax(0,1fr));gap:4px;align-items:center}.style-row .kind{font-size:12px;font-weight:850}.style-title{color:var(--muted);font-size:10px;font-weight:800;text-align:center;line-height:1.1}.style-option{min-width:0;border:1px solid #e1e4da;background:#f4f3ec;border-radius:8px;padding:3px 1px;display:flex;align-items:center;justify-content:center;min-height:39px}.style-option svg{width:30px;height:33px;min-width:0}.style-option.on{border:2px solid #428a75;background:#ddf0e5;padding:2px 0}.custom-done{display:block;width:100%;margin-top:13px;border:0;border-radius:10px;background:var(--green);min-height:43px;color:white;font-weight:850}.piece-modal .label{font-size:10px}.custom-note{color:var(--muted);font-size:11px;margin-top:7px}
+@media(max-width:430px){.piece-modal{padding:14px;max-height:94dvh}.promotion#customizer{padding:8px}.style-row{grid-template-columns:48px repeat(4,minmax(0,1fr));gap:3px}.style-row .kind{font-size:11px}.style-option svg{width:25px;height:29px}.style-title{font-size:9px}.style-option{min-height:35px}}
+
+.board-style-tools{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 0 1px;flex-wrap:wrap}.board-style-toggle{border:1.5px solid #d7c7e9;border-radius:11px;background:#f6efff;color:#69499a;font-weight:850;font-size:13px;min-height:38px;padding:8px 14px;box-shadow:0 2px 4px #38295510}.board-style-toggle.on{background:#7154a2;color:white;border-color:#7154a2}.board-style-help{font-size:11px;font-weight:750;color:#73579e;line-height:1.4;text-align:center}.board-wrap.styling{border-color:#7154a2;box-shadow:0 0 0 3px #ccb6f3,0 12px 25px #2e594d22}.board-wrap.styling .sq[data-piece=true]{cursor:cell}.sq.style-target{box-shadow:inset 0 0 0 4px #9d6cdd;background:#e4cff9}.board-piece-picker{position:absolute;left:3%;right:3%;bottom:3%;z-index:5;background:#fffdf9;border:1.5px solid #ddc9f3;border-radius:14px;box-shadow:0 6px 30px #26333e55;padding:11px 12px}.board-piece-picker[hidden]{display:none}.board-picker-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:850}.board-picker-head button{border:0;background:#eeebf3;border-radius:7px;font-size:17px;width:29px;height:29px}.board-picker-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.board-pick{background:#f4f0fa;border:1px solid #ddd4e9;border-radius:10px;padding:3px 2px 5px;min-width:0;font-size:11px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:2px}.board-pick svg{width:min(100%,47px);height:47px}.board-pick.on{border:2px solid #8b66bd;background:#e8dcf8;padding:2px 1px 4px}
+@media(max-width:430px){.board-style-toggle{font-size:12px;padding:7px 11px;min-height:34px}.board-style-tools{padding-top:6px;gap:5px}.board-style-help{font-size:10px}.board-piece-picker{padding:8px}.board-pick svg{height:38px}.board-pick{font-size:10px}}
+
+.board-piece-picker.at-top{top:3%;bottom:auto}.board-picker-head .picker-done{font-size:12px;width:auto;min-width:54px;height:29px;padding:3px 8px;color:#69499a;font-weight:850}.picker-label{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-top:8px}.color-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:6px}.color-pick{min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:4px 1px;border:1px solid transparent;background:#faf8f2;border-radius:8px;font-size:9px;font-weight:700}.color-pick.on{border:1.5px solid #9b76c5;background:#eee3f8}.color-swatch{width:23px;height:23px;border-radius:50%;border:1px solid #26374766;box-shadow:inset 0 0 0 2px #ffffff30;flex:none}.color-pick.on .color-swatch{outline:2px solid #8b66bd;outline-offset:1px}.piece-modal .color-grid{margin-bottom:12px}.board-picker-choices{margin-top:5px}
+@media(max-width:500px){.color-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.color-pick{font-size:9px;padding:3px 0}.color-swatch{width:21px;height:21px}.picker-label{margin-top:6px}.board-piece-picker{padding:8px}.board-pick svg{height:34px}}
+
+/* Always-visible, in-game customization tray; no overlay or clipped colors. */
+.board-piece-picker{position:static;inset:auto;margin:8px 0 10px;padding:13px;border:2px solid #9b76c5;background:#fffdfb;box-shadow:0 4px 14px #372a5920;overflow:visible}.board-piece-picker[hidden]{display:none!important}.board-picker-head{justify-content:flex-start;gap:8px}.piece-preview{flex:none;width:48px;height:48px;background:#ebe4f6;display:grid;place-items:center;border-radius:11px}.piece-preview svg{width:45px;height:45px}.picker-heading{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.picker-heading span{font-size:14px;font-weight:850}.picker-heading small{font-size:11px;color:var(--muted);font-weight:600;line-height:1.3}.board-picker-head .picker-done{background:#7154a2;color:white;min-height:36px;min-width:64px;border-radius:9px}.board-style-toggle{min-height:42px;font-size:14px}.board-style-help{font-size:11px}.board-piece-picker .color-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.board-piece-picker .color-pick{background:#f9f7f1;border:1px solid #ddd9cf;padding:6px 2px;min-height:51px;font-size:10px;line-height:1.15;gap:4px}.board-piece-picker .color-pick.on{border:2px solid #8b66bd;background:#e8dcf8;padding:5px 1px}.board-piece-picker .color-swatch{width:29px;height:29px;border:1px solid #25394a88}.board-piece-picker .board-pick{min-height:57px}.board-piece-picker .board-pick svg{width:42px;height:42px}
+@media(max-width:540px){.board-piece-picker{padding:10px}.board-piece-picker .color-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.board-piece-picker .color-pick{min-height:49px}.board-piece-picker .color-swatch{width:27px;height:27px}.board-piece-picker .board-pick svg{width:36px;height:36px}.board-style-toggle{min-height:40px;font-size:13px}.picker-heading span{font-size:12px}.picker-heading small{font-size:10px}.piece-preview{width:39px;height:39px}.piece-preview svg{width:36px;height:36px}}
+
+.color-team-note{font-size:11px;color:var(--muted);font-weight:650;line-height:1.4;margin-top:7px}.color-pick:disabled{opacity:.38;cursor:not-allowed}.team-color-controls .color-team-title{font-size:12px;font-weight:800;display:block;margin:10px 0 1px}.team-color-controls .color-grid{margin-top:5px;margin-bottom:9px}.team-color-controls .color-pick{min-height:44px}.color-team-controls[hidden]{display:none}
+</style>
+<link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701" />
+</head>
+<body class="arcade-game-page" style="--arcade-return-bg:#35594e;--arcade-return-color:#fff;--arcade-return-focus:#c18c22">
+<a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>
+<div class="shell">
+<header class="mast"><div class="brand"><div class="logo" id="logo"></div><div><div class="eyebrow">Mia & Michelle's Arcade</div><h1>Chess Club</h1></div></div><div class="badge">✦ Think • Play • Learn</div></header>
+<main class="layout"><section class="play-area" aria-label="Chess game"><div class="play-block"><div class="player" id="top-player"></div><div class="board-wrap" id="board-wrap"><div class="board" id="board" aria-label="Chessboard"></div></div><div class="board-style-tools"><button class="board-style-toggle" id="board-style-toggle">✦ Change shape &amp; color</button><span class="board-style-help" id="board-style-help">Change shapes or color a whole team!</span></div><div class="board-piece-picker" id="board-piece-picker" hidden><div class="board-picker-head"><div class="piece-preview" id="board-picker-preview"></div><div class="picker-heading"><span id="board-picker-title">Choose a look</span><small id="board-picker-subtitle">Tap another piece on the board to customize it.</small></div><button class="picker-done" id="close-board-picker" aria-label="Finish customizing and play chess">Done ✓</button></div><div class="picker-label">1. Pick a shape</div><div class="board-picker-choices" id="board-picker-choices"></div><div class="picker-label" id="board-color-label">2. Color the whole team</div><div class="color-grid" id="board-picker-colors"></div><div class="color-team-note" id="board-color-note">Every piece on this team will change color.</div></div><div class="player" id="bottom-player"></div></div></section>
+<aside class="sidepanel"><section class="panel status-panel" aria-label="Game status"><div class="label">Game status</div><div class="status" aria-live="polite"><div class="status-icon" id="status-icon">✦</div><div><strong id="status-title">White to move</strong><small id="status-text">Tap a piece to see where it can move.</small></div></div></section>
+<section class="panel controls-panel"><div class="label">Play mode</div><div class="mode"><button class="choice on" data-mode="computer"><span>🤖</span> Computer</button><button class="choice" data-mode="friend"><span>👥</span> Two players</button></div>
+<div id="difficulty"><div class="label section-gap">Difficulty</div><div class="level-row"><button class="level on" data-level="easy">Easy</button><button class="level" data-level="medium">Medium</button><button class="level" data-level="hard">Hard</button></div></div>
+<div class="label section-gap">Game tools</div><div class="tools"><button class="tool" id="undo">↶ Undo</button><button class="tool" id="hint">💡 Hint</button><button class="tool" id="flip">⇅ Flip board</button><button class="tool" id="new-side">♟ Play as white</button><button class="tool customize-btn" id="customize">✦ Customize pieces</button><button class="tool new" id="new">↻ New game</button></div></section>
+<section class="panel history-panel"><div class="move-head"><div class="label">Move history</div><div class="label" id="move-count">0 moves</div></div><div class="moves" id="moves"></div></section>
+<section class="panel help-panel"><div class="label">Make it yours</div><div class="theme-row"><button class="theme on" data-theme="mint" aria-label="Mint green board"></button><button class="theme" data-theme="berry" aria-label="Berry pink board"></button><button class="theme" data-theme="ocean" aria-label="Ocean blue board"></button><button class="theme" data-theme="classic" aria-label="Classic wooden board"></button></div><label class="tip-toggle">Show legal moves <input id="show-moves" type="checkbox" checked></label><p class="tips"><strong>How to play:</strong> Tap a piece, then tap an available square. Protect your king and try to checkmate your opponent!</p></section></aside></main>
+<div class="foot">Every chess master was once a beginner. ♡</div>
+</div>
+<div class="promotion" id="promotion" hidden><div class="modal" role="dialog" aria-label="Choose a promotion"><h2>Pawn promotion!</h2><p>Choose what your pawn becomes.</p><div class="promo-buttons" id="promo-buttons"></div><button class="cancel" id="cancel-promo">Cancel</button></div></div>
+
+<div class="promotion" id="customizer" hidden><div class="modal piece-modal" role="dialog" aria-modal="true" aria-label="Customize chess pieces">
+<div class="custom-head"><h2>Customize pieces</h2><button type="button" class="close-custom" id="close-custom" aria-label="Close customization">×</button></div>
+<p>Give each piece its own shape, and choose a different color for each team. Changes happen instantly without starting over.</p>
+<div class="label">Which pieces?</div><div class="team-row"><button class="team-btn on" data-team="both">Both teams</button><button class="team-btn" data-team="w">White</button><button class="team-btn" data-team="b">Black</button></div>
+<div class="label">Style a whole team</div><div class="preset-row" id="preset-row"></div>
+<div class="label">Team colors</div><div id="team-color-grid" class="team-color-controls"></div><div class="label">Or mix and match</div><div class="style-grid" id="style-grid"></div>
+<div class="custom-note">The shapes change, but the chess rules stay the same.</div><button class="custom-done" id="finish-custom">Done · Let's play!</button>
+</div></div>
+<script src="../../shared/settings.js?v=67e0388010c4"></script><script src="chess.js?v=2278c19502c8"></script><script src="piece-styles.js?v=307325ebea47"></script><script>
+const C=Chess, $=id=>document.getElementById(id);
+const paths={
+p:'<circle cx="32" cy="17" r="9"/><path d="M23 30 Q32 33 41 30 L38 39 Q40 45 46 50 H18 Q24 45 26 39 Z"/><path d="M16 50 H48 L51 56 H13 Z"/>',
+r:'<path d="M15 11 H23 V19 H28 V11 H36 V19 H41 V11 H49 V26 L42 31 L43 46 L49 50 H15 L21 46 L22 31 L15 26 Z"/><path d="M13 50 H51 L54 56 H10 Z"/><path d="M22 31 H42" fill="none"/>',
+n:'<path d="M19 47 Q18 38 26 32 L16 35 L11 30 L16 20 L27 13 L29 7 L34 14 Q48 17 48 31 L47 47 Z"/><path d="M15 47 H49 L53 56 H11 Z"/><path d="M17 24 L22 23 M33 18 Q44 22 42 37" fill="none"/>',
+b:'<path d="M32 7 Q44 17 44 25 Q44 34 36 38 L42 47 H22 L28 38 Q20 34 20 25 Q20 17 32 7 Z"/><path d="M14 48 H50 L53 56 H11 Z"/><path d="M34 15 L27 27 M24 37 H40" fill="none"/>',
+q:'<path d="M13 22 L21 43 H43 L51 22 L39 32 L32 16 L25 32 Z"/><circle cx="11" cy="19" r="4"/><circle cx="32" cy="12" r="4"/><circle cx="53" cy="19" r="4"/><path d="M19 43 H45 L48 50 H16 Z"/><path d="M13 50 H51 L54 56 H10 Z"/>',
+k:'<path d="M32 9 V23 M25 16 H39" stroke-width="4" fill="none"/><path d="M32 39 Q16 35 16 26 Q16 15 27 24 L32 29 L37 24 Q48 15 48 26 Q48 35 32 39 Z"/><path d="M23 39 H41 L44 48 H20 Z"/><path d="M14 48 H50 L54 56 H10 Z"/>'
+};
+const styleNames={classic:'Classic',royal:'Royal',cute:'Cute',robot:'Robot'}, kinds=['k','q','r','b','n','p'], styles={classic:paths,...CHESS_PIECE_STYLES};
+let scope='both';
+const colorPalettes={
+ original:{label:'Original',w:'#fffaf0',b:'#304458'},red:{label:'Red',w:'#ffb7ac',b:'#a22e3c'},orange:{label:'Orange',w:'#ffd1a2',b:'#b65a22'},yellow:{label:'Yellow',w:'#fff098',b:'#9a701b'},green:{label:'Green',w:'#b8ecad',b:'#267347'},teal:{label:'Teal',w:'#a4e8de',b:'#19736e'},blue:{label:'Blue',w:'#b3dafa',b:'#2b5ba5'},purple:{label:'Purple',w:'#d9c0fa',b:'#604092'},pink:{label:'Pink',w:'#ffcae8',b:'#9d3878'}
+};
+const settings=ArcadeSettings.create({
+ key:'arcade.chess-club.preferences',version:1,
+ defaults:{pieceStyles:{w:{},b:{}},individualLooks:{},teamColors:{w:'original',b:'original'}},
+ normalize(candidate,d){
+  for(let c of ['w','b']){
+   for(let t of kinds){const design=candidate.pieceStyles?.[c]?.[t];if(Object.hasOwn(styleNames,design))d.pieceStyles[c][t]=design}
+   const color=candidate.teamColors?.[c];if(Object.hasOwn(colorPalettes,color))d.teamColors[c]=color;
+  }
+  if(d.teamColors.w===d.teamColors.b&&d.teamColors.w!=='original')d.teamColors.b='original';
+  for(let [id,design] of Object.entries(candidate.individualLooks||{}))if(/^\d+$/.test(id)&&Number(id)>=0&&Number(id)<64&&Object.hasOwn(styleNames,design))d.individualLooks[id]=design;
+  return d;
+ },
+ migrateLegacy(storage){
+  const read=k=>{try{return JSON.parse(storage.getItem(k)||'null')}catch(e){return null}};
+  return {pieceStyles:read('chess-club-piece-styles-v1'),individualLooks:read('chess-club-individual-looks-v1'),teamColors:read('chess-club-team-colors-v1')};
+ }
+});
+const preferences=settings.load();
+let pieceStyles=preferences.pieceStyles,teamColors=preferences.teamColors;
+function savePreferences(){settings.save({pieceStyles,teamColors,individualLooks})}
+function colorAvailable(team,color){return color==='original'||teamColors[C.opposite(team)]!==color}
+function colorFill(c,color){return (colorPalettes[color]||colorPalettes.original)[c]}
+function colorButton(color,team,on,choose){
+ let b=document.createElement('button'),palette=colorPalettes[color];b.className='color-pick'+(on?' on':'');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',palette.label+' color');b.disabled=!colorAvailable(team,color);
+ if(b.disabled){b.title='The '+name(C.opposite(team))+' team already uses '+palette.label.toLowerCase();b.setAttribute('aria-label',b.title)}
+ let swatch=colorFill(team,color);
+ b.innerHTML='<span class="color-swatch" style="background:'+swatch+'"></span><span>'+palette.label+'</span>';b.onclick=choose;return b
+}
+
+
+function piece(p,override,colorOverride){if(!p)return '';let w=p[0]==='w',design=override||pieceStyles[p[0]][p[1]]||'classic',color=colorFill(p[0],colorOverride||teamColors[p[0]]);return '<svg viewBox="0 0 64 64" aria-hidden="true" style="--detail:'+(w?'#304458':'#f6f3ea')+'" fill="'+color+'" stroke="'+(w?'#304458':'#152838')+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+(styles[design]||paths)[p[1]]+'</svg>'}
+function scopedTeams(){return scope==='both'?['w','b']:[scope]}
+function currentLook(c,t){return pieceStyles[c][t]||'classic'}
+function applyLook(design,types){let teams=scopedTeams();for(let c of teams)for(let t of types)pieceStyles[c][t]=design;let start=C.initial().b;for(let i=0;i<64;i++){if(start[i]&&teams.includes(start[i][0])&&types.includes(start[i][1]))delete individualLooks[i];let p=state.b[i];if(p&&teams.includes(p[0])&&types.includes(p[1]))delete individualLooks[pieceIds[i]]}savePreferences();draw();renderCustomizer()}
+function applyTeamColor(color,team){
+ if(!colorPalettes[color]||!['w','b'].includes(team)||!colorAvailable(team,color))return;
+ teamColors[team]=color;
+ savePreferences();
+ draw();if(!$('customizer').hidden)renderCustomizer()
+}
+function renderCustomizer(){
+ document.querySelectorAll('[data-team]').forEach(b=>{let on=b.dataset.team===scope;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ const teams=scopedTeams(),preset=$('preset-row'),grid=$('style-grid'),colors=$('team-color-grid');preset.innerHTML='';grid.innerHTML='';colors.innerHTML='';
+ for(let team of teams){let label=document.createElement('span');label.className='color-team-title';label.textContent=name(team)+' team';colors.append(label);let row=document.createElement('div');row.className='color-grid';for(let color of Object.keys(colorPalettes))row.append(colorButton(color,team,teamColors[team]===color,()=>applyTeamColor(color,team)));colors.append(row)}
+ for(let [design,label] of Object.entries(styleNames)){let b=document.createElement('button');b.className='preset-btn'+(teams.every(c=>kinds.every(t=>currentLook(c,t)===design))?' on':'');b.textContent=label;b.setAttribute('aria-pressed',b.classList.contains('on'));b.onclick=()=>applyLook(design,kinds);preset.append(b)}
+ let head=document.createElement('div');head.className='style-row';head.innerHTML='<span></span>'+Object.values(styleNames).map(label=>'<span class="style-title">'+label+'</span>').join('');grid.append(head);
+ for(let t of kinds){let row=document.createElement('div');row.className='style-row';row.innerHTML='<span class="kind">'+C.NAMES[t]+'</span>';
+ for(let [design,label] of Object.entries(styleNames)){let b=document.createElement('button');let on=teams.every(c=>currentLook(c,t)===design);b.className='style-option'+(on?' on':'');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',label+' '+C.NAMES[t]);b.innerHTML=teams.map(c=>piece(c+t,design)).join('');b.onclick=()=>applyLook(design,[t]);row.append(b)}
+ grid.append(row)}
+}
+function openCustomizer(){if(pending)return;renderCustomizer();$('customizer').hidden=false;$('close-custom').focus()}
+function closeCustomizer(){$('customizer').hidden=true;$('customize').focus()}
+$('customize').onclick=openCustomizer;$('close-custom').onclick=closeCustomizer;$('finish-custom').onclick=closeCustomizer;
+document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{scope=b.dataset.team;renderCustomizer()});
+$('customizer').addEventListener('click',e=>{if(e.target===$('customizer'))closeCustomizer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('customizer').hidden)closeCustomizer()});
+$('logo').innerHTML=piece('bn');
+let state=C.initial(), history=[], keys=[C.key(state)], mode='computer', level='easy', human='w', flipped=false, selected=-1, hint=null, pending=null, thinking=false, computerTimer=null, showMoves=true;
+let pieceIds=startingIds(state), individualLooks=preferences.individualLooks, editMode=false, styleSquare=-1;
+function startingIds(s){return s.b.map((p,i)=>p?i:null)}
+
+function colorAt(i){const p=state.b[i];return p?teamColors[p[0]]:'original'}
+function saveIndividualLooks(){savePreferences()}
+function lookAt(i){const p=state.b[i];return p?(individualLooks[pieceIds[i]]||currentLook(p[0],p[1])):undefined}
+function setIndividualLook(i,design){if(!state.b[i]||!styleNames[design])return;individualLooks[pieceIds[i]]=design;saveIndividualLooks();draw()}
+function updatePieceIds(m){
+ let ids=pieceIds.slice();ids[m.to]=ids[m.from];ids[m.from]=null;
+ if(m.enpassant)ids[m.to+(state.turn==='w'?8:-8)]=null;
+ if(m.castle){let rf=m.castle==='k'?m.from+3:m.from-4,rt=m.castle==='k'?m.from+1:m.from-1;ids[rt]=ids[rf];ids[rf]=null}
+ return ids;
+}
+function renderBoardStyling(){
+ $('board-wrap').classList.toggle('styling',editMode);$('board-style-toggle').classList.toggle('on',editMode);$('board-style-toggle').setAttribute('aria-pressed',editMode);
+ $('board-style-toggle').textContent=editMode?'✓ Done · Play chess':'✦ Change shape & color';
+ $('board-style-help').textContent=editMode?'Tap any piece to change its shape or team color.':'Change shapes or color a whole team!';
+ let picker=$('board-piece-picker'),p=state.b[styleSquare];picker.hidden=!(editMode&&p);
+ if(picker.hidden)return;
+ $('board-picker-title').textContent='Editing '+name(p[0]).toLowerCase()+' '+C.NAMES[p[1]].toLowerCase()+' · '+C.square(styleSquare);
+ $('board-picker-preview').innerHTML=piece(p,lookAt(styleSquare),colorAt(styleSquare));
+ let choices=$('board-picker-choices'),colors=$('board-picker-colors');choices.innerHTML='';colors.innerHTML='';
+ for(let [design,label] of Object.entries(styleNames)){let b=document.createElement('button');b.className='board-pick'+(lookAt(styleSquare)===design?' on':'');b.setAttribute('aria-label',label+' '+C.NAMES[p[1]]);b.setAttribute('aria-pressed',lookAt(styleSquare)===design);b.innerHTML=piece(p,design,colorAt(styleSquare))+'<span>'+label+'</span>';b.onclick=()=>setIndividualLook(styleSquare,design);choices.append(b)}
+ let team=p[0],other=C.opposite(team);
+ $('board-color-label').textContent='2. Color the whole '+name(team)+' team';
+ $('board-color-note').textContent='All '+name(team).toLowerCase()+' pieces change together.'+(teamColors[other]!=='original'?' '+colorPalettes[teamColors[other]].label+' is already used by the other team.':' Pick different colors to keep the teams apart.');
+ for(let color of Object.keys(colorPalettes))colors.append(colorButton(color,team,teamColors[team]===color,()=>applyTeamColor(color,team)));
+}
+function defaultStyleSquare(){
+ if(selected>=0&&state.b[selected])return selected;
+ let c=flipped?'b':'w',center=c==='w'?52:12;
+ if(state.b[center]&&state.b[center][0]===c)return center;
+ let i=state.b.findIndex(p=>p===c+'p');if(i>=0)return i;
+ i=state.b.findIndex(p=>p&&p[0]===c);return i>=0?i:state.b.findIndex(Boolean)
+}
+function revealCustomization(){let tray=$('board-piece-picker');if(typeof tray.scrollIntoView==='function')tray.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function toggleBoardStyling(){
+ if(pending)return;
+ editMode=!editMode;styleSquare=editMode?defaultStyleSquare():-1;selected=-1;hint=null;
+ if(editMode)stopAI();
+ draw();
+ if(editMode)revealCustomization();else scheduleAI();
+}
+$('board-style-toggle').onclick=toggleBoardStyling;
+$('close-board-picker').onclick=()=>{if(editMode)toggleBoardStyling()};
+
+const name=c=>c==='w'?'White':'Black';
+function currentResult(){return C.result(state,keys)}
+function terminal(){return ['mate','draw'].includes(currentResult().kind)}
+function canPlay(){return !editMode&&!terminal()&&!thinking&&(mode==='friend'||state.turn===human)&&!pending}
+function drawPlayers(){
+ for(let [id,c] of [['top-player',flipped?'w':'b'],['bottom-player',flipped?'b':'w']]){
+ let player=$(id), active=state.turn===c&&!terminal(), ai=mode==='computer'&&c!==human,label=mode==='friend'?name(c):ai?'Computer':'You',captured=history.filter(h=>h.color===c&&h.captured);
+ player.classList.toggle('active',active);player.innerHTML='<div class="avatar">'+piece(c+'k')+'</div><div><div class="p-name">'+label+(mode==='computer'?' · '+name(c):'')+'</div><div class="p-sub">'+(active?'<span class="turn-dot"></span>'+(ai&&thinking?'Thinking…':'Your turn'):c==='w'?'White pieces':'Black pieces')+'</div></div><div class="captured" aria-label="Captured pieces">'+captured.map(h=>piece(h.captured,individualLooks[h.capturedId])).join('')+'</div>';
+ }
+}
+function drawBoard(){
+ let board=$('board'), moves=selected>=0?C.legal(state).filter(m=>m.from===selected):[],last=history.at(-1)?.move,checked=C.inCheck(state)?state.b.indexOf(state.turn+'k'):-1;
+ board.innerHTML='';
+ for(let vi=0;vi<64;vi++){
+ let i=flipped?63-vi:vi,r=i>>3,c=i%8,p=state.b[i],sq=document.createElement('button'),dest=moves.some(m=>m.to===i);
+ sq.className='sq'+((r+c)%2?' dark':'')+(last&&(last.from===i||last.to===i)?' last':'')+(selected===i?' selected':'')+(hint&&(hint.from===i||hint.to===i)?' hint':'')+(i===checked?' check':'')+(editMode&&i===styleSquare?' style-target':'')+(showMoves&&dest?' legal'+(p||moves.some(m=>m.to===i&&m.enpassant)?' capture':''):'');
+ sq.setAttribute('aria-label',C.square(i)+(p?' '+name(p[0])+' '+C.NAMES[p[1]]:' empty')+(dest?', legal move':''));sq.dataset.i=i;sq.dataset.piece=!!p;
+ sq.innerHTML=(p?piece(p,lookAt(i),colorAt(i)):'')+(vi%8===0?'<span class="coord rank">'+(8-r)+'</span>':'')+(vi>=56?'<span class="coord file">'+C.square(i)[0]+'</span>':'');
+ sq.addEventListener('click',()=>tap(i));board.append(sq);
+ }
+}
+function draw(){
+ drawBoard();drawPlayers();renderBoardStyling();let res=currentResult(),title=name(state.turn)+' to move',subtitle=selected>=0?'Tap a highlighted square to move.':'Tap a piece to see where it can move.',icon='✦';
+ if(thinking){title='Computer is thinking…';subtitle='Get ready for your next move!';icon='🤖'}
+ if(res.kind==='check'){title=name(state.turn)+' is in check!';subtitle='Protect your king.';icon='⚠️'}
+ if(res.kind==='mate'){title=name(res.winner)+' wins!';subtitle='Checkmate! Start a new game to play again.';icon='🏆'}
+ if(res.kind==='draw'){title='It’s a draw!';subtitle=res.reason+'.';icon='🤝'}
+ if(hint&&!terminal()&&!thinking)subtitle='Try '+C.NAMES[C.type(state.b[hint.from])]+' from '+C.square(hint.from)+' to '+C.square(hint.to)+'.';
+ $('status-title').textContent=title;$('status-text').textContent=subtitle;$('status-icon').textContent=icon;$('status-icon').classList.toggle('thinking',thinking);
+ $('undo').disabled=!history.length||!!pending;$('hint').disabled=!canPlay();$('new-side').textContent='♟ Play as '+(human==='w'?'black':'white');$('new-side').disabled=mode==='friend';$('difficulty').hidden=mode==='friend';
+ for(let b of document.querySelectorAll('[data-mode]')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}
+ for(let b of document.querySelectorAll('[data-level]')){b.classList.toggle('on',b.dataset.level===level);b.setAttribute('aria-pressed',b.dataset.level===level)}
+ $('move-count').textContent=history.length+' '+(history.length===1?'move':'moves');
+ $('moves').innerHTML=history.length?Array.from({length:Math.ceil(history.length/2)},(_,i)=>'<div class="m-row"><span>'+(i+1)+'.</span><span>'+history[i*2].notation+'</span><span>'+(history[i*2+1]?.notation||'')+'</span></div>').join(''):'<div class="empty">Your moves will appear here.</div>';$('moves').scrollTop=$('moves').scrollHeight;
+}
+function tap(i){
+ let p=state.b[i];if(editMode){if(p){styleSquare=i;draw();revealCustomization()}return}if(!canPlay())return;
+ if(i===selected){selected=-1;hint=null;draw();return}
+ if(selected>=0){let ms=C.legal(state).filter(m=>m.from===selected&&m.to===i);if(ms.length){if(ms.length>1){pending=ms;$('promotion').hidden=false;$('promo-buttons').innerHTML='';for(let m of ms){let b=document.createElement('button');b.innerHTML=piece(state.turn+m.promotion,individualLooks[pieceIds[m.from]],colorAt(m.from))+C.NAMES[m.promotion];b.onclick=()=>{pending=null;$('promotion').hidden=true;makeMove(m)};$('promo-buttons').append(b)}draw();return}makeMove(ms[0]);return}}
+ selected=C.side(p)===state.turn?i:-1;hint=null;draw();
+}
+function makeMove(m){let capturedAt=m.enpassant?m.to+(state.turn==='w'?8:-8):m.to,captured=state.b[capturedAt],capturedId=pieceIds[capturedAt],next=C.apply(state,m);history.push({state,ids:pieceIds.slice(),move:m,captured,capturedId,color:state.turn,notation:C.notation(state,m,next)});pieceIds=updatePieceIds(m);state=next;keys.push(C.key(state));selected=-1;hint=null;draw();scheduleAI()}
+function stopAI(){clearTimeout(computerTimer);computerTimer=null;thinking=false}
+function scheduleAI(){if(editMode||mode!=='computer'||state.turn===human||terminal())return;thinking=true;draw();computerTimer=setTimeout(()=>{let move=C.choose(state,level);thinking=false;if(move)makeMove(move);else draw()},240)}
+function reset(){stopAI();state=C.initial();pieceIds=startingIds(state);styleSquare=-1;editMode=false;history=[];keys=[C.key(state)];selected=-1;hint=null;pending=null;$('promotion').hidden=true;flipped=mode==='computer'&&human==='b';draw();scheduleAI()}
+function undo(){if(!history.length)return;stopAI();let item=history.pop();state=item.state;pieceIds=item.ids;styleSquare=-1;keys.pop();if(mode==='computer'&&state.turn!==human&&history.length){item=history.pop();state=item.state;keys.pop()}selected=-1;hint=null;if(editMode)styleSquare=defaultStyleSquare();draw();scheduleAI()}
+function newGame(){if(history.length&&!terminal()&&!confirm('Start a new game? Your current game will be cleared.'))return;reset()}
+$('new').onclick=newGame;$('undo').onclick=undo;$('flip').onclick=()=>{flipped=!flipped;draw()};$('hint').onclick=()=>{if(canPlay()){hint=C.choose(state,'medium');selected=hint?.from??-1;draw()}};$('new-side').onclick=()=>{if(history.length&&!terminal()&&!confirm('Switch sides and start a new game?'))return;human=C.opposite(human);reset()};
+$('cancel-promo').onclick=()=>{pending=null;$('promotion').hidden=true;draw()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode===mode)return;if(history.length&&!terminal()&&!confirm('Switch mode and start a new game?'))return;mode=b.dataset.mode;reset()});
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;draw()});
+const themes={mint:['#f5e6bd','#78a796'],berry:['#f9dfe5','#ac83ae'],ocean:['#e8eff9','#769dbb'],classic:['#f1deb8','#a87b58']};
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{let [l,d]=themes[b.dataset.theme];document.documentElement.style.setProperty('--light',l);document.documentElement.style.setProperty('--dark',d);document.querySelectorAll('[data-theme]').forEach(t=>{t.classList.toggle('on',t===b);t.setAttribute('aria-pressed',t===b)})});
+$('show-moves').onchange=e=>{showMoves=e.target.checked;draw()};draw();
+</script>
+<script src="../../analytics/config.js?v=f0864bb809c7"></script>
+<script src="../../analytics/analytics.js?v=51cd0bb429b4"></script>
+</body></html>
