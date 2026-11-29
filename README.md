@@ -42,7 +42,7 @@ The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, 
 - `shared/settings.js` — browser-local game preference storage.
 - `styles/`, `themes/`, `assets/` — site layout, themes, and previews.
 
-The homepage theme is selected in `site-config.js`. Available themes: `pastel-rainbow` (default), `halloween`, and `thanksgiving`. Thanksgiving adds a harvest illustration and scattered maple leaves to the homepage; game pages keep their own styles.
+The homepage theme is selected in `site-config.js`. Available themes: `pastel-rainbow` (default), `halloween`, `thanksgiving`, and `christmas`. The Christmas homepage uses pine green, red ribbons, and a striped background. Game pages keep their own styles.
 - `analytics/` — optional-to-disable Cloudflare Web Analytics integration (see [analytics/README.md](analytics/README.md)).
 - `scripts/` — static-site and game regression tests.
 
