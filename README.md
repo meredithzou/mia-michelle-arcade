@@ -8,6 +8,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 | Game | What you do |
 | --- | --- |
+| [Little Print Lab](games/little-print-lab/) | Print 18 creations with 24 filament colors and 12 patterns, earn coins, and upgrade your workshop. |
 | [Little Summit](games/little-summit/) | Climb colored routes with Easy, Medium, and Hard levels. |
 | [Pumpkin Face Lab](games/pumpkin-face-lab/) | Carve glowing or black pumpkin faces, tilt shapes, draw freehand, and save your favorites. |
 | [Little Chef Kitchen](games/little-chef-kitchen/) | Cook varied recipes for animal customers, from soups and burgers to ice cream and cupcakes. |
@@ -30,7 +31,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
 ## Project layout
 
@@ -102,6 +103,7 @@ node scripts/test_find_the_pair.cjs
 node scripts/test_marble_run.cjs
 node scripts/test_chinese_chess.cjs
 node scripts/test_little_chef_kitchen.cjs
+node scripts/test_little_print_lab.cjs
 python3 scripts/test_homepage_layout.py
 python3 scripts/test_preview_versions.py
 python3 scripts/update_preview_versions.py --check
