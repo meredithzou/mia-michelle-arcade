@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ee" />
+  <meta name="description" content="Wonder Storybook — interactive illustrated stories with tap-to-hear English vocabulary, bookmarks, and chapter quizzes for young readers." />
+  <title>Wonder Storybook | Mia and Michelle's Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css?v=fe61a6927968" />
+  <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701" />
+</head>
+<body class="arcade-game-page" style="--arcade-return-bg:#1e3a5f;--arcade-return-color:#fff;--arcade-return-focus:#c97a16">
+  <a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>
+
+  <main class="sb-shell">
+    <!-- Top Header (shown on Library view) -->
+    <header class="sb-header" id="sbLibraryHeader">
+      <h1 class="sb-wordmark">Wonder Storybook</h1>
+      <div class="sb-header-meta" aria-live="polite">
+        <span>Permanent Score: <strong id="sbHeaderScore" class="tabular">0</strong></span>
+        <span class="sb-sep" aria-hidden="true">·</span>
+        <span>Words Explored: <strong id="sbHeaderWords" class="tabular">0</strong></span>
+      </div>
+      <div class="sb-header-actions">
+        <button type="button" class="sb-btn sb-btn-quiet" id="sbOpenWordsBtn">My Words</button>
+        <button type="button" class="sb-btn" id="sbOpenBackupBtn">Save / Backup</button>
+      </div>
+    </header>
+
+    <!-- View 1: Multi-Story Library -->
+    <section id="sbLibraryView" aria-label="Storybook Library">
+      <div class="sb-library-intro">
+        <h2>Pick a story and tap curious words as you read</h2>
+        <p>Every chapter brings illustrated pages, friendly English definitions spoken aloud, and a 3-question reading quiz to grow your permanent score.</p>
+      </div>
+
+      <div id="sbFeaturedStories"></div>
+
+      <div class="sb-shelf-head">
+        <h3>More Adventures on the Shelf</h3>
+        <span>Ready to expand with new story packs</span>
+      </div>
+      <div class="sb-shelf-grid" id="sbUpcomingShelf"></div>
+    </section>
+
+    <!-- View 2: Interactive Open Book Reader & Chapter Quiz -->
+    <section id="sbReaderView" class="sb-reader-view" aria-label="Story Reader" hidden>
+      <div class="sb-toolbar">
+        <div class="sb-toolbar-left">
+          <button type="button" class="sb-btn" id="sbBackToLibraryBtn">← Library</button>
+          <select id="sbChapterSelect" class="sb-chapter-select" aria-label="Jump to chapter or quiz"></select>
+        </div>
+        <div class="sb-toolbar-right">
+          <span class="sb-score-inline">Score: <strong id="sbReaderScore" class="tabular">0</strong></span>
+          <button type="button" class="sb-btn sb-btn-quiet" id="sbJumpBookmarkBtn" hidden>Go to Bookmark</button>
+          <button type="button" class="sb-btn" id="sbBookmarkBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span id="sbBookmarkLabel">Bookmark</span>
+          </button>
+          <button type="button" class="sb-btn" id="sbFontToggleBtn">Text: Standard</button>
+          <button type="button" class="sb-btn" id="sbFullscreenBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span id="sbFullscreenLabel">Full Screen</span>
+          </button>
+        </div>
+      </div>
+
+      <article class="sb-book" id="sbBook">
+        <div class="sb-ribbon" id="sbRibbon" aria-hidden="true"></div>
+
+        <!-- Two-Page Illustrated Spread -->
+        <div class="sb-spread" id="sbSpread">
+          <div class="sb-page-art">
+            <div class="sb-art-frame" id="sbArtFrame"></div>
+            <p class="sb-art-caption" id="sbArtCaption"></p>
+          </div>
+          <div class="sb-page-text">
+            <div>
+              <p class="sb-page-meta" id="sbPageMeta"></p>
+              <h2 class="sb-page-heading" id="sbPageHeading"></h2>
+              <div class="sb-prose" id="sbProse"></div>
+            </div>
+            <p class="sb-reader-tip">Tap any dotted word to see its English meaning and hear it read aloud.</p>
+          </div>
+        </div>
+
+        <!-- Page Turner Footer -->
+        <nav class="sb-book-nav" id="sbBookNav" aria-label="Page controls">
+          <button type="button" class="sb-btn" id="sbPrevBtn">← Previous Page</button>
+          <span class="sb-page-counter tabular" id="sbPageCounter">Page 1 of 12</span>
+          <button type="button" class="sb-btn sb-btn-primary" id="sbNextBtn">Next Page →</button>
+        </nav>
+
+        <!-- End-of-Chapter 3-Question Quiz -->
+        <div class="sb-quiz" id="sbQuizView" hidden>
+          <div class="sb-quiz-top">
+            <span class="sb-quiz-kicker" id="sbQuizKicker"></span>
+            <span class="sb-quiz-mode" id="sbQuizMode"></span>
+          </div>
+          <h2 class="sb-quiz-question" id="sbQuizQuestion"></h2>
+          <div class="sb-options" id="sbQuizOptions" role="group" aria-label="Answer choices"></div>
+          <div class="sb-quiz-feedback" id="sbQuizFeedback" role="status" aria-live="polite" hidden></div>
+          <div class="sb-quiz-actions">
+            <button type="button" class="sb-btn" id="sbQuizBackToStoryBtn">← Back to Chapter</button>
+            <button type="button" class="sb-btn sb-btn-primary" id="sbQuizNextBtn" disabled>Next Question →</button>
+          </div>
+        </div>
+
+        <!-- Chapter Quiz Summary -->
+        <div class="sb-summary" id="sbSummaryView" hidden>
+          <p class="sb-kicker" id="sbSummaryKicker"></p>
+          <h3 id="sbSummaryTitle"></h3>
+          <p id="sbSummaryDesc"></p>
+          <div class="sb-summary-stats">
+            <div>
+              <strong id="sbSumRun" class="tabular">0 / 3</strong>
+              <span>Right This Try</span>
+            </div>
+            <div>
+              <strong id="sbSumChapter" class="tabular">0 / 3</strong>
+              <span>Chapter Points</span>
+            </div>
+            <div>
+              <strong id="sbSumTotal" class="tabular">0</strong>
+              <span>Permanent Total</span>
+            </div>
+          </div>
+          <div class="sb-summary-actions">
+            <button type="button" class="sb-btn" id="sbSummaryRetryBtn">Practice Quiz Again</button>
+            <button type="button" class="sb-btn sb-btn-primary" id="sbSummaryContinueBtn">Continue →</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Instant Word Definition & Neural Audio Drawer -->
+  <aside class="sb-vocab-panel" id="sbVocabPanel" role="dialog" aria-label="Word meaning" aria-hidden="true">
+    <div class="sb-vocab-head">
+      <div class="sb-vocab-title-group">
+        <h3 class="sb-vocab-word" id="sbVocabWord"></h3>
+        <span class="sb-vocab-pos" id="sbVocabPos"></span>
+      </div>
+      <button type="button" class="sb-vocab-close" id="sbCloseVocabBtn" aria-label="Close definition">×</button>
+    </div>
+    <p class="sb-vocab-def" id="sbVocabDef"></p>
+    <div class="sb-vocab-foot">
+      <button type="button" class="sb-btn sb-btn-primary" id="sbReplayAudio">
+        <span class="sb-audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Listen Again</span>
+      </button>
+      <span class="sb-audio-status" id="sbAudioStatus" role="status" aria-live="polite"></span>
+    </div>
+  </aside>
+
+  <!-- Word Collection Modal -->
+  <div class="sb-modal-backdrop" id="sbWordsModal" hidden>
+    <div class="sb-modal" role="dialog" aria-modal="true" aria-label="Words explored">
+      <div class="sb-modal-head">
+        <h3>My Word Collection</h3>
+        <button type="button" class="sb-vocab-close" id="sbCloseWordsBtn" aria-label="Close">×</button>
+      </div>
+      <p>Tap any word you have discovered to hear its pronunciation and meaning again.</p>
+      <div class="sb-word-grid" id="sbWordsList"></div>
+    </div>
+  </div>
+
+  <!-- Local Save / Backup Modal -->
+  <div class="sb-modal-backdrop" id="sbBackupModal" hidden>
+    <div class="sb-modal" role="dialog" aria-modal="true" aria-label="Backup reading progress">
+      <div class="sb-modal-head">
+        <h3>Save &amp; Backup Progress</h3>
+        <button type="button" class="sb-vocab-close" id="sbCloseBackupBtn" aria-label="Close">×</button>
+      </div>
+      <p>Your permanent quiz score, bookmarks, and word list are saved automatically on this device. You can copy this code to back up or move your progress to another iPad.</p>
+      <textarea id="sbBackupCode" class="sb-textarea" aria-label="Saved progress code"></textarea>
+      <div class="sb-modal-actions">
+        <button type="button" class="sb-btn" id="sbRestoreBackupBtn">Restore Code</button>
+        <button type="button" class="sb-btn sb-btn-primary" id="sbCopyBackupBtn">Copy Progress Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Story Info Modal -->
+  <div class="sb-modal-backdrop" id="sbInfoModal" hidden>
+    <div class="sb-modal" role="dialog" aria-modal="true" aria-label="Story information">
+      <div class="sb-modal-head">
+        <h3 id="sbInfoTitle">Coming Soon</h3>
+        <button type="button" class="sb-vocab-close" id="sbCloseInfoBtn" aria-label="Close">×</button>
+      </div>
+      <p id="sbInfoBody"></p>
+    </div>
+  </div>
+
+  <div class="sb-toast" id="sbToast" role="status" aria-live="polite"></div>
+
+  <script src="../../shared/settings.js?v=67e0388010c4"></script>
+  <script src="stopwords.js?v=50d8040e7517"></script>
+  <script src="illustrations.js?v=23a149d383a9"></script>
+  <script src="stories/catalog.js?v=ebe1a9f3fb14"></script>
+  <script src="stories/aladdin.js?v=82a1b51f3ca6"></script>
+  <script src="app.js?v=48b2f7e5553f"></script>
+  <script src="../../analytics/config.js?v=f0864bb809c7"></script>
+  <script src="../../analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>
