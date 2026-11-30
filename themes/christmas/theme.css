@@ -91,7 +91,7 @@ body .holiday-section-art {
 body {
   --holiday-paper:#fffdf7; --holiday-edge:#93a68a; --holiday-rule:#a6b49b;
   --holiday-tree:#234f38; --holiday-tree-light:#538359; --holiday-snow:#f3f1e6;
-  --page-background:repeating-linear-gradient(135deg,#91435213 0 2px,transparent 2px 12px),
+  --page-background:repeating-linear-gradient(135deg,#9143520b 0 2px,transparent 2px 12px),
     radial-gradient(ellipse at 95% 24%,#e0e9d8,transparent 65%),
     linear-gradient(150deg,#f7f1e9,#edf0e5 70%,#f6f0e8);
   --play-button-background:linear-gradient(115deg,#28513b,#386449);
