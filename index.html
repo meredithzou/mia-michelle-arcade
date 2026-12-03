@@ -7,12 +7,13 @@
   <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
   <link rel="stylesheet" href="styles/home.css?v=fdd019d4002f" />
   <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
-  <script src="site-config.js?v=10108a63c5fe"></script>
+  <script src="site-config.js?v=c160e5c82ca4"></script>
   <script>
     (function () {
       const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
       /* generated theme URLs */
       const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
   "halloween": "themes/halloween/theme.css?v=449e499e2878",
   "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
   "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
@@ -28,7 +29,8 @@
 <body>
   <div class="wrap">
     <section class="hero">
-      <div class="eyebrow">Welcome to our Game Corner</div>
+      <div class="holiday-trim" aria-hidden="true" hidden><div class="light-string"><i style="--drop:-29px"></i><i style="--drop:-20px"></i><i style="--drop:-13px"></i><i style="--drop:-7px"></i><i style="--drop:-3px"></i><i style="--drop:-1px"></i><i style="--drop:0px"></i><i style="--drop:-1px"></i><i style="--drop:-3px"></i><i style="--drop:-7px"></i><i style="--drop:-13px"></i><i style="--drop:-20px"></i><i style="--drop:-29px"></i></div><i class="bauble"></i><i class="bauble gold"></i><span class="sparkle">✦</span><span class="sparkle lower">✧</span></div>
+      <div class="eyebrow"><span class="arcade-greeting">Welcome to our Game Corner</span><span class="christmas-greeting" hidden>Merry Christmas</span></div>
       <h1>🎮 Mia and Michelle's Arcade</h1>
       <p>Family games, music tools, and notes on what we’re learning together.</p>
       <div class="bubbles">
@@ -41,7 +43,7 @@
 
     <nav class="collections-nav" aria-label="Collections"><a href="#ideas">💡 From an Idea to a Game</a><a href="#classics">🎲 Family Classics</a><a href="#music">🎶 The Music Box</a><a href="#learning-notes">📒 Family Learning Notes</a></nav>
 
-    <section class="collection ideas" id="ideas" aria-labelledby="ideas-title"><header class="collection-head"><div class="section-icon">💡</div><div><div class="section-kicker">Little ideas. Playable adventures.</div><h2 id="ideas-title">From an Idea to a Game</h2><p>It started with a simple idea: “Can we make a Chicken Jockey game?” We tried it, and soon there were more ideas to bring to life. This is our kids’ sandbox for creating with AI—learning to ask good questions, test things out, and keep making their games better. There may be a few bugs and rough edges along the way. Thanks for cheering on our young creators as they learn!</p></div></header>
+    <section class="collection ideas" id="ideas" aria-labelledby="ideas-title"><header class="collection-head"><div class="section-icon">💡</div><div><div class="section-kicker">Little ideas. Playable adventures.</div><h2 id="ideas-title">From an Idea to a Game</h2><p>It started with a simple idea: “Can we make a Chicken Jockey game?” We tried it, and soon there were more ideas to bring to life. This is our kids’ sandbox for creating with AI—learning to ask good questions, test things out, and keep making their games better. There may be a few bugs and rough edges along the way. Thanks for cheering on our young creators as they learn!</p></div><div class="holiday-section-art" aria-hidden="true" hidden><i class="holiday-tree"></i><i class="holiday-bow"></i></div></header>
       <section class="grid" aria-label="From an Idea to a Game games">
 
       <article class="card">
@@ -177,7 +179,7 @@
       </section>
     </section>
 
-    <section class="collection classics" id="classics" aria-labelledby="classics-title"><header class="collection-head"><div class="section-icon">🎲</div><div><div class="section-kicker">A little strategy. A little friendly competition.</div><h2 id="classics-title">Family Classics</h2><p>A few familiar favorites for our family to play together. A little strategy, a little friendly competition, and time spent around the same board.</p></div></header>
+    <section class="collection classics" id="classics" aria-labelledby="classics-title"><header class="collection-head"><div class="section-icon">🎲</div><div><div class="section-kicker">A little strategy. A little friendly competition.</div><h2 id="classics-title">Family Classics</h2><p>A few familiar favorites for our family to play together. A little strategy, a little friendly competition, and time spent around the same board.</p></div><div class="holiday-section-art" aria-hidden="true" hidden><i class="holiday-tree"></i><i class="holiday-bow"></i></div></header>
       <section class="grid" aria-label="Family Classics games">
 
       <article class="card">
@@ -223,7 +225,7 @@
       </section>
     </section>
 
-    <section class="collection music" id="music" aria-labelledby="music-title"><header class="collection-head"><div class="section-icon">🎶</div><div><div class="section-kicker">Little tools for curious ears.</div><h2 id="music-title">The Music Box</h2><p>A little collection of tools and games we made to help our children and ourselves explore notes, practice listening, and enjoy making music. Learners of all ages are welcome!</p></div></header>
+    <section class="collection music" id="music" aria-labelledby="music-title"><header class="collection-head"><div class="section-icon">🎶</div><div><div class="section-kicker">Little tools for curious ears.</div><h2 id="music-title">The Music Box</h2><p>A little collection of tools and games we made to help our children and ourselves explore notes, practice listening, and enjoy making music. Learners of all ages are welcome!</p></div><div class="holiday-section-art" aria-hidden="true" hidden><i class="holiday-tree"></i><i class="holiday-bow"></i></div></header>
       <section class="grid" aria-label="The Music Box games">
 
       <article class="card">
