@@ -25,6 +25,8 @@ REDIRECTS = {
 REQUIRED = (
     "index.html",
     "privacy.html",
+    "beginner.html",
+    "warm-up.html",
     "README.md",
     "site-config.js",
     "styles/base.css",
@@ -348,6 +350,18 @@ def main():
         privacy = parse(privacy_path)
         check_links(privacy_path, privacy)
         check_analytics(privacy_path, privacy)
+
+    for filename in ("beginner.html", "warm-up.html"):
+        path = ROOT / filename
+        if path.is_file():
+            page = parse(path)
+            check_links(path, page)
+            check_analytics(path, page)
+            if not page.title.strip() or not page.viewport:
+                ERRORS.append(f"{filename}: missing title or mobile viewport")
+            if not any(a["href"] == "index.html" and a["text"].strip()
+                       for a in page.anchors):
+                ERRORS.append(f"{filename}: missing labeled return-to-Arcade link")
 
     game_root = ROOT / "games"
     game_pages = sorted(game_root.glob("*/index.html")) if game_root.is_dir() else []

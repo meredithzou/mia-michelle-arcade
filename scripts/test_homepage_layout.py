@@ -2,7 +2,6 @@
 """Prevent game cards from being accidentally inserted into the hero banner."""
 from pathlib import Path
 import unittest
-from html.parser import HTMLParser
 from check_site import CardParser
 
 
@@ -42,46 +41,49 @@ class GameCardPlacementTests(unittest.TestCase):
         self.assertEqual(sum("games/piano-note-finder/index.html" in c["links"] for c in cards), 1)
 
 
-    def test_quick_pick_links_point_to_published_games(self):
-        """Both shelves should be navigable and link only to published games."""
-        source = (Path(__file__).resolve().parent.parent / "index.html").read_text()
-        cards = self.parse(source)
-        published = {link for card in cards for link in card["links"]
-                     if link.startswith("games/") and link.endswith("/index.html")}
+    def test_starter_navigation_is_first_and_links_to_own_pages(self):
+        """Both starter buttons must be above the hero on the main page."""
+        root = Path(__file__).resolve().parent.parent
+        source = (root / "index.html").read_text()
+        nav_start = source.index('<header class="starter-top-bar">')
+        nav_end = source.index('</header>', nav_start)
+        self.assertLess(nav_end, source.index('<section class="hero">'))
+        nav = source[nav_start:nav_end]
+        self.assertIn('href="beginner.html"', nav)
+        self.assertIn('href="warm-up.html"', nav)
+        self.assertNotIn('href="#beginner"', source)
+        self.assertNotIn('href="#warm-up"', source)
 
-        class QuickPicker(HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.sections = {}
-                self.section = None
-                self.nav = set()
+    def test_starter_pages_have_matching_catalog_cards(self):
+        """Dedicated pages reuse real games, their art, and their home links."""
+        root = Path(__file__).resolve().parent.parent
+        published = {
+            card["links"][0]: card
+            for card in self.parse((root / "index.html").read_text())
+        }
+        expected = {
+            "beginner": ("giant-little-garden", "jigsaw-garden", "little-summit"),
+            "warm-up": ("find-the-pair", "snowball-playground", "name-that-note"),
+        }
+        for name, slugs in expected.items():
+            with self.subTest(name=name):
+                source = (root / f"{name}.html").read_text()
+                cards = self.parse(source)
+                self.assertEqual(len(cards), len(slugs))
+                self.assertIn(f'href="{name}.html" aria-current="page"', source)
+                self.assertIn('href="beginner.html"', source)
+                self.assertIn('href="warm-up.html"', source)
+                self.assertIn('class="starter-home" href="index.html"', source)
+                for slug, card in zip(slugs, cards):
+                    url = f"games/{slug}/index.html"
+                    self.assertTrue(card["in_game_grid"])
+                    self.assertEqual(set(card["links"]), {url})
+                    self.assertIn(url, published)
+                    original = published[url]
+                    self.assertEqual(card["name"], original["name"])
+                    self.assertEqual(card["images"], original["images"])
+                    self.assertTrue(card["desc"].strip())
 
-            def handle_starttag(self, tag, attrs):
-                a = dict(attrs)
-                if tag == "section" and "quick-section" in a.get("class", "").split():
-                    self.section = a["id"]
-                    self.sections[self.section] = []
-                if tag == "a":
-                    href = a.get("href", "")
-                    if self.section is not None:
-                        self.sections[self.section].append(href)
-                    elif href.startswith("#"):
-                        self.nav.add(href)
-
-            def handle_endtag(self, tag):
-                if tag == "section":
-                    self.section = None
-
-        parser = QuickPicker()
-        parser.feed(source)
-        self.assertEqual(set(parser.sections), {"beginner", "warm-up"})
-        all_shortcuts = []
-        for name, links in parser.sections.items():
-            self.assertIn("#" + name, parser.nav)
-            self.assertGreaterEqual(len(links), 3)
-            self.assertTrue(set(links) <= published)
-            all_shortcuts.extend(links)
-        self.assertEqual(len(all_shortcuts), len(set(all_shortcuts)))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Beginner | Mia and Michelle's Arcade</title>
+  <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
+  <link rel="stylesheet" href="styles/home.css?v=d80fc623c870" />
+  <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
+  <script src="site-config.js?v=c160e5c82ca4"></script>
+  <script>
+    (function () {
+      const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
+      /* generated theme URLs */
+      const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
+  "halloween": "themes/halloween/theme.css?v=449e499e2878",
+  "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
+  "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
+};
+      /* end theme URLs */
+      // Only load known local themes; never accept arbitrary URLs.
+      if (Object.prototype.hasOwnProperty.call(themeStyles, theme)) {
+        document.getElementById("arcade-theme").href = themeStyles[theme];
+      }
+    })();
+  </script>
+</head>
+<body class="starter-page beginner-page">
+  <div class="wrap">
+    <header class="starter-top-bar">
+      <a class="starter-home" href="index.html">← Arcade Home</a>
+      <nav class="starter-nav" aria-label="Starter areas">
+        <a class="starter-link beginner-link" href="beginner.html" aria-current="page">🌱 Beginner</a>
+        <a class="starter-link warm-up-link" href="warm-up.html">⭐ Warm-Up</a>
+      </nav>
+    </header>
+    <main>
+      <section class="starter-banner" aria-labelledby="starter-title">
+        <div class="starter-banner-copy">
+          <div class="starter-kicker">Mia and Michelle’s Arcade · Small steps, big fun!</div>
+          <h1 id="starter-title">🌱 Beginner</h1>
+          <p>New to the Arcade? Start with easy activities, learn how to play, and explore at your own pace.</p>
+        </div>
+        <div class="starter-banner-art" aria-hidden="true">🌱</div>
+      </section>
+      <section class="collection starter-collection" aria-labelledby="starter-games-title">
+        <header class="collection-head">
+          <div><h2 id="starter-games-title">Pick your first game</h2></div>
+        </header>
+        <section class="grid" aria-label="Beginner games">
+      <article class="card">
+        <a class="thumb" href="games/giant-little-garden/index.html"><div class="thumbFrame"><img src="assets/giant-little-garden-preview.svg?v=579d6f932c6b" style="object-fit:contain" alt="Six giant sunflowers, pink blooms, and beanstalks growing in a little garden" /></div></a>
+        <div class="body">
+          <div class="name">🌱 Giant Little Garden</div>
+          <div class="desc">Plant a seed, tap to water it, and watch a flower grow!</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Easy taps</span></div>
+          <div class="actions"><a class="btn primary" href="games/giant-little-garden/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/jigsaw-garden/index.html"><div class="thumbFrame"><img src="assets/jigsaw-garden-preview.jpg?v=108baeeeb8bb" style="object-fit:contain" alt="Jigsaw Garden with a garden picnic picture and nine interlocking puzzle pieces" /></div></a>
+        <div class="body">
+          <div class="name">🧩 Jigsaw Garden</div>
+          <div class="desc">Choose a picture and start with the 9-piece puzzle. Fit the pieces together at your own pace.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">9-piece puzzle</span></div>
+          <div class="actions"><a class="btn primary" href="games/jigsaw-garden/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/little-summit/index.html"><div class="thumbFrame"><img src="assets/little-summit-preview.jpg?v=390e2c047001" style="object-fit:contain" alt="Little Summit climbing wall with purple holds and a climber" /></div></a>
+        <div class="body">
+          <div class="name">🧗 Little Summit</div>
+          <div class="desc">Choose Easy mode and follow the glowing holds all the way to the summit.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Easy mode</span></div>
+          <div class="actions"><a class="btn primary" href="games/little-summit/index.html">Play now</a></div>
+        </div>
+      </article>
+        </section>
+      </section>
+      <div class="starter-bottom">
+        <a class="starter-home" href="index.html">← Browse all Arcade games</a>
+      </div>
+    </main>
+    <footer class="site-footer compact-footer">
+      <div class="footer-heading">Mia and Michelle's Arcade · Made for family fun</div>
+      <p><a href="privacy.html">Privacy &amp; Statistics</a></p>
+    </footer>
+  </div>
+  <!-- Cookie-free, aggregate site statistics via Cloudflare Web Analytics. -->
+  <script src="analytics/config.js?v=f0864bb809c7"></script>
+  <script src="analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>

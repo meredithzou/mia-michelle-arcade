@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Warm-Up | Mia and Michelle's Arcade</title>
+  <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
+  <link rel="stylesheet" href="styles/home.css?v=d80fc623c870" />
+  <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
+  <script src="site-config.js?v=c160e5c82ca4"></script>
+  <script>
+    (function () {
+      const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
+      /* generated theme URLs */
+      const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
+  "halloween": "themes/halloween/theme.css?v=449e499e2878",
+  "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
+  "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
+};
+      /* end theme URLs */
+      // Only load known local themes; never accept arbitrary URLs.
+      if (Object.prototype.hasOwnProperty.call(themeStyles, theme)) {
+        document.getElementById("arcade-theme").href = themeStyles[theme];
+      }
+    })();
+  </script>
+</head>
+<body class="starter-page warm-up-page">
+  <div class="wrap">
+    <header class="starter-top-bar">
+      <a class="starter-home" href="index.html">← Arcade Home</a>
+      <nav class="starter-nav" aria-label="Starter areas">
+        <a class="starter-link beginner-link" href="beginner.html">🌱 Beginner</a>
+        <a class="starter-link warm-up-link" href="warm-up.html" aria-current="page">⭐ Warm-Up</a>
+      </nav>
+    </header>
+    <main>
+      <section class="starter-banner" aria-labelledby="starter-title">
+        <div class="starter-banner-copy">
+          <div class="starter-kicker">Mia and Michelle’s Arcade · Ready, set, play!</div>
+          <h1 id="starter-title">⭐ Warm-Up</h1>
+          <p>Warm up your eyes, hands, and brain with a few quick activities before you jump into the Arcade.</p>
+        </div>
+        <div class="starter-banner-art" aria-hidden="true">⭐</div>
+      </section>
+      <section class="collection starter-collection" aria-labelledby="starter-games-title">
+        <header class="collection-head">
+          <div><h2 id="starter-games-title">Pick a warm-up</h2></div>
+        </header>
+        <section class="grid" aria-label="Warm-Up games">
+      <article class="card">
+        <a class="thumb" href="games/find-the-pair/index.html"><div class="thumbFrame"><img src="assets/find-the-pair-preview.svg?v=9b4613c09fcf" alt="Find the Pair! picture-matching game preview" /></div></a>
+        <div class="body">
+          <div class="name">🔍 Find the Pair!</div>
+          <div class="desc">Choose Easy and find a few matching pictures to wake up your brain.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Quick matching</span></div>
+          <div class="actions"><a class="btn primary" href="games/find-the-pair/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/snowball-playground/index.html"><div class="thumbFrame"><img src="assets/snowball-playground-preview.png?v=19d254365082" alt="Snowball Playground with a snowman and a snowball ready to throw" /></div></a>
+        <div class="body">
+          <div class="name">❄️ Snowball Playground</div>
+          <div class="desc">Choose Target practice and try hitting a few targets with your snowballs.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Aim and tap</span></div>
+          <div class="actions"><a class="btn primary" href="games/snowball-playground/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/name-that-note/index.html"><div class="thumbFrame"><img src="assets/name-that-note-preview.png?v=55c69cdfc13a" alt="Name That Note! music-reading game preview" /></div></a>
+        <div class="body">
+          <div class="name">🎵 Name That Note!</div>
+          <div class="desc">Read a few notes on the music staff and get your music brain ready.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Music practice</span></div>
+          <div class="actions"><a class="btn primary" href="games/name-that-note/index.html">Play now</a></div>
+        </div>
+      </article>
+        </section>
+      </section>
+      <div class="starter-bottom">
+        <a class="starter-home" href="index.html">← Browse all Arcade games</a>
+      </div>
+    </main>
+    <footer class="site-footer compact-footer">
+      <div class="footer-heading">Mia and Michelle's Arcade · Made for family fun</div>
+      <p><a href="privacy.html">Privacy &amp; Statistics</a></p>
+    </footer>
+  </div>
+  <!-- Cookie-free, aggregate site statistics via Cloudflare Web Analytics. -->
+  <script src="analytics/config.js?v=f0864bb809c7"></script>
+  <script src="analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>

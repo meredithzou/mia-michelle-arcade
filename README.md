@@ -34,7 +34,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
-The **Beginner** and **Warm-Up** shelves above the collections are quick links to already-published games. They help new players find easy activities and give returning players a few short practice ideas without duplicating the game catalog.
+The top-right **[Beginner](beginner.html)** and **[Warm-Up](warm-up.html)** buttons open dedicated starter homepages, each with a small selection of already-published games and suggested activities. Both pages link back to the full Arcade and to one another; the main game catalog stays unchanged.
 
 ## Project layout
 
