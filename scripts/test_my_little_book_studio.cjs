@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const M = require('../games/my-little-book-studio/model.js');
+const store = new Map();
+const storage = {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+assert.deepEqual(M.load(storage),{books:[],ok:true});
+let a=M.newBook(),b=M.newBook();assert.notEqual(a.id,b.id);
+a.author='Author A';a.pages[0].title='The Bakery Dragon';a.pages[1].pattern='Stripes';Object.assign(a.pages[1],M.idea(a,1));a.pages.push(M.fresh());Object.assign(a.pages[2],M.idea(a,2));assert.match(a.pages[1].story,/opened.*bakery/);assert.match(a.pages[2].story,/first customer/);assert.notEqual(a.pages[1].story,a.pages[2].story);assert.notEqual(a.pages[2].pattern,'Stripes');
+b.author='Author B';b.pages[0].title='Ocean Story';b.theme='mermaid';Object.assign(b.pages[1],M.idea(b,1));a.saved=true;b.saved=false;
+let library=M.upsert(M.upsert([],a),b);assert(M.save(storage,library));let reloaded=M.load(storage);assert(reloaded.ok);assert.equal(reloaded.books.length,2);assert.deepEqual(reloaded.books,library);assert.equal(reloaded.books.find(x=>x.id===a.id).pages[1].pattern,'Stripes');
+a.pages[2].story='My own continuation';library=M.upsert(reloaded.books,a);assert(M.save(storage,library));assert.equal(M.load(storage).books.find(x=>x.id===a.id).pages[2].story,'My own continuation');assert.equal(M.load(storage).books.find(x=>x.id===b.id).pages[0].title,'Ocean Story');
+assert.equal(M.merge(library,M.decode(M.encode(library))).added,0);const changed=M.copy(a);changed.pages[2].story='Different draft';const merged=M.merge(library,[changed]);assert.equal(merged.added,1);assert.equal(merged.books.length,3);assert.equal(merged.books.find(x=>x.id===a.id).pages[2].story,'My own continuation');assert.equal(new Set(merged.books.map(x=>x.id)).size,3);
+const old=M.fromText('My Old Book','Old Author','Chapter 1: A start\nMy first page.\n---\nChapter 2: A journey\nMy second page.');assert.equal(old.pages[1].title,'A start');assert.equal(old.pages[2].story,'My second page.');assert.throws(()=>M.decode('{"version":1,"books":[{}]}'));assert.throws(()=>M.decode(M.encode([a,a])));assert(!M.save({setItem(){throw Error('quota')}},library));assert(!M.load({getItem(){throw Error('blocked')}}).ok);
+console.log('Book Studio regression tests passed: unique books, chapter progression, retained decorations, save/reload, edit isolation, import/merge and storage errors.');

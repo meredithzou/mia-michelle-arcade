@@ -27,6 +27,7 @@ REQUIRED = (
     "privacy.html",
     "beginner.html",
     "warm-up.html",
+    "relaxing.html",
     "README.md",
     "site-config.js",
     "styles/base.css",
@@ -351,7 +352,7 @@ def main():
         check_links(privacy_path, privacy)
         check_analytics(privacy_path, privacy)
 
-    for filename in ("beginner.html", "warm-up.html"):
+    for filename in ("beginner.html", "warm-up.html", "relaxing.html"):
         path = ROOT / filename
         if path.is_file():
             page = parse(path)

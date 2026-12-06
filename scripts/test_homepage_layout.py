@@ -42,7 +42,7 @@ class GameCardPlacementTests(unittest.TestCase):
 
 
     def test_starter_navigation_is_first_and_links_to_own_pages(self):
-        """Both starter buttons must be above the hero on the main page."""
+        """All starter buttons must be above the hero on the main page."""
         root = Path(__file__).resolve().parent.parent
         source = (root / "index.html").read_text()
         nav_start = source.index('<header class="starter-top-bar">')
@@ -51,6 +51,7 @@ class GameCardPlacementTests(unittest.TestCase):
         nav = source[nav_start:nav_end]
         self.assertIn('href="beginner.html"', nav)
         self.assertIn('href="warm-up.html"', nav)
+        self.assertIn('href="relaxing.html"', nav)
         self.assertNotIn('href="#beginner"', source)
         self.assertNotIn('href="#warm-up"', source)
 
@@ -64,6 +65,7 @@ class GameCardPlacementTests(unittest.TestCase):
         expected = {
             "beginner": ("giant-little-garden", "jigsaw-garden", "little-summit"),
             "warm-up": ("find-the-pair", "snowball-playground", "name-that-note"),
+            "relaxing": ("my-little-book-studio", "build-a-world", "giant-little-garden"),
         }
         for name, slugs in expected.items():
             with self.subTest(name=name):
@@ -73,6 +75,7 @@ class GameCardPlacementTests(unittest.TestCase):
                 self.assertIn(f'href="{name}.html" aria-current="page"', source)
                 self.assertIn('href="beginner.html"', source)
                 self.assertIn('href="warm-up.html"', source)
+                self.assertIn('href="relaxing.html"', source)
                 self.assertIn('class="starter-home" href="index.html"', source)
                 for slug, card in zip(slugs, cards):
                     url = f"games/{slug}/index.html"
