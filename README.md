@@ -8,6 +8,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 | Game | What you do |
 | --- | --- |
+| [My Little Book Studio](games/my-little-book-studio/) | Make storybooks with custom covers, connected chapters, stickers, and a saved browser-local bookshelf. |
 | [Little Print Lab](games/little-print-lab/) | Print 18 creations with 24 filament colors and 12 patterns, earn coins, and upgrade your workshop. |
 | [Little Summit](games/little-summit/) | Climb colored routes with Easy, Medium, and Hard levels. |
 | [Pumpkin Face Lab](games/pumpkin-face-lab/) | Carve glowing or black pumpkin faces, tilt shapes, draw freehand, and save your favorites. |
@@ -32,7 +33,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, My Little Book Studio), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
 ## Project layout
 
@@ -46,7 +47,7 @@ The homepage theme is selected in `site-config.js`. Available themes: `pastel-ra
 - `analytics/` — optional-to-disable Cloudflare Web Analytics integration (see [analytics/README.md](analytics/README.md)).
 - `scripts/` — static-site and game regression tests.
 
-No app server, login, or build framework is required. Game preferences are stored in the visitor's own browser. The [Privacy page](privacy.html) describes aggregate website statistics.
+No app server, login, or build framework is required. Game preferences and Book Studio books are stored in the visitor's own browser. Book Studio also supports downloading and restoring local backups. The [Privacy page](privacy.html) describes aggregate website statistics.
 
 
 
@@ -106,6 +107,7 @@ node scripts/test_chinese_chess.cjs
 node scripts/test_chess_club.cjs
 node scripts/test_little_chef_kitchen.cjs
 node scripts/test_little_print_lab.cjs
+node scripts/test_my_little_book_studio.cjs
 python3 scripts/test_homepage_layout.py
 python3 scripts/test_preview_versions.py
 python3 scripts/update_preview_versions.py --check
