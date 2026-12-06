@@ -10,4 +10,21 @@ let library=M.upsert(M.upsert([],a),b);assert(M.save(storage,library));let reloa
 a.pages[2].story='My own continuation';library=M.upsert(reloaded.books,a);assert(M.save(storage,library));assert.equal(M.load(storage).books.find(x=>x.id===a.id).pages[2].story,'My own continuation');assert.equal(M.load(storage).books.find(x=>x.id===b.id).pages[0].title,'Ocean Story');
 assert.equal(M.merge(library,M.decode(M.encode(library))).added,0);const changed=M.copy(a);changed.pages[2].story='Different draft';const merged=M.merge(library,[changed]);assert.equal(merged.added,1);assert.equal(merged.books.length,3);assert.equal(merged.books.find(x=>x.id===a.id).pages[2].story,'My own continuation');assert.equal(new Set(merged.books.map(x=>x.id)).size,3);
 const old=M.fromText('My Old Book','Old Author','Chapter 1: A start\nMy first page.\n---\nChapter 2: A journey\nMy second page.');assert.equal(old.pages[1].title,'A start');assert.equal(old.pages[2].story,'My second page.');assert.throws(()=>M.decode('{"version":1,"books":[{}]}'));assert.throws(()=>M.decode(M.encode([a,a])));assert(!M.save({setItem(){throw Error('quota')}},library));assert(!M.load({getItem(){throw Error('blocked')}}).ok);
+// New books rotate through every topic before repeating; reopening a book
+// preserves its own topic, writing, and story sequence.
+let rotation=[];const topics=new Set(),openings=new Set();
+for(let i=0;i<Object.keys(M.themes).length;i++){
+  const next=M.newBook(rotation);assert(!topics.has(next.theme));
+  topics.add(next.theme);const first=M.idea(next,1);
+  assert(!openings.has(first.story));openings.add(first.story);
+  next.pages.push(M.fresh());assert.notEqual(first.story,M.idea(next,2).story);
+  rotation=M.upsert(rotation,next);
+}
+assert.equal(topics.size,18);
+const before=M.copy(rotation);assert.notEqual(M.newBook(rotation).theme,rotation[0].theme);
+assert.deepEqual(rotation,before);
+const oldBakery=M.newBook();oldBakery.theme='bakery';oldBakery.saved=true;
+assert.notEqual(M.newBook([oldBakery]).theme,'bakery');
+assert.equal(M.nextTheme([oldBakery,oldBakery]),M.nextTheme([oldBakery]));
+assert.equal(M.decode(M.encode(rotation))[0].theme,rotation[0].theme);
 console.log('Book Studio regression tests passed: unique books, chapter progression, retained decorations, save/reload, edit isolation, import/merge and storage errors.');
