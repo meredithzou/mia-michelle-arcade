@@ -32,9 +32,63 @@ function fresh(cover=false){return {title:cover?'My Amazing Book':'',story:'',co
 // stable after creation; picking a specific adventure is always the author's choice.
 function nextTheme(books=[]){const keys=Object.keys(themes),counts=Object.fromEntries(keys.map(k=>[k,0])),seen=new Set();let last;for(const b of books){if(!b||seen.has(b.id)||!Object.hasOwn(themes,b.theme))continue;seen.add(b.id);counts[b.theme]++;last??=b.theme}const candidates=keys.filter(k=>k!==last);return candidates.reduce((best,k)=>counts[k]<counts[best]?k:best,candidates[0])}
 function newBook(books=[]){return {id:id(),author:'',theme:nextTheme(books),pages:[fresh(true),fresh()],saved:false,updated:Date.now()}}
-function artFor(theme,cover=false){return themes[theme].emoji.split(' ').map((e,i)=>({e,x:[23,50,77][i],y:[68,35,68][i],s:cover?[37,65,37][i]:[38,54,37][i]}))}
-function idea(book,index){const t=themes[book.theme]||themes.bakery,n=index-1,a=book.pages[index].attempt||0;let title,story;if(n<t.chapters.length){[title,story]=t.chapters[n];if(a)story+=' '+events[(n+a-1)%events.length]}else{const k=n-t.chapters.length;title=['A Surprise Visitor','The Hidden Treasure','The Big Challenge','A Wonderful Celebration','The Next Adventure','The Curious Discovery'][k%6]+' · '+index;story='On their next adventure, '+t.hero+' explored '+t.place+' and discovered '+objects[(Math.floor(k/events.length)+a)%objects.length]+'. '+events[(k+a)%events.length]+' It was the beginning of another exciting discovery.'}return {title,story}}
-function normalizeBook(b){if(!b||typeof b.id!=='string'||!b.id||typeof b.author!=='string'||!Array.isArray(b.pages)||b.pages.length<2||b.pages.length>41)return null; if(!b.pages.every(p=>p&&typeof p.title==='string'&&typeof p.story==='string'&&/^#[0-9a-f]{6}$/i.test(p.color)&&patterns.includes(p.pattern)&&Array.isArray(p.art)&&p.art.length<=60&&p.art.every(a=>a&&typeof a.e==='string'&&a.e.length<=20&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&Number.isFinite(a.s))))return null;return {id:b.id,author:b.author,theme:Object.hasOwn(themes,b.theme)?b.theme:'bakery',pages:b.pages.map(p=>({title:p.title,story:p.story,color:p.color,pattern:p.pattern,art:p.art.map(a=>({e:a.e,x:Math.max(0,Math.min(100,a.x)),y:Math.max(0,Math.min(100,a.y)),s:Math.max(12,Math.min(100,a.s))})),attempt:Number.isSafeInteger(p.attempt)&&p.attempt>=0?p.attempt:0,generated:p.generated===true})),saved:b.saved!==false,updated:Number.isFinite(b.updated)?b.updated:Date.now()}}
+
+function customAdventure(raw) {
+ const title=(typeof raw==='string'?raw.trim().slice(0,110):'')||'My Own Adventure';
+ const premise=title.replace(/^(?:the story of|a story about|a book about)\s+/i,'').replace(/[.!?]+$/,'').trim()||title;
+ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+ let emoji=/\b(jupiter|planet|space|moon|star|rocket|mars|saturn|earth|galaxy)\b/i.test(premise)?'🪐 🚀 ⭐':/\b(sea|ocean|mermaid|beach|fish)\b/i.test(premise)?'🐚 🌊 🐬':/\b(dog|puppy|cat|kitten|pet)\b/i.test(premise)?'🐾 💖 🐶':'📝 ✨ 📚';
+ let chapters;
+ const size=premise.match(/^(.+?)\s+(?:(?:is|was|keeps?)\s+)?(shrinking|shrinks|shrank|growing|grows|grew)(?:\s+(?:smaller|bigger|larger))?$/i);
+ const find=premise.match(/^(.+?)\s+(?:finds|found|discovers|discovered)\s+(.+)$/i);
+ const lost=premise.match(/^(.+?)\s+(?:loses|lost)\s+(.+)$/i);
+ if(size){
+  const who=cap(size[1]),shrink=/^shr/i.test(size[2]),change=shrink?'smaller':'larger';
+  chapters=[
+   ['The Strange Change',who+' began to change size! Every time someone checked, '+who+' was a little '+change+'. Everyone wondered what was causing it.'],
+   ['The First Clue','The next morning, a notebook of measurements showed something remarkable: '+who+' had changed again. A curious helper set out to discover why.'],
+   ['A Bigger Mystery','A strange glow appeared nearby. The helper followed it, hoping to find out what was making '+who+' change size.'],
+   ['A Clever Plan','The helper gathered friends to make a plan. Together they tested a tiny experiment and looked for a way to help '+who+'.'],
+   ['The Unexpected Twist','Their experiment revealed something surprising! The friends had misunderstood the first clue, so they tried a different idea.'],
+   ['Just the Right Size','At last, the friends understood the strange change. They worked together to find a safe new way forward for '+who+'.'],
+   ['A New Discovery','Everyone celebrated what they had learned. Then another mysterious glow appeared in the distance. What could it mean?']
+  ];
+ }else if(find||lost){
+  const match=find||lost,who=cap(match[1]),thing=match[2];
+  chapters=[
+   [find?'The Unexpected Discovery':'Where Did It Go?',find?who+' discovered '+thing+' in the most unexpected place. A tiny clue made the discovery even more mysterious.':who+' lost '+thing+'! After checking the usual places, an unexpected clue appeared.'],
+   ['Following a Clue',who+' looked for more clues about '+thing+' and asked a friend for help. Together they made a plan.'],
+   ['An Unexpected Friend','The clues led to a friendly stranger who knew something important about '+thing+'. But there was still one puzzle left to solve.'],
+   ['The Great Challenge',who+' and the new friend tried a clever experiment. It did not work at first, but they refused to give up.'],
+   ['The Answer at Last','At last, the friends discovered the answer to the mystery of '+thing+'. They celebrated by sharing what they had learned.'],
+   ['A Fresh Adventure','Just as the adventure seemed to be over, another surprising clue appeared. The friends opened their notebooks again.']
+  ];
+ }else{
+  // Open-ended prompts leave the author's own characters and plot in their hands.
+  chapters=[
+   ['The Beginning','In your adventure about “'+premise+'”, introduce the main character. Something unexpected happens and the adventure begins. What is the very first surprise?'],
+   ['The Next Discovery','Continue “'+premise+'” from the last chapter. Your main character discovers a clue or meets a new friend. What do they learn?'],
+   ['A Tricky Problem','A new challenge appears in your story about “'+premise+'”. Let your character try one idea, then invent a different plan when it does not quite work.'],
+   ['The Big Adventure','Your character follows their plan. What surprising place, object or secret do they discover? Use something from the earlier chapters of “'+premise+'”.'],
+   ['An Unexpected Twist','Something changes in “'+premise+'”! A clue from the beginning suddenly makes sense. How does your character use it?'],
+   ['The Wonderful Ending','Let your character solve the problem in “'+premise+'”. How has their world changed? Finish the adventure in your own special way.'],
+   ['One More Adventure','The story of “'+premise+'” is not over yet. A new invitation arrives! What will your characters do next?']
+  ];
+ }
+ return {title,emoji,hero:'the main character',place:'the world of '+premise,chapters};
+}
+function adventure(book){return book.theme==='custom'?customAdventure(book.customTopic):themes[book.theme]||themes.bakery}
+function storyReady(book){return book.theme!=='custom'||!!book.customTopic?.trim()}
+function topicChange(book,value){
+ const topic=value.slice(0,110),old=book.customTopic||'',cover=book.pages[0];
+ // Autofill only a blank/default/title that was previously autofilled.
+ const canRename=!cover.title||cover.title==='My Amazing Book'||cover.title===old.trim()||
+   (Object.values(themes).some(t=>t.title===cover.title)&&book.pages.slice(1).every(p=>!p.title&&!p.story));
+ return {...book,theme:'custom',customTopic:topic,pages:book.pages.map((p,i)=>i===0&&canRename?{...p,title:topic.trim()||'My Amazing Book'}:p)};
+}
+function artFor(theme,cover=false,customTopic){return adventure({theme,customTopic}).emoji.split(' ').map((e,i)=>({e,x:[23,50,77][i],y:[68,35,68][i],s:cover?[37,65,37][i]:[38,54,37][i]}))}
+function idea(book,index){const t=adventure(book),n=index-1,a=book.pages[index].attempt||0;let title,story;if(n<t.chapters.length){[title,story]=t.chapters[n];if(a)story+=' '+events[(n+a-1)%events.length]}else{const k=n-t.chapters.length;title=['A Surprise Visitor','The Hidden Treasure','The Big Challenge','A Wonderful Celebration','The Next Adventure','The Curious Discovery'][k%6]+' · '+index;story='On their next adventure, '+t.hero+' explored '+t.place+' and discovered '+objects[(Math.floor(k/events.length)+a)%objects.length]+'. '+events[(k+a)%events.length]+' It was the beginning of another exciting discovery.'}return {title,story}}
+function normalizeBook(b){if(!b||typeof b.id!=='string'||!b.id||typeof b.author!=='string'||!Array.isArray(b.pages)||b.pages.length<2||b.pages.length>41)return null; if(!b.pages.every(p=>p&&typeof p.title==='string'&&typeof p.story==='string'&&/^#[0-9a-f]{6}$/i.test(p.color)&&patterns.includes(p.pattern)&&Array.isArray(p.art)&&p.art.length<=60&&p.art.every(a=>a&&typeof a.e==='string'&&a.e.length<=20&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&Number.isFinite(a.s))))return null;return {id:b.id,author:b.author,theme:b.theme==='custom'||Object.hasOwn(themes,b.theme)?b.theme:'bakery',...(typeof b.customTopic==='string'?{customTopic:b.customTopic.slice(0,110)}:{}),pages:b.pages.map(p=>({title:p.title,story:p.story,color:p.color,pattern:p.pattern,art:p.art.map(a=>({e:a.e,x:Math.max(0,Math.min(100,a.x)),y:Math.max(0,Math.min(100,a.y)),s:Math.max(12,Math.min(100,a.s))})),attempt:Number.isSafeInteger(p.attempt)&&p.attempt>=0?p.attempt:0,generated:p.generated===true})),saved:b.saved!==false,updated:Number.isFinite(b.updated)?b.updated:Date.now()}}
 function decode(raw){const data=JSON.parse(raw);if(!data||data.version!==1||!Array.isArray(data.books)||!data.books.every(b=>normalizeBook(b)))throw Error('This is not a valid bookshelf backup.');const normalized=data.books.map(normalizeBook);if(new Set(normalized.map(b=>b.id)).size!==normalized.length)throw Error('This backup contains duplicate book IDs.');return normalized}
 function encode(books){return JSON.stringify({version:1,books})}
 function load(storage){try{const raw=storage.getItem(KEY);return {books:raw?decode(raw):[],ok:true}}catch{return {books:[],ok:false}}}
@@ -42,5 +96,5 @@ function save(storage,books){try{storage.setItem(KEY,encode(books));return true}
 function upsert(books,book){return [copy(book),...books.filter(b=>b.id!==book.id)]}
 function merge(books,imports){let next=books.map(copy),added=0;for(let b of imports){if(next.some(x=>x.id===b.id&&JSON.stringify(x)===JSON.stringify(b)))continue;let c=copy(b);if(next.some(x=>x.id===c.id))c.id=id();next=upsert(next,c);added++}return {books:next,added}}
 function fromText(title,author,text){const b=newBook();b.pages[0].title=title.trim()||'My Old Book';b.author=author.trim();const blocks=text.split(/\n\s*---\s*\n/).filter(s=>s.trim());if(blocks.length>40)throw Error('Please import at most 40 chapters per book.');b.pages=[b.pages[0],...blocks.map(str=>{let m=str.trim().match(/^Chapter\s+\d+\s*[:–-]?\s*([^\n]*)\n([\s\S]*)$/i);return {...fresh(),title:m?m[1]:'',story:m?m[2]:str.trim()}})];if(b.pages.length===1)b.pages.push(fresh());return b}
-const M={KEY,palette,stickers,patterns,themes,copy,nextTheme,newBook,fresh,artFor,idea,normalizeBook,decode,encode,load,save,upsert,merge,fromText};if(typeof module==='object'&&module.exports)module.exports=M;else root.BookStudioModel=M;
+const M={KEY,palette,stickers,patterns,themes,copy,nextTheme,newBook,fresh,adventure,storyReady,topicChange,artFor,idea,normalizeBook,decode,encode,load,save,upsert,merge,fromText};if(typeof module==='object'&&module.exports)module.exports=M;else root.BookStudioModel=M;
 })(typeof globalThis!=='undefined'?globalThis:this);
