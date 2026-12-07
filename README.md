@@ -74,6 +74,10 @@ This helps pages fetch updated scripts, styles and configuration after deploymen
 
 Every playable game uses `shared/arcade-nav.css` and the same top-left, pill-shaped return link, with a 44px touch target, safe-area spacing, and keyboard focus outline. The button occupies a reserved row at the top of the document and scrolls offscreen with the page; never use fixed or sticky positioning for it. Colors may differ using `--arcade-return-bg`, `--arcade-return-color`, and `--arcade-return-focus`; keep geometry and text shared. Use `class="arcade-game-page"` on the body and exactly one `<a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>`. Load the shared stylesheet after game styles. Legacy redirect pages are exempt.
 
+## Shared beginner examples
+
+Every playable game has a **💡 Example** button near its return link. It opens a touch- and keyboard-friendly practice dialog with three short steps and an independent example with feedback. Five in a Row has a miniature practice board. Examples do not write game progress or saved creations. Add an entry for new game slugs in `shared/arcade-examples.js`, and reuse the shared button, script and stylesheet (run the asset-version updater after edits). The site quality check requires these on every playable game.
+
 ## Quality checks for every game
 
 `scripts/check_site.py` automatically discovers `games/*/index.html` and checks each playable game for:
@@ -96,6 +100,7 @@ Serve the repository root with a static web server, or use GitHub Pages. From th
 ```sh
 python3 scripts/check_site.py
 node scripts/test_settings.cjs
+node scripts/test_arcade_examples.cjs
 node scripts/test_music_modules.cjs
 node scripts/test_name_that_note_audio.cjs
 node scripts/test_play_that_note.cjs
