@@ -37,6 +37,8 @@ REQUIRED = (
     "analytics/analytics.js",
     "shared/settings.js",
     "shared/arcade-nav.css",
+    "shared/arcade-examples.css",
+    "shared/arcade-examples.js",
     "shared/music/audio.js",
 )
 for path in REQUIRED:
@@ -58,6 +60,7 @@ class Page(HTMLParser):
         self.title = ""
         self.stylesheets = []
         self.body_classes = []
+        self.example_buttons = []
         self.viewport = False
         self.redirect = False
         self._anchor = None
@@ -66,6 +69,8 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         """Record URLs, script order, link labels, and metadata as tags open."""
         a = dict(attrs)
+        if tag == "button" and "arcade-example-open" in a.get("class", "").split():
+            self.example_buttons.append(a.get("data-example"))
         if tag == "body":
             self.body_classes = a.get("class", "").split()
         if tag == "link" and a.get("rel") == "stylesheet":
@@ -177,6 +182,12 @@ def check_game(path, page):
         ERRORS.append(f"{name}: missing arcade-game-page body class")
     if page.stylesheets.count("../../shared/arcade-nav.css") != 1:
         ERRORS.append(f"{name}: require shared return-button stylesheet once")
+    if page.example_buttons != [path.parent.name]:
+        ERRORS.append(f"{name}: require one Example button with matching game slug")
+    if page.stylesheets.count("../../shared/arcade-examples.css") != 1:
+        ERRORS.append(f"{name}: require shared Example stylesheet once")
+    if page.scripts.count("../../shared/arcade-examples.js") != 1:
+        ERRORS.append(f"{name}: require shared Example script once")
     check_analytics(path, page)
 
 
