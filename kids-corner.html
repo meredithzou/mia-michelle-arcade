@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Little Kids’ Corner | Mia and Michelle's Arcade</title>
+  <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
+  <link rel="stylesheet" href="styles/home.css?v=143b9c0c2756" />
+  <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
+  <script src="site-config.js?v=c160e5c82ca4"></script>
+  <script>
+    (function () {
+      const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
+      /* generated theme URLs */
+      const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
+  "halloween": "themes/halloween/theme.css?v=449e499e2878",
+  "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
+  "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
+};
+      /* end theme URLs */
+      // Only load known local themes; never accept arbitrary URLs.
+      if (Object.prototype.hasOwnProperty.call(themeStyles, theme)) {
+        document.getElementById("arcade-theme").href = themeStyles[theme];
+      }
+    })();
+  </script>
+</head>
+<body class="starter-page kids-page">
+  <div class="wrap">
+    <header class="starter-top-bar">
+      <nav class="area-nav" aria-label="Arcade pages">
+        <a class="starter-home" href="index.html">← Arcade Home</a>
+        <a class="area-link kids-link" href="kids-corner.html" aria-current="page">🧸 Kids’ Corner</a>
+      </nav>
+      <nav class="starter-nav" aria-label="Starter areas">
+        <a class="starter-link beginner-link" href="beginner.html">🌱 Beginner</a>
+        <a class="starter-link warm-up-link" href="warm-up.html">⭐ Warm-Up</a>
+        <a class="starter-link relaxing-link" href="relaxing.html">☁️ Relaxing</a>
+      </nav>
+    </header>
+    <main>
+      <section class="starter-banner kids-banner" aria-labelledby="kids-title">
+        <div class="starter-banner-copy">
+          <div class="starter-kicker">Mia and Michelle’s Arcade · Made for curious kids</div>
+          <h1 id="kids-title">🧸 Little Kids’ Corner</h1>
+          <p>Welcome to your own little arcade! Make a book, grow a garden, build a world, or try a new adventure. Pick any game and have fun!</p>
+        </div>
+        <div class="starter-banner-art" aria-hidden="true">🧸</div>
+      </section>
+      <nav class="collections-nav" aria-label="Collections"><a href="#ideas">💡 From an Idea to a Game</a><a href="index.html#music">🎶 The Music Box</a><a href="index.html#classics">🎲 Family Classics</a></nav>
+
+    <section class="collection ideas" id="ideas" aria-labelledby="ideas-title"><header class="collection-head"><div class="section-icon">💡</div><div><div class="section-kicker">Little ideas. Playable adventures.</div><h2 id="ideas-title">From an Idea to a Game</h2><p>It started with a simple idea: “Can we make a Chicken Jockey game?” We tried it, and soon there were more ideas to bring to life. This is our kids’ sandbox for creating with AI—learning to ask good questions, test things out, and keep making their games better. There may be a few bugs and rough edges along the way. Thanks for cheering on our young creators as they learn!</p></div><div class="holiday-section-art" aria-hidden="true" hidden><i class="holiday-tree"></i><i class="holiday-bow"></i></div></header>
+      <section class="grid" aria-label="From an Idea to a Game games">
+
+      <article class="card">
+        <a class="thumb" href="games/chicken-jockey-dash/index.html"><div class="thumbFrame"><img src="assets/chicken-jockey-preview.png?v=9ca440875f62" alt="Chicken Jockey Dash preview" /></div></a>
+        <div class="body">
+          <div class="name">🐔 Chicken Jockey Dash</div>
+          <div class="desc">The very first game we made together. Tap to jump, dodge obstacles, and see how far your chicken jockey can go!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/chicken-jockey-dash/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/find-the-pair/index.html"><div class="thumbFrame"><img src="assets/find-the-pair-preview.svg?v=9b4613c09fcf" alt="Find the Pair! picture-matching game preview" /></div></a>
+        <div class="body">
+          <div class="name">🔍 Find the Pair!</div>
+          <div class="desc">Find the one picture that appears on both cards! Tap each match to collect stars. Can you find all 10?</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/find-the-pair/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/jigsaw-garden/index.html"><div class="thumbFrame"><img src="assets/jigsaw-garden-preview.jpg?v=108baeeeb8bb" style="object-fit:contain" alt="Jigsaw Garden with a garden picnic picture and nine interlocking puzzle pieces" /></div></a>
+        <div class="body">
+          <div class="name">🧩 Jigsaw Garden</div>
+          <div class="desc">Piece together a garden, an ocean, or a cosmic adventure! Choose 9, 16, or 25 pieces, or turn your own photo into a puzzle.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/jigsaw-garden/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/marble-run-lab/index.html"><div class="thumbFrame"><img src="assets/marble-run-preview.jpg?v=387e4f074e44" style="object-fit:contain" alt="Marble Run Lab with a marble, zigzag ramps, and a finish cup" /></div></a>
+        <div class="body">
+          <div class="name">🔮 Marble Run Lab</div>
+          <div class="desc">Build your own marble run! Add ramps, bowls, walls, and bouncy pieces, then drop a marble and follow its trail to the finish.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/marble-run-lab/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/domino-knockdown/index.html"><div class="thumbFrame"><img src="assets/domino-knockdown-preview.svg?v=ba0298c493ec" style="object-fit:contain" alt="Plain ivory dominoes arranged in a twisty path" /></div></a>
+        <div class="body">
+          <div class="name">🎲 Domino Knockdown!</div>
+          <div class="desc">Draw a twisty path with your finger, then give your dominoes a push and watch them tumble. Stand them up and try again!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/domino-knockdown/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/giant-little-garden/index.html"><div class="thumbFrame"><img src="assets/giant-little-garden-preview.svg?v=579d6f932c6b" style="object-fit:contain" alt="Six giant sunflowers, pink blooms, and beanstalks growing in a little garden" /></div></a>
+        <div class="body">
+          <div class="name">🌱 Giant Little Garden</div>
+          <div class="desc">Plant tiny seeds and water them into giant sunflowers, pink blooms, and beanstalks. Give the whole garden a drink with Water All!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/giant-little-garden/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/little-doctor-clinic/index.html"><div class="thumbFrame"><img src="assets/little-doctor-clinic-preview.jpg?v=9bb9282e9058" style="object-fit:contain" alt="Little Doctor Clinic with Bunny in the clinic room" /></div></a>
+        <div class="body">
+          <div class="name">🩺 Little Doctor Clinic</div>
+          <div class="desc">Be a kind little doctor! Listen to five animal patients, choose your checkup tools, and help them feel better.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/little-doctor-clinic/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/snowball-playground/index.html"><div class="thumbFrame"><img src="assets/snowball-playground-preview.png?v=19d254365082" alt="Snowball Playground with a snowman and a snowball ready to throw" /></div></a>
+        <div class="body">
+          <div class="name">❄️ Snowball Playground</div>
+          <div class="desc">Pack a fluffy snowball, aim at a wall, targets, or a snowman, and make a big snowy splat!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/snowball-playground/index.html">Play now</a></div>
+        </div>
+      </article>
+
+            <article class="card">
+        <a class="thumb" href="games/little-summit/index.html"><div class="thumbFrame"><img src="assets/little-summit-preview.jpg?v=390e2c047001" style="object-fit:contain" alt="Little Summit climbing wall with purple holds and a climber" /></div></a>
+        <div class="body">
+          <div class="name">🧗 Little Summit</div>
+          <div class="desc">Find your way up a colorful climbing wall! Choose Easy, Medium, or Hard, follow your route, and reach the summit flag.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/little-summit/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/pumpkin-face-lab/index.html"><div class="thumbFrame"><img src="assets/pumpkin-face-lab-preview.svg?v=b393cc1d6b67" style="object-fit:contain" alt="Glowing pumpkin with a star eye, a heart eye, and a silly carved smile" /></div></a>
+        <div class="body">
+          <div class="name">🎃 Pumpkin Face Lab</div>
+          <div class="desc">Carve wild pumpkin faces! Mix funny shapes, draw your own cuts, tilt the pieces left or right, and light up your creations.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/pumpkin-face-lab/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/little-chef-kitchen/index.html"><div class="thumbFrame"><img src="assets/little-chef-kitchen-preview.svg?v=e51889814df2" style="object-fit:contain" alt="Little Chef Kitchen preview showing a hot dog order, ingredient pantry, and cooking plate" /></div></a>
+        <div class="body">
+          <div class="name">👩‍🍳 Little Chef Kitchen</div>
+          <div class="desc">Take orders from animal friends, choose ingredients, and make soups, burgers, ice cream, and more. Serve eight happy customers!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/little-chef-kitchen/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/build-a-world/index.html"><div class="thumbFrame"><img src="assets/build-a-world-preview.png?v=24a7021e9a84" style="object-fit:contain" alt="Build-a-World preview with a colorful block-built cottage, flowers, and blue sky" /></div></a>
+        <div class="body">
+          <div class="name">🏡 Build-a-World!</div>
+          <div class="desc">Build houses, castles, rockets, and more with colorful blocks! Clear the board to rebuild or tap Surprise Me for a random creation.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/build-a-world/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb" href="games/little-print-lab/index.html"><div class="thumbFrame"><img src="assets/little-print-lab-preview.png?v=34d1089cdfa2" style="object-fit:contain" alt="Little Print Lab with a mint and purple patterned rocket on a 3D printer" /></div></a>
+        <div class="body">
+          <div class="name">🖨️ Little Print Lab</div>
+          <div class="desc">Print colorful toys, choose fun patterns, complete customer orders, and earn coins to upgrade your own 3D printing workshop!</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/little-print-lab/index.html">Play now</a></div>
+        </div>
+      </article>
+
+
+      <article class="card">
+        <a class="thumb" href="games/my-little-book-studio/index.html"><div class="thumbFrame"><img src="assets/my-little-book-studio-preview.jpg?v=84b33f790d31" style="object-fit:contain" alt="My Little Book Studio with a colorful dragon storybook and cover design tools" /></div></a>
+        <div class="body">
+          <div class="name">📚 My Little Book Studio</div>
+          <div class="desc">Be an author and illustrator! Write connected chapters, decorate with fun stickers and colors, and save your books on a bookshelf for friends to read.</div>
+          <div class="meta"><span class="chip">1 Player</span></div>
+          <div class="actions"><a class="btn primary" href="games/my-little-book-studio/index.html">Play now</a></div>
+        </div>
+      </article>
+
+      </section>
+    </section>
+
+      <div class="starter-bottom">
+        <a class="starter-home" href="index.html">← Arcade Home</a>
+      </div>
+    </main>
+    <footer class="site-footer compact-footer">
+      <div class="footer-heading">Mia and Michelle's Arcade · Made for family fun</div>
+      <div class="footer-compact">
+        <p>This is our small family project, created for family playtime and kids’ learning. Questions about copyright or licensing? <a href="mailto:mingzou.cn@gmail.com">Email us</a>.</p>
+        <p>Found a bug or have a suggestion? We’d love to hear from you! We update the arcade in our spare time, so fixes may take a while. Thanks for understanding!</p>
+      </div>
+      <p><a href="privacy.html">Privacy &amp; Statistics</a></p>
+    </footer>
+  </div>
+  <!-- Cookie-free, aggregate site statistics via Cloudflare Web Analytics. -->
+  <script src="analytics/config.js?v=f0864bb809c7"></script>
+  <script src="analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>
