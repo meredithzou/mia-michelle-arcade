@@ -64,7 +64,7 @@ class GameCardPlacementTests(unittest.TestCase):
         }
         expected = {
             "beginner": ("giant-little-garden", "jigsaw-garden", "little-summit"),
-            "warm-up": ("find-the-pair", "snowball-playground", "name-that-note"),
+            "warm-up": ("find-the-pair", "snowball-playground", "domino-knockdown"),
             "relaxing": ("my-little-book-studio", "build-a-world", "giant-little-garden"),
         }
         for name, slugs in expected.items():
