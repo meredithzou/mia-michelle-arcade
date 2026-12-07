@@ -79,6 +79,63 @@ function customAdventure(raw) {
 }
 function adventure(book){return book.theme==='custom'?customAdventure(book.customTopic):themes[book.theme]||themes.bakery}
 function storyReady(book){return book.theme!=='custom'||!!book.customTopic?.trim()}
+const randomTopics=[
+ "Saturn loses its rings",
+ "A kitten finds a tiny rocket",
+ "A shy dragon discovers a singing flower",
+ "The Moon shrinking",
+ "A penguin finds a warm island",
+ "A library finds a book that grants wishes",
+ "A squirrel loses its rainbow umbrella",
+ "A tiny robot discovers a dance competition",
+ "A mermaid finds a floating castle",
+ "A strawberry growing",
+ "A puppy discovers a secret garden",
+ "A dinosaur finds a magical pencil",
+ "A rabbit loses its birthday cake",
+ "A sleepy volcano growing",
+ "A fox discovers a door in a tree",
+ "A little star finds a new galaxy",
+ "A unicorn loses its rainbow",
+ "A cloud shrinking",
+ "A panda finds a tiny train",
+ "A turtle discovers a hidden underwater city",
+ "A bear finds a talking teapot",
+ "A snowflake growing",
+ "An owl loses its glasses",
+ "A fairy discovers a garden of glowing mushrooms",
+ "A dolphin finds a mysterious map",
+ "A pumpkin growing",
+ "A mouse discovers a tiny bakery",
+ "A butterfly finds a flower that changes colors",
+ "A giraffe loses its favorite scarf",
+ "A mountain shrinking",
+ "A crab finds a seashell telephone",
+ "A detective kitten discovers a secret letter",
+ "A dragon loses its magic paintbrush",
+ "A jellybean growing",
+ "A penguin discovers a rainbow bridge",
+ "A hamster finds a miniature spaceship",
+ "A snail loses its tiny house",
+ "A comet shrinking",
+ "A fox finds a musical sock",
+ "A puppy discovers a pocket-sized world",
+ "A frog finds an enchanted umbrella",
+ "A whale loses its favorite song",
+ "A pebble growing",
+ "A koala finds a magical backpack",
+ "A bee discovers a land of giant flowers",
+ "A tiny snowman finds a summer garden",
+ "An octopus loses its collection of shiny buttons",
+ "A castle shrinking"
+];
+function randomTopic(previous=[],current='',rng=Math.random){
+ const key=s=>typeof s==='string'?s.trim().toLowerCase():'';
+ const used=new Set(previous.map(key));used.add(key(current));
+ const fresh=randomTopics.filter(t=>!used.has(key(t)));
+ const choices=fresh.length?fresh:randomTopics.filter(t=>key(t)!==key(current));
+ return choices[Math.floor(rng()*choices.length)];
+}
 function topicChange(book,value){
  const topic=value.slice(0,110),old=book.customTopic||'',cover=book.pages[0];
  // Autofill only a blank/default/title that was previously autofilled.
@@ -96,5 +153,5 @@ function save(storage,books){try{storage.setItem(KEY,encode(books));return true}
 function upsert(books,book){return [copy(book),...books.filter(b=>b.id!==book.id)]}
 function merge(books,imports){let next=books.map(copy),added=0;for(let b of imports){if(next.some(x=>x.id===b.id&&JSON.stringify(x)===JSON.stringify(b)))continue;let c=copy(b);if(next.some(x=>x.id===c.id))c.id=id();next=upsert(next,c);added++}return {books:next,added}}
 function fromText(title,author,text){const b=newBook();b.pages[0].title=title.trim()||'My Old Book';b.author=author.trim();const blocks=text.split(/\n\s*---\s*\n/).filter(s=>s.trim());if(blocks.length>40)throw Error('Please import at most 40 chapters per book.');b.pages=[b.pages[0],...blocks.map(str=>{let m=str.trim().match(/^Chapter\s+\d+\s*[:–-]?\s*([^\n]*)\n([\s\S]*)$/i);return {...fresh(),title:m?m[1]:'',story:m?m[2]:str.trim()}})];if(b.pages.length===1)b.pages.push(fresh());return b}
-const M={KEY,palette,stickers,patterns,themes,copy,nextTheme,newBook,fresh,adventure,storyReady,topicChange,artFor,idea,normalizeBook,decode,encode,load,save,upsert,merge,fromText};if(typeof module==='object'&&module.exports)module.exports=M;else root.BookStudioModel=M;
+const M={KEY,palette,stickers,patterns,themes,copy,nextTheme,newBook,fresh,adventure,storyReady,randomTopics,randomTopic,topicChange,artFor,idea,normalizeBook,decode,encode,load,save,upsert,merge,fromText};if(typeof module==='object'&&module.exports)module.exports=M;else root.BookStudioModel=M;
 })(typeof globalThis!=='undefined'?globalThis:this);

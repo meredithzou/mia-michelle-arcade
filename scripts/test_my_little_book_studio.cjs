@@ -42,4 +42,20 @@ const restored=M.decode(M.encode([own,other]));assert.equal(restored[0].theme,'c
 own.pages[0].title='My Own Title';const edited=M.topicChange(own,'A puppy lost its toy');
 assert.equal(edited.pages[0].title,'My Own Title');assert.equal(edited.pages[1].story,ch1.story);assert.match(M.idea(edited,2).story,/toy/);
 assert.equal(M.nextTheme([other,...rotation]),M.nextTheme(rotation));assert.equal(M.topicChange(own,'x'.repeat(200)).customTopic.length,110);
+// The Random button chooses a fresh custom topic until the pool is exhausted.
+const tried=[];let previous='';
+for(let i=0;i<M.randomTopics.length;i++){
+ const topic=M.randomTopic(tried,previous,()=>0);
+ assert(!tried.includes(topic));tried.push(topic);previous=topic;
+}
+assert.equal(tried.length,48);
+assert.notEqual(M.randomTopic(tried,previous,()=>0),previous);
+assert.notEqual(M.randomTopic([tried[0]],'',()=>0),tried[0]);
+const randomBook=M.topicChange(M.newBook(),M.randomTopic([], '',()=>0));
+assert.equal(randomBook.theme,'custom');assert.equal(randomBook.pages[0].title,randomBook.customTopic);
+assert.match(M.idea(randomBook,1).story,/Saturn/);
+const previousChapters=own.pages.slice(1);
+const randomEdit=M.topicChange(own,M.randomTopic([],own.customTopic,()=>0));
+assert.deepEqual(randomEdit.pages.slice(1),previousChapters);
+assert.equal(M.decode(M.encode([randomBook]))[0].customTopic,randomBook.customTopic);
 console.log('Book Studio regression tests passed: unique books, chapter progression, retained decorations, save/reload, edit isolation, import/merge and storage errors.');

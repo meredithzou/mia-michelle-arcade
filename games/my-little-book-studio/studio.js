@@ -33,6 +33,9 @@ let own=node('option','','✍️ My own topic');own.value='custom';$('theme').ap
 Object.entries(M.themes).forEach(([k,t])=>{let o=node('option','',t.emoji.split(' ')[0]+' '+t.title);o.value=k;$('theme').append(o)});
 function selectTopic(theme,showKeyboard=false){book.theme=theme;proposal=null;if(theme==='custom'&&showKeyboard){keyTarget='topic-input';caps=true;numeric=false}else if(keyTarget==='topic-input')keyTarget=null;updateBook();render();if(keyTarget==='topic-input'){const el=$('topic-input');el.setSelectionRange(el.value.length,el.value.length)}}
 $('theme').onchange=e=>selectTopic(e.target.value,e.target.value==='custom');$('own-topic').onclick=()=>selectTopic('custom',true);
+const randomTopicsSeen=new Set();
+$('random-topic').onclick=()=>{const topic=M.randomTopic([...randomTopicsSeen,...library.map(b=>b.customTopic)],book.customTopic);randomTopicsSeen.add(topic);updateField('topic-input',topic);const el=$('topic-input');el.setSelectionRange(el.value.length,el.value.length)};
+
 function applyIdea(a){let p=current();edit({...a,generated:true,attempt:p.attempt+1,art:p.art.length?p.art:M.artFor(book.theme,false,book.customTopic)});proposal=null;render()}
 $('surprise').onclick=()=>{if(!M.storyReady(book))return;let p=current(),t=M.adventure(book);if(index===0){edit({title:!p.title||p.title==='My Amazing Book'?t.title:p.title,color:M.palette[Math.floor(Math.random()*M.palette.length)],pattern:M.patterns[Math.floor(Math.random()*M.patterns.length)],art:M.artFor(book.theme,true,book.customTopic)});render();return}let a=M.idea(book,index);if((!p.title&&!p.story)||p.generated)applyIdea(a);else{proposal=a;p.attempt++;updateBook();$('proposal').hidden=false;$('idea-title').textContent=a.title;$('idea-text').textContent=a.story}};
 $('useidea').onclick=()=>{if(proposal)applyIdea(proposal)};$('keep').onclick=()=>{proposal=null;$('proposal').hidden=true};
