@@ -1,0 +1,71 @@
+/* Companion to the shared return link: visible, consistent, never overlays a scrolled game. */
+button.arcade-example-open {
+  position:absolute; top:calc(8px + env(safe-area-inset-top, 0px)); right:max(12px, env(safe-area-inset-right, 0px)); z-index:50;
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  min-height:44px; max-width:calc(100vw - 24px); margin:0; padding:9px 13px;
+  border:1px solid #b4c2bb; border-radius:999px; background:#fffdf5; color:#214f43;
+  font:700 13px/1.3 system-ui,-apple-system,sans-serif; text-decoration:none; letter-spacing:0;
+  box-shadow:0 3px 12px #173d3433; touch-action:manipulation; cursor:pointer; white-space:nowrap;
+}
+button.arcade-example-open:hover { background:#eaf6ee; }
+button.arcade-example-open:focus-visible { outline:3px solid #c0903b; outline-offset:3px; }
+/* On narrow phones, stack the two navigation buttons rather than overlap them. */
+@media (max-width:390px) {
+  body.arcade-game-page:has(.arcade-example-open) { padding-top:calc(116px + env(safe-area-inset-top, 0px)) !important; }
+  button.arcade-example-open { top:calc(60px + env(safe-area-inset-top, 0px)); left:max(12px, env(safe-area-inset-left, 0px)); right:auto; }
+}
+#arcade-example-dialog {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(520px, calc(100% - 24px)); max-width:none;
+  height:fit-content; max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain;
+  padding:clamp(14px, 5vw, 24px); border:1px solid #d9e6dc; border-radius:22px;
+  color:#253f35; background:#fffdf7; color-scheme:light; font:16px/1.45 system-ui,-apple-system,sans-serif;
+  text-align:left; box-shadow:0 16px 60px #0c271a55; z-index:1000;
+}
+#arcade-example-dialog:not([open]) { display:none; }
+#arcade-example-dialog::backdrop { background:#182f26aa; }
+#arcade-example-dialog *, #arcade-example-dialog *::before, #arcade-example-dialog *::after { box-sizing:border-box; }
+#arcade-example-dialog .ax-heading {display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+#arcade-example-dialog .ax-kicker {font-size:11px; font-weight:800; letter-spacing:1.5px; color:#698474;}
+#arcade-example-dialog h2 {font:800 28px/1.2 system-ui,sans-serif; color:#214f43; margin:4px 0;}
+#arcade-example-dialog .ax-game {font-size:14px; font-weight:650; color:#48685a;}
+#arcade-example-dialog button {display:inline-flex; justify-content:center; align-items:center; min-height:44px; max-width:100%; padding:10px 14px; margin:0; border:1px solid #cbdace; border-radius:12px; background:white; color:#253f35; font:700 14px/1.3 system-ui,sans-serif; letter-spacing:0; text-align:center; cursor:pointer; touch-action:manipulation; box-shadow:none; text-transform:none; position:relative; transform:none;}
+#arcade-example-dialog button:focus-visible {outline:3px solid #9a7015; outline-offset:2px;}
+#arcade-example-dialog .ax-close {width:44px; flex:0 0 44px; border-radius:50%; font-size:24px; line-height:1; padding:0;}
+#arcade-example-dialog .ax-steps {margin:16px 0; padding-left:1.4em; text-align:left;}
+#arcade-example-dialog .ax-steps li {margin:8px 0; padding-left:4px;}
+#arcade-example-dialog .ax-practice {padding:15px; background:#edf5ef; border:1px solid #d2e3d7; border-radius:16px;}
+#arcade-example-dialog h3 {font:750 17px/1.4 system-ui,sans-serif; color:#214f43; margin:0 0 8px;}
+#arcade-example-dialog .ax-scene {display:flex; align-items:center; justify-content:center; min-height:58px; text-align:center; font:30px/1.4 system-ui,sans-serif; padding:4px; background:#fffdf7; border-radius:10px; margin-bottom:8px; white-space:pre-wrap;}
+#arcade-example-dialog p {font:15px/1.45 system-ui,sans-serif; color:#253f35; margin:8px 0; text-align:left;}
+#arcade-example-dialog .ax-question {font-weight:650;}
+#arcade-example-dialog .ax-choices {display:flex; flex-wrap:wrap; align-items:stretch; gap:8px;}
+#arcade-example-dialog .ax-choice {flex:1 1 130px; overflow-wrap:anywhere;}
+#arcade-example-dialog .ax-choice[data-result=yes] {background:#d5ecd7; border-color:#38834b;}
+#arcade-example-dialog .ax-choice[data-result=no] {background:#fff1d9; border-color:#c68d27;}
+#arcade-example-dialog .ax-feedback {font-weight:700; min-height:1.45em; margin:8px 0 0; color:#40734c;}
+#arcade-example-dialog .ax-feedback[data-result=no] {color:#805d20;}
+#arcade-example-dialog .ax-footer {display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:14px;}
+#arcade-example-dialog .ax-done {background:#28654b; color:white; border-color:#28654b;}
+#arcade-example-dialog .ax-board {
+  display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); width:100%; max-width:392px; margin:0 auto;
+  background:#efcf98; border:1px solid #b99156; border-radius:10px; padding:4px;
+}
+#arcade-example-dialog .ax-cell {
+  appearance:none; border:0; border-radius:0; background:transparent; color:#2b251c;
+  padding:0; width:100%; min-height:36px; aspect-ratio:1; box-shadow:none;
+}
+#arcade-example-dialog .ax-cell::before {
+  content:""; position:absolute; inset:0; background:linear-gradient(#b38d58,#b38d58) center/100% 1px no-repeat,linear-gradient(#b38d58,#b38d58) center/1px 100% no-repeat;
+}
+#arcade-example-dialog .ax-cell::after {
+  content:""; position:absolute; width:68%; height:68%; border-radius:50%; border:2px solid transparent;
+}
+#arcade-example-dialog .ax-cell[data-stone=black]::after {background:radial-gradient(circle at 30% 26%, #666,#151515 72%); border-color:#161616;}
+#arcade-example-dialog .ax-cell[data-stone=white]::after {background:radial-gradient(circle at 30% 26%,white,#e4e2dc 78%); border-color:#bdbbb3;}
+#arcade-example-dialog .ax-cell.ax-win::after {box-shadow:0 0 0 3px #3b9b59;}
+#arcade-example-dialog .ax-cell:not([data-stone]):hover::after {border:2px dashed #766847;}
+#arcade-example-dialog .ax-cell:disabled {opacity:1; cursor:default;}
+@media (max-width:390px) {
+  #arcade-example-dialog .ax-cell {min-height:32px;}
+  #arcade-example-dialog .ax-scene {font-size:25px;}
+}
