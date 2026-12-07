@@ -2,7 +2,7 @@
 """Arcade-wide static quality gate (run: python3 scripts/check_site.py).
 
 Checks every playable game for a home link, title, mobile viewport, analytics,
-and valid local assets. Also compares homepage cards with README and other
+and valid local assets. Also compares the main and Kids’ Corner catalogs with README and other
 published game-count claims so descriptions do not become stale.
 
 Automatically discovers games/*/index.html; legacy URL redirects are exempt.
@@ -25,6 +25,10 @@ REDIRECTS = {
 REQUIRED = (
     "index.html",
     "privacy.html",
+    "beginner.html",
+    "warm-up.html",
+    "relaxing.html",
+    "kids-corner.html",
     "README.md",
     "site-config.js",
     "styles/base.css",
@@ -243,48 +247,50 @@ def normalized_name(name):
     return re.sub(r"[^a-z0-9]+", "", name.casefold())
 
 
-def check_catalog(home_source, game_pages, published_pages):
-    """Compare homepage game cards, README entries, and game titles.
+def check_catalog(catalog_sources, game_pages, published_pages):
+    """Compare canonical game cards across both Arcade areas with README and game titles.
 
     Validate card links, preview/alt text, description, and player badges;
     also flag outdated game-count claims in the public documents.
     Unlisted playable games remain allowed during development.
     """
-    cards_parser = CardParser()
-    cards_parser.feed(home_source)
-    cards_parser.close()
-    cards = cards_parser.cards
+    cards = []
+    for filename, source in catalog_sources.items():
+        cards_parser = CardParser()
+        cards_parser.feed(source)
+        cards_parser.close()
+        cards.extend((filename, card) for card in cards_parser.cards)
     available = {p.parent.name for p in game_pages if p.parent.name not in REDIRECTS}
     cards_by_slug = {}
 
     if not cards:
-        ERRORS.append("Homepage has no game cards")
-    for i, card in enumerate(cards, start=1):
+        ERRORS.append("Arcade catalog has no game cards")
+    for i, (filename, card) in enumerate(cards, start=1):
         if not card["in_game_grid"]:
-            ERRORS.append(f"Homepage card #{i}: game cards must be in the game grid, outside the hero banner")
+            ERRORS.append(f"{filename} card #{i}: game cards must be in the game grid, outside the hero banner")
         links = [x for x in card["links"] if x.startswith("games/") and x.endswith("/index.html")]
         slugs = {x.split("/")[1] for x in links}
         if len(slugs) != 1:
-            ERRORS.append(f"Homepage card #{i}: expected one consistent game destination")
+            ERRORS.append(f"{filename} card #{i}: expected one consistent game destination")
             continue
         slug = next(iter(slugs))
         if slug in cards_by_slug:
-            ERRORS.append(f"Homepage: duplicate card for {slug}")
+            ERRORS.append(f"Arcade catalog: duplicate card for {slug}")
         cards_by_slug[slug] = card
         if slug not in available:
-            ERRORS.append(f"Homepage card #{i}: unknown game {slug}")
+            ERRORS.append(f"{filename} card #{i}: unknown game {slug}")
             continue
         if not card["name"].strip() or not card["desc"].strip():
-            ERRORS.append(f"Homepage card #{i} ({slug}): missing name or description")
+            ERRORS.append(f"{filename} card #{i} ({slug}): missing name or description")
         if not re.fullmatch(r"1 Player|(?:[2-9]\d*|1\d+|\d+[–-]\d+) Players", card["players"].strip()):
-            ERRORS.append(f"Homepage card #{i} ({slug}): missing/invalid player-count badge")
+            ERRORS.append(f"{filename} card #{i} ({slug}): missing/invalid player-count badge")
         if not card["images"] or not card["images"][0]["src"].startswith("assets/") or not card["images"][0]["alt"].strip():
-            ERRORS.append(f"Homepage card #{i} ({slug}): missing preview image or alt text")
+            ERRORS.append(f"{filename} card #{i} ({slug}): missing preview image or alt text")
 
         game_title = published_pages[slug].title.strip()
         game_name = re.split(r"\s+(?:\||·|—)\s+", game_title, maxsplit=1)[0]
         if normalized_name(card["name"]) != normalized_name(game_name):
-            ERRORS.append(f"Homepage card #{i} ({slug}): name differs from game title '{game_name}'")
+            ERRORS.append(f"{filename} card #{i} ({slug}): name differs from game title '{game_name}'")
 
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
@@ -295,11 +301,11 @@ def check_catalog(home_source, game_pages, published_pages):
             ERRORS.append(f"README: duplicate game entry {slug}")
         listed[slug] = name
         if slug in cards_by_slug and normalized_name(name) != normalized_name(cards_by_slug[slug]["name"]):
-            ERRORS.append(f"README: name for {slug} differs from homepage card")
+            ERRORS.append(f"README: name for {slug} differs from catalog card")
     if set(listed) != set(cards_by_slug):
         ERRORS.append(
-            f"README/homepage published games differ: "
-            f"README={sorted(listed)}, homepage={sorted(cards_by_slug)}"
+            f"README/Arcade catalog published games differ: "
+            f"README={sorted(listed)}, catalog={sorted(cards_by_slug)}"
         )
 
     count_words = {word: i for i, word in enumerate(
@@ -321,7 +327,7 @@ def check_catalog(home_source, game_pages, published_pages):
             if stated != len(cards_by_slug):
                 ERRORS.append(
                     f"{relative}: stale game-count claim '{match.group(0)}' "
-                    f"(homepage currently lists {len(cards_by_slug)} games)"
+                    f"(Arcade catalog currently lists {len(cards_by_slug)} games)"
                 )
     return len(cards_by_slug)
 
@@ -337,7 +343,7 @@ def main():
         home = parse(home_path)
         check_links(home_path, home)
         check_analytics(home_path, home)
-        for phrase in ("Mia and Michelle", "From an Idea to a Game", "Family Classics", "The Music Box", "Made with ChatGPT"):
+        for phrase in ("Mia and Michelle", "Little Kids’ Corner", "Family Classics", "The Music Box", "Made with ChatGPT"):
             if phrase not in home_path.read_text(encoding="utf-8"):
                 ERRORS.append(f"Homepage missing: {phrase}")
     else:
@@ -348,6 +354,18 @@ def main():
         privacy = parse(privacy_path)
         check_links(privacy_path, privacy)
         check_analytics(privacy_path, privacy)
+
+    for filename in ("beginner.html", "warm-up.html", "relaxing.html", "kids-corner.html"):
+        path = ROOT / filename
+        if path.is_file():
+            page = parse(path)
+            check_links(path, page)
+            check_analytics(path, page)
+            if not page.title.strip() or not page.viewport:
+                ERRORS.append(f"{filename}: missing title or mobile viewport")
+            if not any(a["href"] == "index.html" and a["text"].strip()
+                       for a in page.anchors):
+                ERRORS.append(f"{filename}: missing labeled return-to-Arcade link")
 
     game_root = ROOT / "games"
     game_pages = sorted(game_root.glob("*/index.html")) if game_root.is_dir() else []
@@ -387,7 +405,12 @@ def main():
             if slug in REDIRECTS:
                 ERRORS.append(f"Homepage links to legacy redirect instead of current game: {href}")
 
-    published = check_catalog(home_path.read_text(encoding="utf-8") if home_path.is_file() else "", game_pages, published_pages)
+    catalog_sources = {
+        filename: (ROOT / filename).read_text(encoding="utf-8")
+        for filename in ("index.html", "kids-corner.html")
+        if (ROOT / filename).is_file()
+    }
+    published = check_catalog(catalog_sources, game_pages, published_pages)
 
     if ERRORS:
         print("\n".join(ERRORS))

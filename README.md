@@ -33,11 +33,15 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The homepage groups games into **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, My Little Book Studio), **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club), and **The Music Box** (the music games/tools). Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The [Little Kids’ Corner](kids-corner.html) is home to **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, My Little Book Studio). The main Arcade homepage keeps **The Music Box** (the music games/tools) first, followed by **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club) and Family Learning Notes. Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+
+The top-right **[Beginner](beginner.html)**, **[Warm-Up](warm-up.html)**, and **[Relaxing](relaxing.html)** buttons open dedicated play-area homepages, each with a small selection of games and suggested activities. The Relaxing page features creative play, including My Little Book Studio. All pages link to the main Arcade, Kids’ Corner, and one another. The two main catalogs together contain every published game; the starter areas only link to those existing games.
 
 ## Project layout
 
-- `index.html` — homepage and game links.
+- `index.html` — main Arcade homepage and music/classics links.
+- `kids-corner.html` — the kids’ creative-game catalog.
+- `beginner.html`, `warm-up.html`, `relaxing.html` — quick-play collections.
 - `games/<game-slug>/` — independent, touch-first HTML/JavaScript games.
 - `shared/music/` — reusable notation, piano audio, keyboard, and styling.
 - `shared/settings.js` — browser-local game preference storage.

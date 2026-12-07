@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Relaxing | Mia and Michelle's Arcade</title>
+  <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
+  <link rel="stylesheet" href="styles/home.css?v=143b9c0c2756" />
+  <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
+  <script src="site-config.js?v=c160e5c82ca4"></script>
+  <script>
+    (function () {
+      const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
+      /* generated theme URLs */
+      const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
+  "halloween": "themes/halloween/theme.css?v=449e499e2878",
+  "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
+  "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
+};
+      /* end theme URLs */
+      // Only load known local themes; never accept arbitrary URLs.
+      if (Object.prototype.hasOwnProperty.call(themeStyles, theme)) {
+        document.getElementById("arcade-theme").href = themeStyles[theme];
+      }
+    })();
+  </script>
+</head>
+<body class="starter-page relaxing-page">
+  <div class="wrap">
+    <header class="starter-top-bar">
+      <nav class="area-nav" aria-label="Arcade pages">
+        <a class="starter-home" href="index.html">← Arcade Home</a>
+        <a class="area-link kids-link" href="kids-corner.html">🧸 Kids’ Corner</a>
+      </nav>
+      <nav class="starter-nav" aria-label="Starter areas">
+        <a class="starter-link beginner-link" href="beginner.html">🌱 Beginner</a>
+        <a class="starter-link warm-up-link" href="warm-up.html">⭐ Warm-Up</a>
+        <a class="starter-link relaxing-link" href="relaxing.html" aria-current="page">☁️ Relaxing</a>
+      </nav>
+    </header>
+    <main>
+      <section class="starter-banner" aria-labelledby="starter-title">
+        <div class="starter-banner-copy">
+          <div class="starter-kicker">Mia and Michelle’s Arcade · Take your time.</div>
+          <h1 id="starter-title">☁️ Relaxing</h1>
+          <p>Make up stories, grow a garden, and build whatever you imagine. No rush — just enjoy creating.</p>
+        </div>
+        <div class="starter-banner-art" aria-hidden="true">☁️</div>
+      </section>
+      <section class="collection starter-collection" aria-labelledby="starter-games-title">
+        <header class="collection-head">
+          <div><h2 id="starter-games-title">Choose something cozy</h2></div>
+        </header>
+        <section class="grid" aria-label="Relaxing games">
+      <article class="card">
+        <a class="thumb" href="games/my-little-book-studio/index.html"><div class="thumbFrame"><img src="assets/my-little-book-studio-preview.jpg?v=84b33f790d31" style="object-fit:contain" alt="My Little Book Studio with a colorful dragon storybook and cover design tools" /></div></a>
+        <div class="body">
+          <div class="name">📚 My Little Book Studio</div>
+          <div class="desc">Write your own story, decorate the cover and chapters, and save your favorite books on your bookshelf.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Write a story</span></div>
+          <div class="actions"><a class="btn primary" href="games/my-little-book-studio/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/build-a-world/index.html"><div class="thumbFrame"><img src="assets/build-a-world-preview.png?v=24a7021e9a84" style="object-fit:contain" alt="Build-a-World preview with a colorful block-built cottage, flowers, and blue sky" /></div></a>
+        <div class="body">
+          <div class="name">🏡 Build-a-World!</div>
+          <div class="desc">Build a little house, a magical castle, or anything you can imagine with colorful blocks.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Free building</span></div>
+          <div class="actions"><a class="btn primary" href="games/build-a-world/index.html">Play now</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="games/giant-little-garden/index.html"><div class="thumbFrame"><img src="assets/giant-little-garden-preview.svg?v=579d6f932c6b" style="object-fit:contain" alt="Six giant sunflowers, pink blooms, and beanstalks growing in a little garden" /></div></a>
+        <div class="body">
+          <div class="name">🌱 Giant Little Garden</div>
+          <div class="desc">Plant tiny seeds, give them water, and enjoy watching flowers and beanstalks grow.</div>
+          <div class="meta"><span class="chip">1 Player</span><span class="chip starter-tip">Grow a garden</span></div>
+          <div class="actions"><a class="btn primary" href="games/giant-little-garden/index.html">Play now</a></div>
+        </div>
+      </article>
+        </section>
+      </section>
+      <div class="starter-bottom">
+        <a class="starter-home" href="index.html">← Arcade Home</a>
+      </div>
+    </main>
+    <footer class="site-footer compact-footer">
+      <div class="footer-heading">Mia and Michelle's Arcade · Made for family fun</div>
+      <p><a href="privacy.html">Privacy &amp; Statistics</a></p>
+    </footer>
+  </div>
+  <!-- Cookie-free, aggregate site statistics via Cloudflare Web Analytics. -->
+  <script src="analytics/config.js?v=f0864bb809c7"></script>
+  <script src="analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>
