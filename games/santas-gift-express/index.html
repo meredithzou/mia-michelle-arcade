@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Santa’s Gift Express</title><meta name="description" content="Find thoughtful presents for everyone on Santa's Christmas route.">
+<link rel="stylesheet" href="style.css?v=8b3264da9505">
+<link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
+</head>
+<body class="arcade-game-page" style="--arcade-return-bg:#21574e">
+<a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>
+<main class="shell">
+<header class="top"><div class="brand"><span class="santa" aria-hidden="true">🎅</span><div><h1>Santa’s Gift Express</h1><p>Find the perfect present for every wish.</p></div></div><button class="smallbtn" id="help">How to play</button></header>
+<nav class="factory-nav" aria-label="Choose a game"><button id="goFactory" class="factory-link">🧝 Go to Santa’s Gift Factory</button><button id="goSecond" class="factory-link second-link">🎁 Go to second game</button></nav>
+<section class="route" id="deliveryRoute" aria-label="Delivery route"><div class="route-top"><span id="progress">House 1 of 6</span><span id="score">🎁 0 gifts delivered</span></div><div id="stops" class="stops"></div></section>
+<div class="main" id="main">
+<section class="panel" id="familyPanel">
+<div class="scene" aria-hidden="true"><div class="snow">·　✦　·　❄　·　　·
+❄　　·　　✧　　·　　❄
+　　·　　·　　❄　　·</div><div class="moon">🌙</div><div class="tree">🌲</div><div class="tree right">🌲</div><div class="house"><div class="window left"></div><div class="window right"></div></div><div class="sleigh">🛷</div></div>
+<div class="inner"><p class="eyebrow" id="houseType">Family home</p><h2 class="house-title" id="houseName"></h2><p class="sub" id="houseSub"></p><div class="recipients" id="recipients"></div>
+<div class="letter" id="letter"><h3>💌 Dear Santa,</h3><ul class="wish-list" id="wish"></ul><div class="signature" id="signature"></div></div>
+<button id="hint" class="hint">Need a little elf hint?</button><div class="hintline hidden" id="hintline"></div>
+
+</div></section>
+<section class="panel workshop" id="workshop"><h2>🎄 Elves’ gift workshop</h2><p class="sub" id="workshopSub">Choose gifts for the elves to wrap.</p><div class="gifts" id="gifts"></div>
+<div class="wrap-area"><div class="elf-scene" aria-hidden="true"><div class="elf">🧝</div><div class="elf-workbench"></div><div class="package" id="package"><span class="bow">🎀</span></div></div><div class="wrap-details"><strong id="wrapLabel">The elves are ready!</strong><p class="paper-label">Wrapping paper for the elves</p><div class="colors" id="colors"></div></div></div>
+<div class="bag"><div class="bag-head"><span>Santa’s gift sack</span><span class="bag-count" id="bagCount">0 gifts</span></div><div class="bag-body"><div class="bag-art" id="bagArt" aria-hidden="true"><div class="santa-boot"></div><div class="santa-boot right"></div><div class="santa-coat"></div><div class="santa-head">🎅</div><div class="sack"></div><div class="sack-knot"></div><div class="sack-parcels" id="sackParcels"></div><div class="santa-arm"></div></div><div class="bag-right"><span class="bag-for" id="bagFor">Presents for...</span><div class="bag-items" id="bagItems" aria-live="polite"></div></div></div></div>
+<div class="feedback" id="feedback" role="status" aria-live="polite">Choose presents that match the letter!</div><button id="deliver" class="primary" disabled>Deliver gifts</button></section>
+<section class="panel final hidden" id="complete"><div class="summary"><div class="big">🎅🎁🎄</div><h2>Christmas wishes granted!</h2><p id="finalStats"></p><p>Every present was chosen with care. The sleigh is ready for another adventure!</p><button class="primary next" id="again">Start a new route</button></div></section>
+</div>
+<section class="factory-page hidden" id="factoryPage" aria-label="Santa’s Gift Factory">
+<header class="factory-header"><div><h2 id="factoryHeading">Santa’s Gift Factory</h2><p>Watch the elves turn little pieces into presents.</p></div><span class="factory-emblem" aria-hidden="true">🧝🎁</span></header>
+<div class="factory-room">
+<div class="factory-windows" aria-hidden="true"><div class="f-window"><span>❄</span></div><div class="f-window"><span>🌙</span></div><div class="f-window"><span>❄</span></div></div>
+<div class="factory-line" id="factoryLine">
+<section class="factory-station" id="stationBuild"><div class="station-title">Build the toy</div><div class="stage-visual" aria-hidden="true"><span class="worker">🧝🏽</span><div class="stage-product wait" id="buildProduct">🧰</div><span class="stage-tool">🔧</span><span class="sparkle-piece">✨</span><div class="stage-bench"></div></div><span class="station-state" id="buildState">Ready</span></section>
+<section class="factory-station" id="stationDecorate"><div class="station-title">Decorate</div><div class="stage-visual" aria-hidden="true"><span class="worker">🧝🏻‍♀️</span><div class="stage-product wait" id="decorateProduct">🎨</div><span class="stage-tool">🖌️</span><span class="sparkle-piece">✨</span><div class="stage-bench"></div></div><span class="station-state" id="decorateState">Waiting</span></section>
+<section class="factory-station" id="stationWrap"><div class="station-title">Wrap it up</div><div class="stage-visual" aria-hidden="true"><span class="worker">🧝🏾‍♂️</span><div class="stage-product wait" id="wrapProduct">🎀</div><span class="stage-tool">✂️</span><span class="sparkle-piece">✨</span><div class="stage-bench"></div></div><span class="station-state" id="factoryWrapState">Waiting</span></section>
+</div><div class="factory-belt" aria-hidden="true"><span class="belt-toy hidden" id="beltToy"></span></div>
+</div>
+<div class="factory-status" role="status" aria-live="polite" id="factoryStatus">The elves are ready!</div>
+<div class="factory-controls"><h3>Choose a toy to make</h3><div class="factory-toys" id="factoryToys"></div><div class="factory-buttons"><button class="primary next" id="makeGift">Make a gift</button><button class="smallbtn" id="pauseFactory" disabled>Pause</button></div></div>
+<div class="factory-shelf"><div class="factory-shelf-head"><h3>Ready for Santa</h3><span class="factory-made-count" id="factoryMade">0 gifts made</span></div><div class="factory-ready" id="factoryReady"></div></div>
+</section>
+<section class="second-page hidden" id="secondPage" aria-label="Santa's Sack Sorter">
+<header class="second-header"><div><h2>🎁 Santa’s Sack Sorter</h2><p>Tap List to see which toys need to go to the kids. Drag the matching gifts into Santa’s sack!</p></div>
+<div class="second-controls"><label><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Belt speed</span><select id="beltSpeed" class="speed-select" aria-label="Belt speed"><option value="slow">Slow belt</option><option value="normal">Normal belt</option><option value="fast">Fast belt</option></select></label><button class="smallbtn" id="beltPause">Pause</button><button class="smallbtn" id="beltRestart">New list</button></div></header>
+<div class="belt-checklist-bar"><button class="list-button" id="openPackingList" aria-haspopup="dialog"><span>📜</span> List</button><div class="belt-score" id="beltScore">0 / 7 packed</div></div>
+<div class="belt-game-layout">
+<div class="conveyor-stage" id="conveyorStage" aria-label="Moving conveyor belt and Santa's sack">
+<div class="conveyor-garland" aria-hidden="true">✧　✦　✧　✦　✧　✦　✧　✦　✧　✦　✧</div>
+<div class="conveyor-window" aria-hidden="true">❄</div>
+<div class="loading-elf" id="loadingElf" aria-hidden="true"><div class="loading-elf-body"></div><span class="loading-elf-head">🧝</span><div class="loading-elf-arm"></div></div>
+<div class="track-leg" id="trackLeg1"></div><div class="track-leg" id="trackLeg2"></div><div class="conveyor-track" id="conveyorTrack" aria-hidden="true"></div><div class="belt-drop-end" aria-hidden="true">↻ More gifts</div>
+<div id="movingGifts"></div>
+<div class="catcher" id="catcher"><div class="catcher-art"><div class="catcher-santa" aria-hidden="true">🎅</div><div class="catcher-sack"></div><div class="catcher-sack-target" id="catchTarget"></div><div class="caught-stack" id="caughtStack" aria-hidden="true"></div><div class="catcher-label">Drop in sack</div></div></div>
+<div id="beltPauseCover" class="belt-pause-cover hidden"><strong>🧝 Taking a break</strong></div>
+</div>
+</div>
+<div class="second-message" id="beltMessage" role="status" aria-live="polite">Match the gifts to the list. Drag them into Santa’s sack!</div>
+<div class="second-result hidden" id="beltResult"><button class="primary next" id="beltReplay">Pack another sack</button></div>
+</section>
+<dialog class="packing-paper" id="packingPaper" aria-labelledby="paperTitle"><div class="paper-stripe"></div><div class="paper-content"><div class="paper-header"><div><h2 id="paperTitle">Santa’s delivery list</h2><p>Toys to send to the children</p></div><span class="paper-seal" aria-hidden="true">🎅</span></div><div class="paper-progress" id="paperProgress">0 of 7 gifts packed</div><div class="packing-items" id="packingItems"></div><p class="paper-note">Check off every gift before Santa leaves!</p><button id="closePackingList" class="primary next">Back to packing</button></div></dialog>
+<div class="footer">Made for Mia &amp; Michelle’s Arcade</div>
+</main>
+<dialog class="dialog" id="helpDialog"><h2>🎅 How to play</h2><p>1. Read each person's Christmas letter.</p><p>2. Choose gifts that match the letter. The elves wrap them and pack them into Santa’s gift sack. Tap any chosen gift again to remove it.</p><p>3. You can choose wrapping paper for the elves. When Santa’s sack is ready, tap <b>Deliver gifts</b>.</p><p>4. Grant each person’s wishes, then visit the next house. You can visit Santa’s Gift Factory anytime to watch the elves make toys!</p><div class="example"><strong>Example</strong>“I love looking at stars and planets, and I want a toy spaceship!”<br>🔭 A telescope and 🚀 a toy rocket are perfect.</div><p>If some gifts aren't quite right, you can try again!</p><button class="primary" id="closeHelp">Let's play!</button></dialog>
+<script src="game.js?v=ccf430791de5"></script>
+<!-- Cookie-free, aggregate site statistics via Cloudflare Web Analytics. -->
+<script src="../../analytics/config.js?v=f0864bb809c7"></script>
+<script src="../../analytics/analytics.js?v=51cd0bb429b4"></script>
+</body>
+</html>
