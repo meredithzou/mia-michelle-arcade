@@ -8,6 +8,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 | Game | What you do |
 | --- | --- |
+| [Santa’s Gift Express](games/santas-gift-express/) | Match multiple gifts to Christmas wishes, visit the elves’ factory, and pack listed toys from a moving conveyor. |
 | [My Little Book Studio](games/my-little-book-studio/) | Make storybooks with custom covers, connected chapters, stickers, and a saved browser-local bookshelf. |
 | [Little Print Lab](games/little-print-lab/) | Print 18 creations with 24 filament colors and 12 patterns, earn coins, and upgrade your workshop. |
 | [Little Summit](games/little-summit/) | Climb colored routes with Easy, Medium, and Hard levels. |
@@ -33,7 +34,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The [Little Kids’ Corner](kids-corner.html) is home to **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, My Little Book Studio). The main Arcade homepage keeps **The Music Box** (the music games/tools) first, followed by **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club) and Family Learning Notes. Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The [Little Kids’ Corner](kids-corner.html) is home to **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, My Little Book Studio, Santa’s Gift Express). The main Arcade homepage keeps **The Music Box** (the music games/tools) first, followed by **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club) and Family Learning Notes. Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
 The top-right **[Beginner](beginner.html)**, **[Warm-Up](warm-up.html)**, and **[Relaxing](relaxing.html)** buttons open dedicated play-area homepages, each with a small selection of games and suggested activities. The Relaxing page features creative play, including My Little Book Studio. All pages link to the main Arcade, Kids’ Corner, and one another. The two main catalogs together contain every published game; the starter areas only link to those existing games.
 
@@ -112,6 +113,7 @@ node scripts/test_chess_club.cjs
 node scripts/test_little_chef_kitchen.cjs
 node scripts/test_little_print_lab.cjs
 node scripts/test_my_little_book_studio.cjs
+node scripts/test_santas_gift_express.cjs
 python3 scripts/test_homepage_layout.py
 python3 scripts/test_preview_versions.py
 python3 scripts/update_preview_versions.py --check
