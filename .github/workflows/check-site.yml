@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test_settings.cjs
+      - run: node scripts/test_arcade_examples.cjs
       - run: node scripts/test_name_that_note_audio.cjs
       - run: node scripts/test_music_modules.cjs
       - run: node scripts/test_play_that_note.cjs
