@@ -122,6 +122,13 @@
       choices: ['Straight along a row or column', 'Diagonally across the board'], answer: 0,
       success: 'Exactly! The chariot moves in straight lines. Tap real pieces to see their green move dots.'
     },
+    'snakes-and-ladders': {
+      name: 'Snakes & Ladders',
+      steps: ['Choose a difficulty and the number of players, then roll the dice.', 'Tap each highlighted square to move your pawn one step at a time.', 'Climb a ladder or slide down a snake when you land on its end. Land exactly on square 100 to win!'],
+      scene: '♟️ 9   🪜 10 → 91', question: 'You land on square 10 at the bottom of the giant ladder. Where should your pawn go?',
+      choices: ['Square 91 at the top', 'Stay on square 10'], answer: 0,
+      success: 'Up you go! Tap the highlighted square 91 to climb the ladder. Snakes work the other way, sliding down to the tail.'
+    },
     'chess-club': {
       name: 'Chess Club',
       steps: ['Choose Computer or Two players. White goes first.', 'Tap your own piece, then a highlighted legal square. Each kind of piece moves differently.', 'Protect your king and try to checkmate the other king. Hint can help you choose a move.'],
