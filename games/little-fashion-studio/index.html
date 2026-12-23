@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Fashion Studio</title>
+<link rel="stylesheet" href="style.css?v=2ba3a59ac957">
+<link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
+<link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
+</head>
+<body class="arcade-game-page" style="--arcade-return-bg:#96375b">
+<a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>
+<button type="button" class="arcade-example-open" data-example="little-fashion-studio" aria-haspopup="dialog" aria-controls="arcade-example-dialog">💡 Example</button>
+<header><div class="brand"><div class="brandmark">🧵</div><div><h1>Little Fashion Studio</h1><p>Make something wonderful to wear!</p></div></div><button id="wardrobeBtn" class="secondary">🧺 My wardrobe <span id="count">0</span></button></header>
+<main>
+<nav class="tabs" aria-label="Studio steps"><button data-stage="design" class="on">🎨 Design</button><button data-stage="make">✂️ Cut & sew</button><button data-stage="decorate">🎀 Decorate</button></nav>
+<section id="studio" class="layout">
+ <section class="panel preview"><div class="worktable"><span class="preview-label" id="previewLabel">Design preview</span><canvas id="garment" width="420" height="460" aria-label="Your clothing design"></canvas></div><div class="preview-bottom"><div><strong id="garmentName">Party dress</strong><small id="garmentStatus">Pick your fabric!</small></div><button id="newBtn">＋ New clothes</button></div></section>
+ <section class="panel" id="controls"></section>
+</section>
+<section class="panel" id="wardrobe" hidden><div class="row" style="justify-content:space-between"><h2>🧺 My wardrobe</h2><button class="secondary" id="backBtn">Back to studio</button></div><p class="hint">Open any outfit to change it or keep decorating.</p><div id="wardrobeGrid" class="wardrobe-grid"></div></section>
+</main><div class="toast" role="status" id="toast"></div><div class="confetti" id="confetti"></div>
+<dialog id="patternDialog" class="pattern-dialog" aria-labelledby="patternTitle">
+ <div class="row" style="justify-content:space-between"><h2 id="patternTitle">Make your own pattern</h2><button id="cancelPattern" aria-label="Cancel pattern">Cancel</button></div>
+ <p class="hint">Draw on the square or choose a stamp. Your design repeats across the clothes.</p>
+ <div class="pattern-editor-grid">
+  <div class="editor-picture"><label for="patternTile">Draw your repeating square</label><canvas id="patternTile" width="240" height="240" tabindex="0" aria-label="Draw or stamp in this pattern square"></canvas></div>
+  <div class="editor-picture"><span class="editor-label">See it on your clothes</span><canvas id="patternPreview" width="210" height="230" aria-label="Clothes with your custom pattern"></canvas></div>
+ </div>
+ <h3>Drawing tools</h3><div class="motif-tools" id="patternTools"></div>
+ <h3>Drawing color</h3><div class="swatches editor-colors" id="editorColors"></div>
+ <div class="row" style="margin-top:7px"><label for="editorColor">Custom drawing color</label><input id="editorColor" class="customcolor" type="color" value="#265bd6"></div>
+ <div class="row" style="margin-top:12px"><button id="undoDrawing">↶ Undo</button><button id="clearDrawing">Clear drawing</button></div>
+ <label for="patternName" class="editor-label" style="margin-top:16px">Name your pattern</label><input id="patternName" class="nameinput" maxlength="48" placeholder="My pattern">
+ <div class="foot"><button id="savePattern" class="primary">Save pattern</button></div>
+ </dialog>
+<script src="game.js?v=8fa820331850" defer></script>
+<script src="../../shared/arcade-examples.js?v=1dd8503da8bc" defer></script>
+<script src="../../analytics/config.js?v=f0864bb809c7" defer></script><script src="../../analytics/analytics.js?v=51cd0bb429b4" defer></script></body></html>

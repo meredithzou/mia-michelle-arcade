@@ -94,6 +94,13 @@
       choices: ['▶ Start printing', 'Clear'], answer: 0,
       success: 'Your printer is building the rocket layer by layer. Wait for 100%!'
     },
+    'little-fashion-studio': {
+      name: 'Little Fashion Studio',
+      steps: ['Choose a style, fabric color, and print or make a pattern of your own.', 'Tap Cut & sew, then Snip! and Stitch! until your clothes are ready.', 'Add colorful patches, move them by dragging, and save your outfit to the wardrobe.'],
+      scene: '👗 + 🌸 + 🧵', question: 'You want to save a pattern for later without losing it. What should you do?',
+      choices: ['Tap Put away a pattern, then tap that pattern', 'Start a new outfit'], answer: 0,
+      success: 'Your pattern is safe in Put-away patterns. Tap Restore whenever you want it back!'
+    },
     'my-little-book-studio': {
       name: 'My Little Book Studio',
       steps: ['Tap New book or Make a book, then give it a title.', 'Write your own story or choose Story Magic for a chapter starter. Decorate it and add chapters.', 'Tap Save book to keep it in your browser’s bookshelf.'],
