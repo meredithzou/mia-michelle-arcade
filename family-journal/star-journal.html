@@ -69,6 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .activity-group[data-category-theme="reading"]{background:#f4effe}
 .activity-group[data-category-theme="dance"]{background:#fceef4}
 .activity-group[data-category-theme="chores"]{background:#fff6df}
+.activity-group[data-category-theme="social"]{background:#eaf7f7}
 .activity-group[data-category-theme="music"]{background:#edf6e9}
 .activity-group h3{font-size:14px;margin:0 0 7px;color:var(--muted)}
 #entry:has(#manage) .activity-group{background:transparent;padding:0}
@@ -263,12 +264,13 @@ const translations={
   '星星日历':'Star calendar','查看项目':'Show activity','总星星':'All stars',
   '家庭版 · 记录保存在当前浏览器':'Family edition · Entries are saved in this browser',
   '上个月':'Previous month','下个月':'Next month','累计星星':'Total stars',
+  '社交':'Social','我跟别人打了招呼':'I said hello to someone','我跟别人说了再见':'I said goodbye to someone',
   '阅读':'Reading','舞蹈':'Dance','家务与帮忙':'Chores & helping','其他':'Other',
   '音乐':'Music','我做到了！':'I did it!','选择项目':'Choose an activity',
   '完成了多少':'How much did you do?','记录日期':'Date','备注（选填）':'Note (optional)',
   '例如：今天练了什么':'What did you practice today?','提交':'Save','请爸爸妈妈先添加一个项目。':'Ask a parent to add an activity.',
   '编辑记录':'Edit entry','撤销记录':'Remove entry','这天还没有记录。':'No entries for this day yet.',
-  '撤销这条记录，并扣回这次获得的星星？':'Remove this entry and its stars?',
+  '撤销这条记录？':'Remove this entry?',
   '已撤销记录。':'Entry removed.','已更新记录。':'Entry updated.',
   '保存失败，请检查浏览器是否允许保存。':'Saving failed. Check whether this browser allows local storage.',
   '编辑':'Edit','停用':'Turn off','恢复':'Restore','已停用':'Off','每次':'per entry',
@@ -302,6 +304,30 @@ function withCategories(data,id){
   const categories=[...categoryDefaults[id],['other','其他']].map(([id,name])=>({id,name}));
   return {...data,categories,tasks:data.tasks.map(task=>({...task,category:inferCategory(task,id)}))};
 }
+function addSocialDefaults(data){
+  if(data.socialRevision===1)return data;
+  const category=data.categories.find(item=>item.id==='social'||/^(社交|social)$/i.test(item.name.trim()));
+  const categoryId=category?.id??'social';
+  const categories=category?data.categories:[...data.categories,{id:categoryId,name:'社交'}];
+  const choices=[
+    {id:'social-hello',name:'我跟别人打了招呼',icon:'👋'},
+    {id:'social-goodbye',name:'我跟别人说了再见',icon:'🙋'}
+  ];
+  const added=choices.filter(item=>!data.tasks.some(task=>task.id===item.id||task.name===item.name))
+    .map(item=>({...item,unit:'次',active:true,category:categoryId}));
+  return {...data,categories,tasks:[...data.tasks,...added],socialRevision:1};
+}
+function addMomReading(data){
+  if(data.momReadingRevision===1)return data;
+  if(data.tasks.some(task=>task.id==='reading'||[task.name,task.nameEn].some(name=>/^(阅读|reading)$/i.test(name?.trim()??'')))){
+    return {...data,momReadingRevision:1};
+  }
+  const category=data.categories.find(item=>item.id==='reading'||/^(阅读|reading)$/i.test(item.name.trim()));
+  const categoryId=category?.id??'reading';
+  const categories=category?data.categories:[...data.categories,{id:categoryId,name:'阅读'}];
+  const tasks=[...data.tasks,{id:'reading',name:'阅读',nameEn:'Reading',icon:'📖',unit:'页',active:true,category:categoryId}];
+  return {...data,categories,tasks,momReadingRevision:1};
+}
 function defaultLanguage(id,data){
   return data.defaultLanguage??(id==='mia'?'en':'zh');
 }
@@ -312,7 +338,7 @@ function loadProfile(id){
   try { data=JSON.parse(localStorage.getItem(settings.key)); } catch {}
   if(!Array.isArray(data?.tasks)||!Array.isArray(data?.logs))data={tasks:settings.tasks,logs:[]};
   const categorized=withCategories(id==='mia'?upgradeMia(data):data,id);
-  const upgraded=id==='mia'?localizeDanceNames(upgradeDanceMoves(categorized)):categorized;
+  const upgraded=id==='mia'?addSocialDefaults(localizeDanceNames(upgradeDanceMoves(categorized))):addMomReading(categorized);
   if(upgraded!==data){
     try { localStorage.setItem(settings.key,JSON.stringify(upgraded)); } catch {}
   }
@@ -342,7 +368,6 @@ function categoryOptions(selected){
     (category.id===selected?' selected':'')+'>'+html(nameOf(category))+'</option>').join('');
 }
 const sum=logs=>logs.reduce((total,log)=>total+log.stars,0);
-const forDay=date=>state.logs.filter(log=>log.date===date);
 const uid=()=>crypto.randomUUID();
 function commit(next,message){
   try {localStorage.setItem(profiles[profile].key,JSON.stringify(next));}
@@ -350,6 +375,28 @@ function commit(next,message){
   state=next;render();byId('notice').textContent=message;return true;
 }
 const activityKey=log=>log.taskId??log.name;
+const activityDay=log=>JSON.stringify([log.date,activityKey(log)]);
+function summarizeLogs(logs){
+  // Previously awarded stars stay credited. New entries earn one per activity and date.
+  const rewarded=new Set(logs.filter(log=>!log.dailyReward&&log.stars>0).map(activityDay));
+  const quantities=new Map();
+  return logs.map(log=>{
+    const day=activityDay(log),unitKey=JSON.stringify([day,log.unit]);
+    const previous=quantities.get(unitKey)??0;
+    const dailyQuantity=previous+log.quantity;
+    quantities.set(unitKey,dailyQuantity);
+    const stars=log.dailyReward?Number(!rewarded.has(day)):log.stars;
+    if(stars>0)rewarded.add(day);
+    return {...log,stars,dailyQuantity,hasEarlierQuantity:previous>0};
+  });
+}
+function recordCredit(log){
+  if(log.stars>0)return ' · +'+log.stars+' ★';
+  if(!log.hasEarlierQuantity)return '';
+  const qty=log.dailyQuantity+' '+html(unitOf(log.unit,log.dailyQuantity));
+  if(language==='en')return ' (Total '+(log.date===today()?'today':'that day')+': '+qty+')';
+  return '（'+(log.date===today()?'今日':'当天')+'累计 '+qty+'）';
+}
 function activityList(logs){
   return [...new Map(logs.map(log=>[activityKey(log),log])).values()];
 }
@@ -378,23 +425,25 @@ function renderFilter(){
 function activityStars(logs){
   if(!logs.length)return '';
   const activities=activityList(logs);
-  const size=22+Math.min(16,Math.log2(Math.max(1,sum(logs)))*5);
+  const uniqueIcons=[...new Map(activities.map(item=>[item.icon,item])).values()];
   const icon=calendarFilter?'<span>'+html(activities[0].icon)+'</span>':'';
-  const marks=calendarFilter?'':'<span class="activity-icons" aria-hidden="true">'+activities.map(item=>
+  const marks=calendarFilter?'':'<span class="activity-icons" aria-hidden="true">'+uniqueIcons.map(item=>
     '<span title="'+html(nameOf(item))+'">'+html(item.icon)+'</span>'
   ).join('')+'</span>';
-  return '<span class="activity-star" style="--size:'+size+'px" aria-hidden="true">'+icon+'</span>'+
+  return '<span class="activity-star" style="--size:28px" aria-hidden="true">'+icon+'</span>'+
     marks;
 }
 function renderCalendar(){
   const daily=new Map();
-  for(const log of state.logs){
+  const summarized=summarizeLogs(state.logs);
+  for(const log of summarized){
     if(calendarFilter&&activityKey(log)!==calendarFilter)continue;
     if(!daily.has(log.date))daily.set(log.date,[]);
     daily.get(log.date).push(log);
   }
-  byId('total').textContent=sum(state.logs);
-  byId('todayTotal').textContent=language==='en'?'Today: '+starsText(sum(forDay(today()))):'今天获得 '+sum(forDay(today()))+' 颗';
+  byId('total').textContent=sum(summarized);
+  const earnedToday=sum(summarized.filter(log=>log.date===today()));
+  byId('todayTotal').textContent=language==='en'?'Today: '+starsText(earnedToday):'今天获得 '+earnedToday+' 颗';
   byId('month').textContent=new Intl.DateTimeFormat(language==='en'?'en-US':'zh-CN',{year:'numeric',month:'long'}).format(month);
   const grid=byId('calendar');
   grid.innerHTML=(language==='en'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['一','二','三','四','五','六','日']).map(d=>'<span>'+d+'</span>').join('');
@@ -412,11 +461,11 @@ function renderCalendar(){
   }
   const logs=daily.get(selected)??[];
   byId('details').innerHTML='<h3>'+selected+' · '+starsText(sum(logs))+'</h3>'+
-    (logs.length?'<ul class="list">'+logs.map(log=>'<li class="row"><span>'+html(log.icon)+' '+html(nameOf(log))+' · '+log.quantity+' '+html(unitOf(log.unit,log.quantity))+' · +'+log.stars+' ★'+(log.note?'<br><span class="muted">'+html(log.note)+'</span>':'')+'</span>'+
+    (logs.length?'<ul class="list">'+logs.map(log=>'<li class="row"><span>'+html(log.icon)+' '+html(nameOf(log))+' · '+log.quantity+' '+html(unitOf(log.unit,log.quantity))+recordCredit(log)+(log.note?'<br><span class="muted">'+html(log.note)+'</span>':'')+'</span>'+
       (parent?'<div><button data-edit-record="'+html(log.id)+'">'+t('编辑记录')+'</button> <button data-remove="'+html(log.id)+'">'+t('撤销记录')+'</button></div>':'')+'</li>').join('')+'</ul>':'<p class="muted">'+t('这天还没有记录。')+'</p>');
   byId('details').querySelectorAll('[data-edit-record]').forEach(button=>button.onclick=()=>openRecordEditor(button.dataset.editRecord));
   byId('details').querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{
-    if(confirm(t('撤销这条记录，并扣回这次获得的星星？')))commit({...state,logs:state.logs.filter(log=>log.id!==button.dataset.remove)},t('已撤销记录。'));
+    if(confirm(t('撤销这条记录？')))commit({...state,logs:state.logs.filter(log=>log.id!==button.dataset.remove)},t('已撤销记录。'));
   });
 }
 const recordEditor=byId('record-editor');
@@ -460,19 +509,27 @@ function renderEntry(panel){
     ).join('')+'</div></section>').join('');
   panel.innerHTML='<h2>'+t('我做到了！')+'</h2>'+
     (task?choices+
-    '<form id="record"><div class="fields"><label>'+t('完成了多少')+' ('+html(t(task.unit))+')<input name="quantity" type="number" min="1" max="99999" required value="1"></label><label>'+t('记录日期')+'<input name="date" type="date" required value="'+today()+'" max="'+today()+'"></label><label>'+t('备注（选填）')+'<input class="wide" name="note" maxlength="160" placeholder="'+t('例如：今天练了什么')+'"></label></div><button class="primary">'+t('提交')+' · +'+task.stars+' ★</button></form>':
+    '<form id="record"><div class="fields"><label>'+t('完成了多少')+' ('+html(t(task.unit))+')<input name="quantity" type="number" min="1" max="99999" required value="1"></label><label>'+t('记录日期')+'<input name="date" type="date" required value="'+today()+'" max="'+today()+'"></label><label>'+t('备注（选填）')+'<input class="wide" name="note" maxlength="160" placeholder="'+t('例如：今天练了什么')+'"></label></div><button class="primary" type="submit">'+t('提交')+'</button></form>':
     '<p>'+t('请爸爸妈妈先添加一个项目。')+'</p>');
   panel.querySelectorAll('[data-task]').forEach(button=>button.onclick=()=>{currentTask=button.dataset.task;render();byId('entry').querySelector('[aria-pressed=true]').focus();});
   if(!task)return;
-  byId('record').onsubmit=event=>{
+  const form=byId('record');
+  const submit=form.querySelector('button[type=submit]');
+  const alreadyLogged=date=>state.logs.some(log=>log.date===date&&activityKey(log)===task.id);
+  const updateSubmit=()=>{submit.textContent=t('提交')+(alreadyLogged(form.elements.date.value)?'':' · +1 ★');};
+  form.elements.date.oninput=updateSubmit;
+  updateSubmit();
+  form.onsubmit=event=>{
     event.preventDefault();
     const data=new FormData(event.currentTarget);
     const date=String(data.get('date'));
     const quantity=Number(data.get('quantity'));
     if(date>today()||!Number.isInteger(quantity)||quantity<1||quantity>99999)return;
-    const log={id:uid(),date,quantity,taskId:task.id,name:task.name,nameEn:task.nameEn,icon:task.icon,unit:task.unit,stars:task.stars,note:String(data.get('note')).trim()};
+    const repeat=alreadyLogged(date);
+    const log={id:uid(),date,quantity,taskId:task.id,name:task.name,nameEn:task.nameEn,icon:task.icon,unit:task.unit,stars:repeat?0:1,dailyReward:true,note:String(data.get('note')).trim()};
     selected=date;month=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);
-    commit({...state,logs:[...state.logs,log]},language==='en'?'You earned '+starsText(task.stars)+'!':'记好了！你获得了 '+starsText(task.stars)+'。');
+    if(calendarFilter&&calendarFilter!==task.id)calendarFilter='';
+    commit({...state,logs:[...state.logs,log]},repeat?'':language==='en'?'You earned 1 star!':'记好了！你获得了 1 颗星星。');
   };
 }
 const emoji='⭐ 🌟 ✨ 💫 🌈 ☀️ 🌙 ☁️ 🪐 🎈 🎁 🏆 🥇 ❤️ 💜 💕 🎀 🍀 🌸 🌻 🌉 🌷 🌹 🌱 🍄 🦋 🐝 🐞 🐱 🐶 🐰 🐻 🐼 🐨 🦊 🐯 🦁 🐸 🐢 🦄 🐥 🐧 🐬 🐳 🦉 🐿️ 🐙 🧸 🏠 🧹 🧺 🧽 🫧 🪴 🍎 🍓 🍉 🍊 🍇 🍒 🍰 🧁 🍪 🍦 🍿 🍳 🥗 📕 📗 📘 📙 📚 📖 ✏️ 📝 🔤 🖍️ 🎨 🖌️ ✂️ 🎭 🩰 💃 🤸‍♀️ 🤸 ⚔️ 🗡️ 🎵 🎶 🎤 🎹 🎻 🥁 🎸 ⚽ 🏀 🎾 🏸 🏊 🚲 🛼 🧩 🎲 ♟️ 🚀 🛸 🚗 🚂 🧱 🔬 🔭 💡 🤝 🫶 👧 👶 💌'.split(' ');
@@ -482,7 +539,7 @@ function renderSettings(panel){
   const category=state.categories.find(item=>item.id===editingCategory);
   const tasks=grouped(state.tasks,item=>item.category).map(([group,items])=>
     '<section class="activity-group"><h3>'+html(nameOf(group))+'</h3><ul class="list">'+items.map(item=>
-      '<li class="row"><span>'+html(item.icon)+' '+html(nameOf(item))+' · '+item.stars+' ★ '+t('每次')+
+      '<li class="row"><span>'+html(item.icon)+' '+html(nameOf(item))+
       (item.active?'':' · '+t('已停用'))+'</span><div><button data-edit="'+html(item.id)+'">'+t('编辑')+
       '</button> <button data-toggle="'+html(item.id)+'">'+t(item.active?'停用':'恢复')+'</button></div></li>'
     ).join('')+'</ul></section>'
@@ -493,7 +550,7 @@ function renderSettings(panel){
     '<label>'+t('英文名称（选填）')+'<input class="wide" name="nameEn" maxlength="50" value="'+html(task?.nameEn??translations[task?.name]??'')+'"></label>'+
     '<label>'+t('类别')+'<select name="category">'+categoryOptions(task?.category??'other')+'</select></label>'+
     '<label>'+t('数量单位')+'<input name="unit" maxlength="12" required placeholder="'+t('如：页、个、分钟')+'" value="'+html(task?.unit??'')+'"></label>'+
-    '<label>'+t('每次给几颗星')+'<input type="number" name="stars" required min="1" max="99" value="'+(task?.stars??1)+'"></label>'+
+
     '<label>'+t('图标')+'<input name="icon" required maxlength="32" value="'+html(task?.icon??'⭐')+'" aria-describedby="icons-help"></label></div>'+
     '<p id="icons-help" class="muted">'+t('从下面选一个，也可以用设备的 emoji 键盘输入。')+'</p><div class="icons">'+emoji.map(icon=>'<button type="button" data-icon="'+icon+'" aria-label="'+t('选择')+' '+icon+'">'+icon+'</button>').join(' ')+'</div>'+
     '<p><button class="primary">'+t(task?'保存改动':'添加项目')+'</button> '+(task?'<button type="button" id="cancel">'+t('取消编辑')+'</button>':'')+'</p></form>'+
@@ -533,7 +590,7 @@ function renderSettings(panel){
     const value=key=>String(data.get(key)).trim();
     const name=value('name'),nameEn=value('nameEn'),unit=value('unit'),icon=value('icon');
     if(!name||!unit||!icon){byId('notice').textContent=t('请填写名称、数量单位和图标。');return;}
-    const item={id:task?.id??uid(),name,nameEn,unit,icon,category:value('category'),stars:Number(data.get('stars')),active:task?.active??true};
+    const item={id:task?.id??uid(),name,nameEn,unit,icon,category:value('category'),active:task?.active??true};
     editing=null;
     commit({...state,tasks:task?state.tasks.map(old=>old.id===task.id?item:old):[...state.tasks,item]},t('已保存项目。'));
   };
