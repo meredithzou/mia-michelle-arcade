@@ -42,20 +42,22 @@ class GameCardPlacementTests(unittest.TestCase):
         self.assertEqual(sum("games/piano-note-finder/index.html" in c["links"] for c in self.parse(source)), 1)
 
 
-    def test_starter_navigation_is_first_and_links_to_own_pages(self):
-        """All starter buttons must be above the hero on the main page."""
+    def test_starter_navigation_is_only_in_kids_corner(self):
+        """The arcade header links to collections; starter links live in Kids' Corner."""
         root = Path(__file__).resolve().parent.parent
-        source = (root / "index.html").read_text()
-        nav_start = source.index('<header class="starter-top-bar">')
-        nav_end = source.index('</header>', nav_start)
-        self.assertLess(nav_end, source.index('<section class="hero">'))
-        nav = source[nav_start:nav_end]
+        main = (root / "index.html").read_text()
+        kids = (root / "kids-corner.html").read_text()
+        start = main.index('<header class="starter-top-bar">')
+        end = main.index('</header>', start)
+        self.assertLess(end, main.index('<section class="hero">'))
+        nav = main[start:end]
         self.assertIn('href="kids-corner.html"', nav)
-        self.assertIn('href="beginner.html"', nav)
-        self.assertIn('href="warm-up.html"', nav)
-        self.assertIn('href="relaxing.html"', nav)
-        self.assertNotIn('href="#beginner"', source)
-        self.assertNotIn('href="#warm-up"', source)
+        self.assertIn('href="family-journal.html"', nav)
+        kids_header = kids[kids.index('<header class="starter-top-bar">'):kids.index('</header>')]
+        for page in ("beginner", "warm-up", "relaxing"):
+            with self.subTest(page=page):
+                self.assertNotIn(f'href="{page}.html"', main)
+                self.assertIn(f'href="{page}.html"', kids_header)
 
     def test_starter_pages_have_matching_catalog_cards(self):
         """Dedicated pages reuse real games, their art, and their home links."""
