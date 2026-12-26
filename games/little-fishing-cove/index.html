@@ -149,6 +149,29 @@
  .world-card .world-icon,.world-card:disabled .world-icon{width:28px;height:28px;font-size:1rem;bottom:4px;left:4px}
  .world-lock{font-size:.63rem;padding:3px 5px;top:4px;left:4px}
 }
+/* Clam factory: four little play stations, following the fishing game's palette. */
+.viewbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.factory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#dceee5;border:1px solid #c4ded2;border-radius:18px;padding:16px;margin-bottom:12px}
+.factory-head h2{margin:0 0 4px;font-size:1.45rem}.factory-head p{margin:0;color:#52766d;font-size:.88rem}
+.factory-stock{display:flex;gap:6px;flex-wrap:wrap}.factory-stock span{background:#fff;border:1px solid #d4e1d5;border-radius:9px;padding:6px 8px;font-size:.8rem;font-weight:800;color:#2f6456}
+.factory-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.factory-tabs button,.factory-sources button,.factory-destinations button,.factory-cars button{border:2px solid #cee0d3;background:#fff;color:#326454;border-radius:12px;padding:10px 8px;font-weight:850;min-height:43px}
+.factory-tabs button.active,.factory-sources button.active,.factory-cars button.active{border-color:#69a98e;background:#d8efe0;box-shadow:inset 0 0 0 1px #69a98e;color:#20574a}
+.factory-panel{border:1px solid #cfe0d4;border-radius:18px;background:#fff;padding:15px;min-width:0}
+.factory-panel[hidden]{display:none}.factory-panel h3{margin:0 0 7px;font-size:1.1rem}.factory-panel h4{margin:0 0 8px;color:#3b6a5d;font-size:.9rem}.factory-panel p{margin:6px 0;color:#50766b;font-size:.88rem;line-height:1.35}
+.factory-layout{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(0,1.55fr);gap:14px;align-items:start}.factory-sources,.factory-destinations{display:grid;gap:6px}
+.factory-sources button,.factory-destinations button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px}.factory-sources small,.factory-destinations small{font-weight:750;color:#58766d;font-size:.75rem;white-space:nowrap}
+.factory-stage{border:1px solid #d3e3d7;border-radius:15px;padding:10px;background:#eff7ed;min-width:0;text-align:center}
+.factory-stage canvas{width:100%;height:auto;display:block;border-radius:11px;background:#dfefe5;aspect-ratio:520/275}.factory-stage canvas[role=button]{cursor:pointer;touch-action:manipulation}
+.factory-action{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.factory-action button,.factory-go{background:#277e6e;color:#fff;border:1px solid #236b60;border-radius:11px;padding:10px 14px;font-weight:850;min-height:44px}
+.factory-action button.secondary-factory,.factory-go.secondary-factory{background:#e1f0e4;color:#2a6655;border:1px solid #bfd7c7}
+.factory-stage .factory-status{min-height:1.4em;color:#285f50;font-size:.89rem;font-weight:800}
+.factory-cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.factory-cars button{font-size:.85rem}
+.factory-destinations{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px}.factory-destinations button:disabled{background:#f2f5ef;opacity:.65}
+.factory-stage-note{font-size:.78rem;color:#59786c}.factory-travel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;align-items:start}
+@media(max-width:670px){.factory-layout,.factory-travel-layout{grid-template-columns:1fr}.factory-sources{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-tabs button{font-size:.78rem;padding:8px 3px}.factory-panel{padding:10px}.factory-sources button{font-size:.8rem;padding:8px 5px}.factory-sources small{font-size:.7rem}.factory-head{padding:12px}.factory-head h2{font-size:1.25rem}.viewbar{gap:4px}.viewbar button{font-size:.78rem;padding:8px 4px}.rod-tab-name{font-size:.62rem}.factory-destinations button{font-size:.82rem}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -158,7 +181,7 @@
 <button type="button" class="arcade-example-open" data-example="little-fishing-cove" aria-haspopup="dialog" aria-controls="arcade-example-dialog">💡 Example</button>
 <main>
 <header><div class="mark">🎣</div><div><h1>Little Fishing Cove</h1><p>A little adventure under the water.</p></div><div class="stats"><div class="stat">🐟 <span id="total">0</span> caught</div><div class="stat">📖 <span id="unique">0</span>/<span id="fishTotal">12</span> discovered</div></div></header>
-<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button></div>
+<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button></div>
 <div id="fishingView" class="view-panel">
 <div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button></nav>
 <section class="world-explore" aria-label="Fishing adventure map">
@@ -230,6 +253,38 @@
  <div class="rod-gallery" id="rodGallery"></div>
  <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
 </section>
+<section id="factoryView" class="view-panel" hidden aria-label="Clam factory">
+ <div class="factory-head"><div><h2>🐚 Little Cove Clam Factory</h2><p>Open clams, find pearls, and craft pretty shells.</p></div><div class="factory-stock" id="factoryStock" aria-label="Factory supplies"></div></div>
+ <div class="factory-tabs" role="group" aria-label="Factory stations">
+  <button type="button" data-station="open" class="active" aria-pressed="true">🦪 Open clams</button>
+  <button type="button" data-station="craft" aria-pressed="false">🧴 Craft shells</button>
+  <button type="button" data-station="frogs" aria-pressed="false">🐸 Frog pond</button>
+  <button type="button" data-station="travel" aria-pressed="false">🚗 Travel</button>
+ </div>
+ <div class="factory-panel" id="factoryOpen">
+  <div class="factory-layout"><div><h3>Your clams</h3><p>Choose the water where your clam came from.</p><div class="factory-sources" id="factorySources" role="group" aria-label="Clam origins"></div></div>
+   <div class="factory-stage"><h3 id="factoryCrackTitle">Clam opening station</h3><canvas id="factoryCrackCanvas" width="520" height="275" aria-label="Clam opening workbench"></canvas>
+    <p id="factoryCrackStatus" class="factory-status" role="status"></p>
+    <div class="factory-action"><button type="button" id="factoryCrackAction">Crack clam</button><button type="button" id="factoryKeepAction" class="secondary-factory">Keep whole for rod</button></div>
+    <p id="factoryCrackNote" class="factory-stage-note"></p></div>
+  </div>
+ </div>
+ <div class="factory-panel" id="factoryCraft" hidden>
+  <div class="factory-layout"><div><h3>Shell crafting station</h3><p>Use two shell pieces and three drops of glue to put a clam back together.</p><p id="factoryCraftStock"></p></div>
+   <div class="factory-stage"><canvas id="factoryCraftCanvas" width="520" height="275" aria-label="Broken clam shell pieces and glue"></canvas><p id="factoryCraftStatus" class="factory-status" role="status"></p>
+    <div class="factory-action"><button type="button" id="factoryGlueAction">🧴 Add glue drop</button><button type="button" id="factoryJoinAction" class="secondary-factory">Put clam together</button><button type="button" id="factoryDecorateAction" class="secondary-factory">✨ Decorate my rod</button></div></div>
+  </div>
+ </div>
+ <div class="factory-panel" id="factoryFrogs" hidden>
+  <div class="factory-layout"><div><h3>Frog pond</h3><p>Give the frogs lily pads from your pearls or fishing treasures. Watch them hop onto their new pads!</p><p id="factoryFrogStock"></p></div>
+   <div class="factory-stage"><canvas id="factoryFrogCanvas" width="520" height="275" aria-label="A pond with frogs and lily pads"></canvas><p id="factoryFrogStatus" class="factory-status" role="status"></p><div class="factory-action"><button type="button" id="factoryGivePad">🌿 Give a lily pad</button></div></div>
+  </div>
+ </div>
+ <div class="factory-panel" id="factoryTravel" hidden>
+  <div class="factory-travel-layout"><div class="factory-stage"><h3>Choose a car</h3><div class="factory-cars" role="group" aria-label="Choose your car"><button type="button" data-car="0" class="active" aria-pressed="true">🚙 Blue</button><button type="button" data-car="1" aria-pressed="false">🚗 Coral</button><button type="button" data-car="2" aria-pressed="false">🚕 Yellow</button></div><canvas id="factoryTravelCanvas" width="520" height="275" aria-label="Your car on the road from the factory"></canvas><p id="factoryTravelStatus" class="factory-status" role="status"></p></div><div><h3>Where shall we go?</h3><p>Choose any fishing place you've unlocked.</p><div class="factory-destinations" id="factoryDestinations"></div></div></div>
+ </div>
+</section>
+
 </main>
 <script>
 'use strict';
@@ -896,8 +951,42 @@ function shadeColor(hex,whiteAmount){
 let customOpen=null,lastRemoval=null;
 
 const treasureDefaults=value=>Object.fromEntries(TREASURES.map(t=>[t.key,value]));
+const WELCOME_CLAM_COUNT=3,WELCOME_CHEST_X=220;
+/* Each raw clam remembers its water. The bag's clam count is reserved for rod-ready shells. */
+const CLAM_COVERS=['lily','crystal','coral','moonflower','emerald',null,'sunstone','sapphire','star','ice','rainbowcoral',null];
+const CLAM_ORIGIN_LEGACY=WATERS.length;
+const FACTORY_STATIONS=['open','craft','frogs','travel'];
+const FACTORY_CAR_COLORS=['#529ed3','#e78683','#e8bb58'];
+const nonnegativeInt=v=>Math.max(0,Math.min(1000000,Math.floor(Number(v)||0)));
+function emptyFactory(){return {version:1,raw:Array(WATERS.length+1).fill(0),pieces:0,pending:null,glueDrops:0,frogPads:0,car:0};}
+function restoreFactory(existing){
+ const state=emptyFactory(),saved=existing.factory;
+ if(saved?.version===1){
+  state.raw=state.raw.map((_,i)=>nonnegativeInt(saved.raw?.[i]));
+  state.pieces=nonnegativeInt(saved.pieces);
+  const p=saved.pending;
+  if(p&&Number.isInteger(p.origin)&&p.origin>=0&&p.origin<=CLAM_ORIGIN_LEGACY)state.pending={origin:p.origin,cleaned:!CLAM_COVERS[p.origin]||p.cleaned===true};
+  state.glueDrops=state.pieces>=2?Math.min(3,nonnegativeInt(saved.glueDrops)):0;
+  state.frogPads=nonnegativeInt(saved.frogPads);
+  state.car=Number.isInteger(saved.car)&&saved.car>=0&&saved.car<FACTORY_CAR_COLORS.length?saved.car:0;
+ }else{
+  // The previous version didn't remember individual clam origins. Preserve every
+  // unspent clam, assigning its known origin only when the old counts prove it.
+  const n=treasures.bag.clam,claimed=treasures.welcomeClamsClaimed.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  if(n>0&&claimed.length===1)state.raw[claimed[0]]=n;
+  else if(n>0&&n===claimed.length*WELCOME_CLAM_COUNT)for(const i of claimed)state.raw[i]=WELCOME_CLAM_COUNT;
+  else if(n>0)state.raw[CLAM_ORIGIN_LEGACY]=n;
+  treasures.bag.clam=0;treasuresMigrationNeeded=true;
+ }
+ return state;
+}
+function factoryRawTotal(){return treasures.factory.raw.reduce((a,b)=>a+b,0);}
+function originName(i){return WATERS[i]?.name||'Earlier clams';}
+function originIcon(i){return WATERS[i]?.icon||'🐚';}
+function originCover(i){return CLAM_COVERS[i]?treasureByKey(CLAM_COVERS[i]):null;}
+
 let treasuresMigrationNeeded=false;
-let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),welcomeClamsClaimed:WATERS.map(()=>false),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
+let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),welcomeClamsClaimed:WATERS.map(()=>false),factory:emptyFactory(),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
 try{
  const existing=JSON.parse(localStorage.getItem(TREASURE_KEY)||'null');
  if(existing&&typeof existing==='object'){
@@ -921,6 +1010,7 @@ try{
    treasuresMigrationNeeded=true;
   }
   for(const [key,values] of Object.entries(existing.rods||{}))if(canEquipRod(Number(key))&&Array.isArray(values))treasures.rods[key]=Array.from({length:TREASURE_SLOT_COUNT},(_,i)=>normalizeDecoration(values[i]));
+  treasures.factory=restoreFactory(existing);
  }
 }catch{}
 function rodDecorations(index){return treasures.rods[index]||Array(TREASURE_SLOT_COUNT).fill(null)}
@@ -928,7 +1018,8 @@ function saveTreasures(){try{localStorage.setItem(TREASURE_KEY,JSON.stringify(tr
 if(treasuresMigrationNeeded)saveTreasures();
 function refreshTreasureStrip(){
  const gift=TREASURES.find(t=>t.key===WATERS[zone].gift);$('zoneTreasureHint').textContent='Find '+gift.plural.toLowerCase()+' at '+WATERS[zone].name+'!';
- $('fishingTreasures').replaceChildren(...TREASURES.filter(t=>t.zone===undefined||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
+ const raw=document.createElement('span');raw.textContent='🦪 Unopened clams: '+factoryRawTotal();
+ $('fishingTreasures').replaceChildren(raw,...TREASURES.filter(t=>t.zone===undefined||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
 }
 const CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE*3,CHEST_X=765,CHEST_BOTTOM=503;
 const CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_REQUIRED_CUSTOMERS=CHEST_REQUIRED_INDEX*10;
@@ -939,13 +1030,12 @@ function waterUnlocked(i){return !!WATERS[i]&&unlockProgress()>=WATERS[i].chests
 function nextWater(){return WATERS.find(w=>w.chests>unlockProgress())}
 function waterTarget(w){return Math.max(0,w.chests-treasures.unlockCredit)}
 function treasureByKey(key){return TREASURES.find(t=>t.key===key)}
-const WELCOME_CLAM_COUNT=3,WELCOME_CHEST_X=220;
 let welcomeJustClaimed=-1;
 function welcomeChestAvailable(i=zone){return waterUnlocked(i)&&!treasures.welcomeClamsClaimed[i];}
 function claimWelcomeClams(i=zone,announce=true){
  if(!welcomeChestAvailable(i))return false;
  treasures.welcomeClamsClaimed[i]=true;
- treasures.bag.clam+=WELCOME_CLAM_COUNT;
+ treasures.factory.raw[i]+=WELCOME_CLAM_COUNT;
  saveTreasures();refreshTreasureStrip();
  if(announce&&i===zone){welcomeJustClaimed=i;refreshWelcomeChestUI();}
  return true;
@@ -956,11 +1046,11 @@ function refreshWelcomeChestUI(){
  $('welcomeChestInfo').hidden=!available&&!justClaimed;
  if(!available&&!justClaimed)return;
  $('welcomeChestHeading').textContent=available?'🐚 Welcome chest at '+WATERS[zone].name:'🐚 You found '+WELCOME_CLAM_COUNT+' clams!';
- $('welcomeChestStatus').textContent=available?'One-time gift: '+WELCOME_CLAM_COUNT+' clams for your fishing rod. Open it now, or they’ll be saved when you leave.':'Your clams are ready to decorate any fishing rod.';
- $('welcomeChestAction').textContent=available?'Open welcome chest':'Decorate my rod';
+ $('welcomeChestStatus').textContent=available?'One-time gift: '+WELCOME_CLAM_COUNT+' clams for your fishing rod. Open it now, or they’ll be saved when you leave.':'Take your clams to the Clam Factory to open them, find pearls, or use them for your rod.';
+ $('welcomeChestAction').textContent=available?'Open welcome chest':'Go to clam factory';
 }
 $('welcomeChestTarget').onclick=()=>claimWelcomeClams();
-$('welcomeChestAction').onclick=()=>{if(welcomeChestAvailable())claimWelcomeClams();else if(welcomeJustClaimed===zone)openWorkshop();};
+$('welcomeChestAction').onclick=()=>{if(welcomeChestAvailable())claimWelcomeClams();else if(welcomeJustClaimed===zone)openFactory(true);};
 function chestRewards(i=zone){
  const reward={lily:5,crystal:5,coral:5},bonus=WATERS[i].chestGift;
  reward[bonus]=(reward[bonus]||0)+5;
@@ -1263,7 +1353,7 @@ function renderWorkshop(message){
  $('treasureChoices').replaceChildren(...displayTreasures.map(t=>{
   const card=document.createElement('div');card.className='treasure-color-card'+(t.zone!==undefined||t.welcome?' special':'');card.dataset.treasureCard=t.key;
   const b=document.createElement('button');b.type='button';b.className='treasure-choice';b.disabled=treasures.bag[t.key]<=0||emptyCount===0;b.setAttribute('aria-label','Add '+t.name+' ('+treasures.bag[t.key]+' available)');
-  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.welcome?'Visit new waters':t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.welcome?'One-time welcome chests':t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
+  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.welcome?'Craft in factory':t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.welcome?'Clam factory':t.key==='pearl'?'Clam factory or Pearl Bay':t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
   b.onclick=()=>changeDecoration(t.key);
   const palette=document.createElement('div');palette.className='color-palette';palette.setAttribute('role','group');palette.setAttribute('aria-label',t.name+' color palette');
   for(const [label,color] of PALETTE){const swatch=document.createElement('button');swatch.type='button';swatch.className='color-swatch'+(treasures.colors[t.key]===color?' selected':'');swatch.style.setProperty('--swatch',color);swatch.textContent=treasures.colors[t.key]===color?'✓':'';swatch.setAttribute('aria-label',label+' '+t.name);swatch.setAttribute('aria-pressed',String(treasures.colors[t.key]===color));swatch.onclick=()=>setTreasureColor(t.key,color);palette.append(swatch)}
@@ -1295,7 +1385,7 @@ function changeDecoration(key){
  if(!treasure)return;
  const spot=!slots[selectedDecorSlot]?selectedDecorSlot:slots.indexOf(null);
  if(spot<0){renderWorkshop('Your rod is full! Remove a decoration before adding another.');return}
- if(treasures.bag[key]<1){renderWorkshop(treasure.welcome?'Open a welcome chest at a new fishing place to collect clams.':(treasure.zone!==undefined?'Lift a treasure chest at ':'Catch more fish at ')+treasure.location+' to find another '+treasure.name.toLowerCase()+'.');return}
+ if(treasures.bag[key]<1){renderWorkshop(treasure.welcome?'Open and repair clams at the Clam Factory, or keep a whole clam for your rod.':(treasure.zone!==undefined?'Lift a treasure chest at ':'Catch more fish at ')+treasure.location+' to find another '+treasure.name.toLowerCase()+'.');return}
  treasures.bag[key]--;lastRemoval=null;slots[spot]={key,color:treasures.colors[key],opacity:treasures.opacities[key],transparency:treasures.transparencies[key]};treasures.rods[equippedRod]=slots;customOpen=null;saveTreasures();refreshTreasureStrip();
  const empty=slots.indexOf(null);selectedDecorSlot=empty!==-1?empty:spot;
  renderRodGallery();renderWorkshop('✨ '+treasure.name+' added to spot '+(spot+1)+'! Your other decorations stay in place.');
@@ -1742,7 +1832,8 @@ $('cookAction').addEventListener('click',()=>{
  clearDraft();saveCafe();feedback('');renderRestaurant();
 });
 function switchView(next){
- if(!['fishing','restaurant','rods'].includes(next)||next===activeView)return;
+ if(!['fishing','restaurant','rods','factory'].includes(next)||next===activeView)return;
+ if(activeView==='factory'&&factoryDriving){factoryRideToken++;factoryDriving=false;factoryTravelNote='';}
  const now=performance.now(),wasFishing=activeView==='fishing';
  if(wasFishing&&next!=='fishing'){if(chestPull){chestPull=null;setPhase('idle')}viewPausedAt=now;stopSteer();if(dragged)dragged.heldUntil=now;dragged=null;dragPointer=null;linePointer=null;}
  if(!wasFishing&&next==='fishing'){const paused=now-viewPausedAt;waitUntil+=paused;computerDue+=paused;recastAt+=paused;phaseStart+=paused;}
@@ -1750,13 +1841,201 @@ function switchView(next){
  const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
  if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
  else{main.classList.remove('with-difficulty','with-friend');}
- for(const [view,tab] of [['fishing','fishingTab'],['restaurant','restaurantTab'],['rods','rodsTab']]){
+ for(const [view,tab] of [['fishing','fishingTab'],['restaurant','restaurantTab'],['rods','rodsTab'],['factory','factoryTab']]){
   $(view+'View').hidden=next!==view;$(tab).classList.toggle('active',next===view);$(tab).setAttribute('aria-pressed',String(next===view));
  }
- if(next==='restaurant'){feedback('');renderRestaurant()}else if(next==='rods')renderRodGallery();
+ if(next==='restaurant'){feedback('');renderRestaurant()}else if(next==='rods')renderRodGallery();else if(next==='factory')renderFactory();
  window.scrollTo({top:0,behavior:'auto'});
 }
 $('assistantRodButton').addEventListener('click',()=>switchView('rods'));$('assistantPantryButton').addEventListener('click',()=>switchView('restaurant'));$('fishingTab').addEventListener('click',()=>switchView('fishing'));$('restaurantTab').addEventListener('click',()=>switchView('restaurant'));$('rodsTab').addEventListener('click',()=>switchView('rods'));
+let factoryStation='open',factoryOrigin=-1,factoryHits=0,factoryNote='',factoryCraftNote='',factoryFrogNote='',factoryTravelNote='',factoryDriving=false,factoryRideToken=0;
+function openFactory(fromWater=false){
+ if(fromWater){factoryStation='open';factoryHits=0;factoryNote='';if(treasures.factory.raw[zone]>0)factoryOrigin=zone;}
+ if(activeView==='factory')renderFactory();else switchView('factory');
+}
+function chooseFactoryStation(station){
+ if(!FACTORY_STATIONS.includes(station)||factoryDriving)return;
+ factoryStation=station;renderFactory();
+}
+function factoryStock(){
+ const f=treasures.factory,values=[['🦪','Unopened clams',factoryRawTotal()],['🐚','Shell pieces',f.pieces],['🦪','Pearls',treasures.bag.pearl],['🐚','Rod-ready clams',treasures.bag.clam],['🌿','Lily pads',treasures.bag.lily]];
+ $('factoryStock').replaceChildren(...values.map(([icon,label,n])=>{const e=document.createElement('span');e.textContent=icon+' '+label+': '+n;return e}));
+}
+function ensureFactoryOrigin(){
+ const f=treasures.factory;
+ if(f.pending){factoryOrigin=f.pending.origin;return;}
+ if(factoryOrigin<0||!f.raw[factoryOrigin]){factoryOrigin=f.raw[zone]>0?zone:f.raw.findIndex(n=>n>0);factoryHits=0;}
+}
+function renderFactory(){
+ factoryStock();document.querySelectorAll('[data-station]').forEach(b=>{const on=b.dataset.station===factoryStation;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+ for(const station of FACTORY_STATIONS)$('factory'+station[0].toUpperCase()+station.slice(1)).hidden=station!==factoryStation;
+ if(factoryStation==='open')renderFactoryOpen();else if(factoryStation==='craft')renderFactoryCraft();else if(factoryStation==='frogs')renderFactoryFrogs();else renderFactoryTravel();
+}
+function renderFactoryOpen(){
+ ensureFactoryOrigin();const f=treasures.factory,p=f.pending,source=factoryOrigin,raw=source>=0?f.raw[source]:0;
+ const origins=f.raw.map((n,i)=>({n,i})).filter(({n,i})=>n>0||p?.origin===i);
+ $('factorySources').replaceChildren(...origins.map(({n,i})=>{
+  const b=document.createElement('button');b.type='button';b.className=i===source?'active':'';
+  b.disabled=!!p&&p.origin!==i;b.setAttribute('aria-pressed',String(i===source));
+  const label=document.createElement('span');label.textContent=originIcon(i)+' '+originName(i);
+  const count=document.createElement('small');count.textContent=n+' '+(n===1?'clam':'clams');b.append(label,count);
+  b.onclick=()=>{factoryOrigin=i;factoryHits=0;factoryNote='';renderFactoryOpen()};return b;
+ }));
+ if(!origins.length){const e=document.createElement('p');e.textContent='No unopened clams. Visit new waters to find welcome chests.';$('factorySources').append(e)}
+ const cover=p?originCover(p.origin):null;
+ $('factoryCrackTitle').textContent=p?originName(p.origin)+' pearl':source>=0?originName(source)+' clam':'Clam opening station';
+ const status=p?(p.cleaned?'A beautiful clean pearl! Collect it for your rod.':'A pearl is hiding under '+(cover.key==='lily'?'a lily pad':'a '+cover.name.toLowerCase()+' coating')+'!'):raw?(factoryHits?factoryHits+' of 3 cracks — keep tapping!':'Tap three times to open the clam.'):factoryNote||'Your workbench is ready for a new clam.';
+ $('factoryCrackStatus').textContent=status;
+ const action=$('factoryCrackAction');action.disabled=!p&&!raw;action.textContent=p?(p.cleaned?'Collect pearl':'Remove '+cover.name.toLowerCase()):(factoryHits?'Crack again ('+factoryHits+'/3)':'Crack clam');
+ $('factoryKeepAction').hidden=!!p;$('factoryKeepAction').disabled=!raw;
+ $('factoryCrackNote').textContent=p?'The two shell pieces are saved in the crafting area.':factoryNote||'Each open clam reveals one pearl and two shell pieces.';
+ drawFactoryCrack();
+}
+function crackFactoryClam(){
+ const f=treasures.factory,p=f.pending;
+ if(p){
+  if(!p.cleaned){const cover=originCover(p.origin);if(cover)treasures.bag[cover.key]++;p.cleaned=true;factoryNote='Cover saved to your treasures!';}
+  else {treasures.bag.pearl++;f.pending=null;factoryNote='Pearl collected! Find your shell pieces in Craft shells.';}
+  saveTreasures();refreshTreasureStrip();renderFactory();return;
+ }
+ ensureFactoryOrigin();if(factoryOrigin<0||f.raw[factoryOrigin]<=0)return;
+ if(++factoryHits>=3){
+  f.raw[factoryOrigin]--;f.pieces+=2;f.pending={origin:factoryOrigin,cleaned:!originCover(factoryOrigin)};factoryHits=0;factoryNote='';saveTreasures();refreshTreasureStrip();
+ }
+ renderFactory();
+}
+function keepFactoryClam(){
+ const f=treasures.factory;ensureFactoryOrigin();if(f.pending||factoryOrigin<0||!f.raw[factoryOrigin])return;
+ f.raw[factoryOrigin]--;treasures.bag.clam++;factoryHits=0;factoryNote='Whole clam saved for decorating your rod.';saveTreasures();refreshTreasureStrip();renderFactory();
+}
+function renderFactoryCraft(){
+ const f=treasures.factory;
+ $('factoryCraftStock').textContent=f.pieces+' shell pieces · '+treasures.bag.clam+' rod-ready clams';
+ $('factoryCraftStatus').textContent=f.pieces<2?(factoryCraftNote||'Open a clam to collect two shell pieces.'):f.glueDrops<3?'Add '+(3-f.glueDrops)+' more glue '+(3-f.glueDrops===1?'drop':'drops')+'.':'Now press the pieces together!';
+ $('factoryGlueAction').disabled=f.pieces<2||f.glueDrops>=3;$('factoryGlueAction').textContent='🧴 Add glue drop ('+f.glueDrops+'/3)';
+ $('factoryJoinAction').disabled=f.pieces<2||f.glueDrops<3;
+ drawFactoryCraft();
+}
+function addFactoryGlue(){
+ const f=treasures.factory;if(f.pieces<2||f.glueDrops>=3)return;
+ f.glueDrops++;factoryCraftNote='';saveTreasures();renderFactory();
+}
+function joinFactoryShell(){
+ const f=treasures.factory;if(f.pieces<2||f.glueDrops!==3)return;
+ f.pieces-=2;f.glueDrops=0;treasures.bag.clam++;factoryCraftNote='Beautiful! Your repaired clam is ready to decorate a rod.';saveTreasures();refreshTreasureStrip();renderFactory();
+}
+function renderFactoryFrogs(){
+ const f=treasures.factory;$('factoryFrogStock').textContent=treasures.bag.lily+' lily pads available · '+f.frogPads+' given to the frogs';
+ $('factoryFrogStatus').textContent=factoryFrogNote||'The frogs are waiting for a new lily pad.';
+ $('factoryGivePad').disabled=treasures.bag.lily<1;drawFactoryFrogs(1);
+}
+let frogHopToken=0;
+function giveFactoryPad(){
+ if(treasures.bag.lily<1)return;
+ treasures.bag.lily--;treasures.factory.frogPads++;factoryFrogNote='Ribbit! A frog loves its new lily pad.';saveTreasures();refreshTreasureStrip();renderFactory();
+ const token=++frogHopToken,start=performance.now();
+ function hop(t){if(token!==frogHopToken||activeView!=='factory'||factoryStation!=='frogs')return;const p=Math.min(1,(t-start)/720);drawFactoryFrogs(p);if(p<1)requestAnimationFrame(hop);}
+ requestAnimationFrame(hop);
+}
+function renderFactoryTravel(){
+ document.querySelectorAll('[data-car]').forEach(b=>{const on=Number(b.dataset.car)===treasures.factory.car;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.disabled=factoryDriving});
+ $('factoryTravelStatus').textContent=factoryTravelNote||'Your car is ready. Pick a destination!';
+ $('factoryDestinations').replaceChildren(...WATERS.map((w,i)=>{const b=document.createElement('button');b.type='button';b.disabled=factoryDriving||!waterUnlocked(i);const name=document.createElement('span');name.textContent=w.icon+' '+w.name;const badge=document.createElement('small');badge.textContent=waterUnlocked(i)?(i===zone?'You are here':'Visit'):'🔒 Locked';b.append(name,badge);b.onclick=()=>driveFactoryTo(i);return b}));
+ drawFactoryTravel(0);
+}
+function driveFactoryTo(index){
+ if(factoryDriving||!waterUnlocked(index))return;
+ factoryDriving=true;const token=++factoryRideToken;
+ factoryTravelNote='Driving to '+WATERS[index].name+'…';renderFactoryTravel();const start=performance.now();
+ function ride(t){
+  if(token!==factoryRideToken||activeView!=='factory'||factoryStation!=='travel')return;
+  const p=Math.min(1,(t-start)/850);drawFactoryTravel(p);
+  if(p<1){requestAnimationFrame(ride);return;}
+  factoryDriving=false;factoryTravelNote='';selectZone(index);if(index>=3)setWorldMapOpen(true);switchView('fishing');
+ }
+ requestAnimationFrame(ride);
+}
+function factoryCanvas(id,c1,c2){
+ const c=$(id).getContext('2d'),bg=c.createLinearGradient(0,0,0,275);bg.addColorStop(0,c1);bg.addColorStop(1,c2);
+ c.clearRect(0,0,520,275);c.fillStyle=bg;c.fillRect(0,0,520,275);return c;
+}
+function drawFactoryBench(c){
+ c.fillStyle='#d5b999';c.fillRect(0,195,520,80);c.fillStyle='#b49575';c.fillRect(0,195,520,4);
+ for(let i=0;i<5;i++){c.strokeStyle='#bb9c7a44';c.lineWidth=1;c.beginPath();c.moveTo(0,210+i*14);c.lineTo(520,210+i*14);c.stroke();}
+ ellipse(c,260,222,140,16,'#765a3d25');
+}
+function factoryShell(c,x,y,r,angle=0){
+ c.save();c.translate(x,y);c.rotate(angle);paintTreasureShape(c,'clam',TREASURE_COLORS.clam,0,0,r);c.restore();
+}
+function drawShellPiece(c,x,y,r,side){
+ c.save();c.translate(x,y);c.rotate(side*.3);
+ const seam=[[0,-r*1.22],[r*.08,-r*.68],[-r*.1,-r*.31],[r*.13,r*.10],[-r*.07,r*.48],[0,r*1.15]];
+ c.beginPath();c.moveTo(side*r*1.4,-r*1.22);for(const pt of seam)c.lineTo(...pt);c.lineTo(side*r*1.4,r*1.15);c.closePath();c.clip();
+ paintTreasureShape(c,'clam',TREASURE_COLORS.clam,0,0,r);
+ c.beginPath();c.moveTo(0,-r*.89);for(const pt of seam.slice(1,-1))c.lineTo(...pt);c.lineTo(0,r*.85);c.lineWidth=3.2;c.strokeStyle='#a06c55';c.stroke();c.restore();
+}
+function drawBrokenShells(c,left=170,right=350,y=162,r=62){
+ drawShellPiece(c,left+r*.36,y,r,-1);drawShellPiece(c,right-r*.36,y,r,1);
+}
+function drawFactoryCrack(){
+ const c=factoryCanvas('factoryCrackCanvas','#dbeee8','#f2f9e9'),f=treasures.factory,p=f.pending;drawFactoryBench(c);
+ if(p){
+  drawBrokenShells(c,144,376,162,55);ellipse(c,260,202,57,12,'#744a3d27');
+  paintTreasureShape(c,'pearl',TREASURE_COLORS.pearl,260,131,47);
+  if(!p.cleaned){const cover=originCover(p.origin);if(cover)paintTreasureShape(c,cover.key,TREASURE_COLORS[cover.key],251,112,49);}
+  else for(const [x,y] of [[210,70],[307,78],[320,143]])rodSpark(c,x,y,10,'#fff7c0');
+ }else if(factoryOrigin>=0&&f.raw[factoryOrigin]>0){
+  factoryShell(c,260,132,82);
+  const cracks=[[[252,75],[238,99],[265,117],[248,145]],[[277,101],[261,116],[286,139],[269,160]]];
+  for(let i=0;i<factoryHits;i++){const points=cracks[i];c.beginPath();c.moveTo(...points[0]);for(const pt of points.slice(1))c.lineTo(...pt);c.strokeStyle='#83554b';c.lineWidth=3.5;c.lineCap='round';c.stroke();}
+ }else{
+  c.globalAlpha=.4;factoryShell(c,260,132,75);c.globalAlpha=1;
+ }
+}
+function drawFactoryCraft(){
+ const c=factoryCanvas('factoryCraftCanvas','#dceee8','#f4f8eb'),f=treasures.factory;drawFactoryBench(c);
+ if(f.pieces>=2){drawBrokenShells(c,158,362,140,74);for(let i=0;i<f.glueDrops;i++){const x=230+i*30,y=175;c.fillStyle='#f9fcff';c.beginPath();c.moveTo(x,y-15);c.quadraticCurveTo(x-10,y-2,x-7,y+5);c.quadraticCurveTo(x,y+13,x+7,y+5);c.quadraticCurveTo(x+10,y-2,x,y-15);c.fill();c.strokeStyle='#9ccbd3';c.lineWidth=1.5;c.stroke();}}
+ else if(factoryCraftNote&&treasures.bag.clam>0){factoryShell(c,260,130,79);for(const [x,y] of [[175,80],[340,77],[350,166]])rodSpark(c,x,y,9,'#fff4a8')}
+ else {c.globalAlpha=.35;drawBrokenShells(c,158,362,140,65);c.globalAlpha=1;}
+ // Glue bottle.
+ c.fillStyle='#fef9e5';c.beginPath();c.roundRect(438,104,46,76,8);c.fill();c.strokeStyle='#a8ab87';c.lineWidth=1.5;c.stroke();c.fillStyle='#99bfd4';c.fillRect(443,94,36,19);path(c,[[450,94],[473,94],[466,72],[457,72]],'#77a7c0');c.fillStyle='#deede8';c.fillRect(443,131,36,27);
+}
+function frogPad(c,x,y,r){
+ c.save();c.translate(x,y);c.scale(1,.49);paintTreasureShape(c,'lily',TREASURE_COLORS.lily,0,0,r);c.restore();
+}
+function littleFrog(c,x,y,s=1){
+ c.save();c.translate(x,y);c.scale(s,s);
+ ellipse(c,-17,10,13,9,'#5ba764');ellipse(c,17,10,13,9,'#5ba764');ellipse(c,0,3,24,17,'#74bc74');ellipse(c,0,9,15,10,'#c2e6a0');
+ ellipse(c,-12,-10,10,11,'#74bc74');ellipse(c,12,-10,10,11,'#74bc74');ellipse(c,-12,-12,6.5,7,'#fffce9');ellipse(c,12,-12,6.5,7,'#fffce9');ellipse(c,-11,-12,3.3,4.2,'#24473d');ellipse(c,11,-12,3.3,4.2,'#24473d');
+ c.beginPath();c.arc(0,1,7,0,Math.PI);c.strokeStyle='#396742';c.lineWidth=1.6;c.stroke();c.restore();
+}
+function drawFactoryFrogs(hop=1){
+ const c=factoryCanvas('factoryFrogCanvas','#d0eddf','#6ba9ab'),pads=treasures.factory.frogPads;
+ c.fillStyle='#9bd6bf';c.beginPath();c.ellipse(260,165,248,97,0,0,Math.PI*2);c.fill();c.fillStyle='#5da9a3';c.beginPath();c.ellipse(260,171,218,78,0,0,Math.PI*2);c.fill();
+ for(let i=0;i<12;i++){let x=35+i*42;ellipse(c,x,225+(i%2)*9,14,5,'#a4d7b7')}
+ const points=[[170,144],[270,165],[360,136],[110,195],[315,207],[415,187]];
+ const visible=Math.min(pads,points.length);
+ for(let i=0;i<visible;i++)frogPad(c,...points[i],33);
+ littleFrog(c,72,106,1.14);littleFrog(c,437,84,.95);
+ if(pads){const [tx,ty]=points[(pads-1)%points.length],x=72+(tx-72)*hop,y=106+(ty-106)*hop-Math.sin(Math.PI*hop)*56;littleFrog(c,x,y-9,.9)}
+}
+function drawFactoryTravel(p=0){
+ const c=factoryCanvas('factoryTravelCanvas','#cbe8ef','#d4e7ba');
+ c.fillStyle='#91bfa0';c.beginPath();c.moveTo(0,128);c.quadraticCurveTo(140,25,280,128);c.quadraticCurveTo(415,62,520,135);c.lineTo(520,210);c.lineTo(0,210);c.fill();
+ for(const [x,y] of [[40,120],[460,113],[390,135]])waterTree(c,x,y,.6,'#5c9e81');
+ c.fillStyle='#687d78';c.fillRect(0,166,520,70);for(let i=0;i<8;i++){c.fillStyle='#fff2bf';c.fillRect(i*78,199,41,4)}
+ c.fillStyle='#ead4ae';c.beginPath();c.roundRect(30,68,104,80,10);c.fill();path(c,[[19,76],[82,29],[145,76]],'#b67559');c.fillStyle='#78aaa6';c.fillRect(62,104,35,44);
+ c.save();c.translate(135+p*450,197);const color=FACTORY_CAR_COLORS[treasures.factory.car];ellipse(c,0,24,49,8,'#314f4b55');
+ c.fillStyle=color;c.strokeStyle='#42635c';c.lineWidth=2;c.beginPath();c.roundRect(-52,-13,104,35,11);c.fill();c.stroke();path(c,[[-34,-13],[-19,-38],[21,-38],[39,-13]],color,'#42635c',2);path(c,[[-24,-16],[-13,-32],[-2,-32],[-2,-16]],'#e9fbfa');path(c,[[4,-32],[17,-32],[29,-16],[4,-16]],'#e9fbfa');ellipse(c,-31,21,11,11,'#374e50');ellipse(c,31,21,11,11,'#374e50');ellipse(c,-31,21,5,5,'#b2cccc');ellipse(c,31,21,5,5,'#b2cccc');ellipse(c,47,-3,5,4,'#fff4ae');c.restore();
+}
+document.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>chooseFactoryStation(b.dataset.station));
+document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{if(factoryDriving)return;treasures.factory.car=Number(b.dataset.car);saveTreasures();renderFactoryTravel()});
+$('factoryCrackAction').onclick=crackFactoryClam;$('factoryKeepAction').onclick=keepFactoryClam;
+$('factoryCrackCanvas').onclick=crackFactoryClam;
+$('factoryGlueAction').onclick=addFactoryGlue;$('factoryJoinAction').onclick=joinFactoryShell;
+$('factoryDecorateAction').onclick=openWorkshop;$('factoryGivePad').onclick=giveFactoryPad;
+$('factoryTab').onclick=()=>switchView('factory');
+
 refreshRodLabels();
 updateBook();refreshDifficulty();refreshAssistantUI();refreshTreasureStrip();updateUI();refreshAdventure();
 try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater,false);if(savedWater>=3)setWorldMapOpen(true);}}catch{}
