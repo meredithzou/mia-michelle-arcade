@@ -8,6 +8,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 | Game | What you do |
 | --- | --- |
+| [Little Fishing Cove](games/little-fishing-cove/) | Catch colorful fish, cook and serve them, collect treasure, decorate rods, and explore new waters alone or with a friend. |
 | [Santa’s Gift Express](games/santas-gift-express/) | Match multiple gifts to Christmas wishes, visit the elves’ factory, and pack listed toys from a moving conveyor. |
 | [Little Fashion Studio](games/little-fashion-studio/) | Design, cut, sew and decorate clothes with colorful fabric patterns and patches; save outfits and restore put-away patterns. |
 | [My Little Book Studio](games/my-little-book-studio/) | Make storybooks with custom covers, connected chapters, stickers, and a saved browser-local bookshelf. |
@@ -36,7 +37,7 @@ A family-made collection of touch-friendly browser games for kids and grown-ups.
 
 ## Homepage collections
 
-The [Little Kids’ Corner](kids-corner.html) is home to **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, Little Fashion Studio, My Little Book Studio, Santa’s Gift Express). The main Arcade homepage keeps **The Music Box** (the music games/tools) first, followed by **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club, Snakes & Ladders) and Family Learning Notes. Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
+The [Little Kids’ Corner](kids-corner.html) is home to **From an Idea to a Game** (Chicken Jockey Dash, Find the Pair!, Jigsaw Garden, Marble Run Lab, Domino Knockdown!, Giant Little Garden, Little Doctor Clinic, Snowball Playground, Little Summit, Little Chef Kitchen, Pumpkin Face Lab, Build-a-World!, Little Print Lab, Little Fashion Studio, My Little Book Studio, Santa’s Gift Express, Little Fishing Cove). The main Arcade homepage keeps **The Music Box** (the music games/tools) first, followed by **Family Classics** (Chinese Checkers, Five in a Row, Chinese Chess, Chess Club, Snakes & Ladders) and Family Learning Notes. Keep new cards in the appropriate collection, with Piano Note Finder last in the music collection. `styles/home.css` gives cards an equal height and three/two/one columns at desktop/tablet/phone widths.
 
 The top-right **[Beginner](beginner.html)**, **[Warm-Up](warm-up.html)**, and **[Relaxing](relaxing.html)** buttons open dedicated play-area homepages, each with a small selection of games and suggested activities. The Relaxing page features creative play, including My Little Book Studio. All pages link to the main Arcade, Kids’ Corner, and one another. The two main catalogs together contain every published game; the starter areas only link to those existing games.
 

@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Fishing Cove</title>
+<style>
+:root{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#183b3c;background:#f4f9ef;font-synthesis:none}*{box-sizing:border-box}body{margin:0;padding:clamp(10px,2.5vw,24px)}button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}button:focus-visible{outline:3px solid #ef9e37;outline-offset:3px}button:disabled{opacity:.5;cursor:default}main{max-width:1050px;margin:auto}header{display:flex;align-items:center;gap:12px;margin:0 0 12px}header .mark{font-size:2.4rem}h1{font-size:clamp(1.45rem,4vw,2.25rem);margin:0;letter-spacing:-.05em;line-height:1.1}header p{font-size:.92rem;margin:5px 0 0;color:#537977}.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#fff;border:1px solid #dbe8dd;padding:8px 12px;border-radius:13px;font-size:.89rem;white-space:nowrap;font-weight:750}.modebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px;margin:9px 0 12px}.modebar button{background:#fff;border:2px solid #c8ddd0;border-radius:14px;color:#285d55;padding:10px 15px;font-weight:850;min-width:0;line-height:1.25}.modebar button.active{border-color:#1e7774;background:#d8f1e5;color:#135653;box-shadow:0 2px 0 #a4cfc0}.difficultybar{display:flex;align-items:center;gap:8px;background:#e8f1e8;border-radius:13px;margin:-3px 0 12px;padding:8px 10px;flex-wrap:wrap}.difficultybar[hidden]{display:none}.difficultybar strong{color:#385f56;font-size:.9rem;white-space:nowrap}.level-buttons{display:flex;gap:6px;flex:1;max-width:420px}.level-buttons button{flex:1;min-height:38px;min-width:0;border:2px solid #d3e3d5;border-radius:10px;color:#345f56;font-weight:850;background:white;padding:6px 10px}.level-buttons button[data-level="easy"].active{border-color:#43966c;background:#d0f1d6;color:#205b3b}.level-buttons button[data-level="medium"].active{border-color:#d29c39;background:#fff0bb;color:#674b17}.level-buttons button[data-level="hard"].active{border-color:#cd7a70;background:#ffe1d8;color:#873d32}.difficulty-note{font-size:.84rem;color:#41665e;flex:1;min-width:175px;font-weight:650}.friendbar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 11px}.friendbar[hidden],.friend-controls[hidden]{display:none}.friend-role{border-radius:12px;padding:9px 12px;background:#fff0c9;border:1px solid #e8c577;color:#624c20;font-size:.86rem}.friend-role.second{background:#dceee9;border-color:#a5d4cb;color:#255b58}.friend-role strong{display:block;font-weight:900;margin-bottom:2px}.friend-role span{font-weight:750}.friend-controls{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 9px;margin:8px 0;background:#fff4d5;border-radius:12px;flex-wrap:wrap}.friend-controls strong{font-size:.88rem;color:#735b27;margin-right:3px}.friend-controls button{background:white;color:#614d23;border:2px solid #eac978;border-radius:11px;width:48px;height:41px;font-size:1.3rem;font-weight:850;touch-action:none;user-select:none;-webkit-user-select:none}.friend-controls button:active{background:#ffdf8c}.computer-info{padding:8px 12px;background:#e5f4e9;color:#285e54;font-weight:800;border-radius:9px;margin:8px 0;font-size:.91rem}.computer-info[hidden]{display:none}.locations{display:flex;gap:7px;margin:10px 0;flex-wrap:wrap}.locations button{background:#e0eee6;color:#355e59;border:2px solid transparent;padding:10px 16px;border-radius:12px;font-weight:750}.locations button.active{background:#184f52;color:white;box-shadow:0 2px 0 #123b3c}.board{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 #c1d9ca,0 12px 24px #264f4420;border:3px solid white;background:#8ed8cd}canvas{display:block;width:100%;aspect-ratio: 900/530;touch-action:none}#lake{cursor:crosshair}.board .hint{position:absolute;top:10px;left:10px;right:10px;text-align:center;pointer-events:none}.hint span{display:inline-block;background:#fffef3ed;padding:9px 15px;border-radius:99px;box-shadow:0 3px 8px #133a3723;font-weight:850;font-size:clamp(.78rem,2.6vw,1rem);color:#225453}.hint #biteClock{margin-left:5px;color:#77531b;background:#fff0bd;border:1px solid #e9be61;font-variant-numeric:tabular-nums}.hint #biteClock[hidden]{display:none}.hint #biteClock.urgent{color:#8e382c;background:#ffe3cc;border-color:#e4a082}.caught{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(80%,280px);text-align:center;padding:18px;border-radius:24px;background:#fffbea;box-shadow:0 8px 18px #0c413c4d;border:4px solid #f8cc66;pointer-events:none;animation:pop .25s ease-out}.caught[hidden]{display:none}.caught #bigFish{font-size:3.6rem;line-height:1.05}.caught b{font-size:1.3rem;display:block}.caught p{margin:5px 0 0;color:#6a664a;font-weight:700}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1)}}.controls{display:grid;grid-template-columns:1fr minmax(130px,2fr) 1fr;gap:9px;margin:16px 0 10px;align-items:stretch}.secondary{border:2px solid #c6ddca;background:#fff;color:#27635b;border-radius:15px;min-height:53px;padding:9px 8px;font-weight:800}.primary{background:#f8c35b;color:#493711;padding:12px 10px;border-radius:15px;box-shadow:0 4px 0 #d79230;font-weight:900;font-size:clamp(1rem,3vw,1.2rem);min-height:53px}.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #d79230}.primary.bite{background:#ffdd86;animation:pulse .7s alternate infinite}@keyframes pulse{to{box-shadow:0 4px 0 #d79230,0 0 0 5px #f8c35b70}}.meter-wrap{height:12px;background:#d9e7de;border-radius:20px;overflow:hidden;margin:9px 0 15px}.meter{height:100%;background:#3a9b76;width:0%;transition:width .2s}.instruction{font-weight:650;text-align:center;margin:9px 0 13px;font-size:.94rem;color:#48706a}.collection{margin-top:17px;border:1px solid #d6e4d8;border-radius:18px;background:#fff;padding:16px}.collection[hidden]{display:none}.collection-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.collection h2{font-size:1.15rem;margin:0}.collection-head small{font-size:.9rem;color:#50726a}.fish-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px;margin-top:13px}.fish-card{background:#edf6ef;border-radius:13px;padding:10px 5px;text-align:center}.fish-card.locked{background:#f1f3ee;color:#8a998e}.fish-card canvas{width:76px;height:48px;margin:auto;aspect-ratio:auto}.fish-card strong{font-size:.85rem;display:block;margin-top:4px}.fish-card span{font-size:.75rem;display:block;color:#537665}.rare{color:#a15c1e!important}.footer{color:#5c7872;text-align:center;font-size:.83rem;padding:12px 4px}.helpbox{border:1px solid #c8dfd0;padding:13px 16px;background:white;border-radius:15px;margin:13px 0}.helpbox p{margin:4px 0 0}.helpbox[hidden]{display:none}@media(min-width:750px) and (max-height:1050px){main{max-width:min(1050px,max(620px,calc((100dvh - 395px)*1.698)))}}@media(min-width:750px) and (max-height:1050px){main.with-difficulty{max-width:min(1050px,max(620px,calc((100dvh - 452px)*1.698)))}}@media(min-width:750px) and (max-height:1050px){main.with-friend{max-width:min(1050px,max(550px,calc((100dvh - 550px)*1.698)))}}@media(max-width:550px){.friend-role{font-size:.8rem;padding:8px}.friend-controls{gap:5px;padding:6px}.friend-controls button{width:42px;height:39px}.friend-controls strong{font-size:.8rem}.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}.difficultybar{gap:6px;padding:8px}.difficultybar strong{font-size:.8rem}.level-buttons{max-width:none}.level-buttons button{font-size:.84rem;padding:5px 4px;min-height:38px}.difficulty-note{font-size:.79rem;min-width:100%;text-align:center}.modebar{gap:5px}.modebar button{font-size:.8rem;padding:9px 5px;min-height:50px}header{align-items:flex-start;flex-wrap:wrap;gap:6px}header .mark{font-size:2rem}.stats{width:100%;margin-left:0;justify-content:flex-start}.locations{display:grid;grid-template-columns:repeat(3,1fr)}.locations button{padding:9px 4px;font-size:.82rem}.board{border-radius:18px}.controls{gap:6px;grid-template-columns:1fr 1.45fr 1fr}.secondary{font-size:.86rem}.collection{padding:12px}.fish-grid{grid-template-columns:repeat(3,1fr)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.viewbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.viewbar button{background:#e3eee6;color:#39665c;border:2px solid #cbded1;border-radius:14px;padding:10px 12px;font-weight:850;min-height:45px}.viewbar button.active{background:#225a59;color:#fff;border-color:#225a59;box-shadow:0 3px 0 #174240}.view-panel[hidden],.kitchen-panel[hidden]{display:none}.restaurant-open{max-width:1120px!important}.restaurant-head{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:15px 17px;background:#dbeee1;border-radius:17px;margin:16px 0 12px}.restaurant-head h2{font-size:1.4rem;margin:0 0 3px;letter-spacing:-.035em}.restaurant-head p{font-size:.91rem;margin:0;color:#3e6d61}.served-score{background:#fff6d8;color:#735523;border:1px solid #fadf9b;padding:9px 14px;border-radius:13px;font-weight:850;white-space:nowrap}.kitchen-layout{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.25fr);gap:14px;align-items:start}.kitchen-side{display:grid;gap:14px;min-width:0}.kitchen-card{background:white;border-radius:18px;border:1px solid #d8e8db;padding:15px;box-shadow:0 3px 9px #28534c0b}.customer-card{background:#fff9e5;border-color:#f0d897}.customer-card h3,.kitchen-card h3{font-size:1.05rem;margin:0 0 10px;color:#265951}.customer-arrival{display:flex;align-items:center;gap:12px}.customer-avatar{font-size:3.9rem;line-height:1.1;background:#eadcae;border-radius:18px;padding:9px;flex-shrink:0}.customer-speech{font-size:1rem;font-weight:800;line-height:1.3;color:#634f22}.customer-speech span{display:block;font-size:.85rem;font-weight:650;color:#796e51;margin-top:4px}.order-ticket{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.order-ticket span{background:white;border:1px solid #eedaa3;border-radius:11px;font-size:.9rem;font-weight:800;padding:8px 10px;color:#64501c}.inventory-head{display:flex;align-items:center;justify-content:space-between;gap:7px}.inventory-head span{font-size:.86rem;color:#59786b;font-weight:750}.pantry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(99px,1fr));gap:8px}.pantry-fish{position:relative;border:2px solid #dbeadf;background:#edf7ee;color:#28594f;border-radius:12px;padding:8px 4px;min-width:0;font-weight:800}.pantry-fish canvas{width:75px;height:45px;margin:auto;aspect-ratio:auto;touch-action:auto}.pantry-fish strong{display:block;font-size:.84rem;line-height:1.15;overflow-wrap:anywhere}.pantry-fish small{display:block;color:#59796d;font-size:.79rem;margin-top:3px}.pantry-fish.active{background:#d5f0e0;border-color:#3b9b74;box-shadow:0 2px 0 #7cbd9d}.pantry-empty{text-align:center;border:2px dashed #d6e5d9;border-radius:13px;padding:17px 10px;color:#547068;font-weight:750;grid-column:1/-1}.pantry-empty p{margin:0 0 10px}.kitchen-note{margin:10px 0 0;color:#688176;font-size:.82rem}.cook-card{background:#fff}.cook-card h3{margin-bottom:9px}.choice-heading{font-weight:850;color:#345d53;margin:12px 0 6px;font-size:.94rem}.recipe-grid,.side-grid{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.side-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.recipe-grid button,.side-grid button{background:#f0f6ed;border:2px solid #dce9dd;border-radius:13px;color:#386154;font-weight:800;padding:8px 4px;min-height:63px;overflow-wrap:anywhere;font-size:.86rem}.recipe-grid button span,.side-grid button span{font-size:1.55rem;display:block;line-height:1.35}.recipe-grid button.active,.side-grid button.active{background:#fff1ca;border-color:#d8b65b;color:#71521c}.recipe-grid button:disabled,.side-grid button:disabled{opacity:.55}.cook-scene{position:relative;display:flex;align-items:center;justify-content:center;min-height:205px;background:linear-gradient(125deg,#baded2,#e4f3e6);border-radius:16px;overflow:hidden;margin:14px 0 10px;background-image:repeating-linear-gradient(45deg,transparent 0 24px,#ffffff24 24px 27px),linear-gradient(125deg,#b9ddd1,#e2f3e6)}.plate{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:min(83%,300px);aspect-ratio:1.6;border-radius:50%;background:#fffef1;border:11px solid #c6e4da;box-shadow:0 5px 0 #86b9ae,0 7px 14px #24645b38;color:#6c8a7c;font-weight:800;text-align:center}.plate.pan{background:#323b3b;border-color:#566460;box-shadow:0 5px 0 #213a35,0 8px 16px #234c4550;color:#fff}.plate.pan:after{position:absolute;content:'';width:53px;height:20px;background:#455558;right:-56px;top:calc(50% - 10px);border-radius:0 9px 9px 0;box-shadow:0 3px 0 #263f3c}.plate.soup{background:#f5c87c;border-color:#f6efd7}.plate-inner{display:flex;align-items:center;justify-content:center;gap:2px;padding:0 9px;max-width:100%;flex-wrap:wrap}.plate-inner canvas{width:124px;height:74px;aspect-ratio:auto}.plate-inner .plate-side{font-size:2.2rem;line-height:1.2}.plate-empty{font-size:.93rem;max-width:160px;padding:3px}.cooking-steam{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem;animation:steam .65s infinite alternate;pointer-events:none}.cooking-steam[hidden]{display:none}@keyframes steam{to{transform:translateX(-50%) translateY(-5px);opacity:.45}}.meal-label{font-size:.91rem;color:#38675d;font-weight:800;text-align:center;margin:5px 0 12px}.kitchen-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}.kitchen-actions .primary{font-size:1.02rem}.kitchen-actions .secondary{font-size:.9rem}.kitchen-actions .secondary[hidden]{display:none}.kitchen-actions #changeMeal[hidden]+.primary{grid-column:1/-1}.kitchen-feedback{font-size:.93rem;color:#3e7061;font-weight:750;min-height:2.6em;margin:13px 0 0;line-height:1.45}.kitchen-feedback.good{color:#276943}.kitchen-feedback.wait{color:#765722}.kitchen-feedback.warn{color:#a05238}.go-fish-btn{background:#246b63;color:white;border-radius:11px;font-weight:800;padding:9px 15px}.restaurant-footer{margin:14px 0 2px;text-align:center;font-size:.81rem;color:#648075}@media(max-width:760px){.kitchen-layout{grid-template-columns:1fr}.kitchen-side{grid-template-columns:1fr 1fr;align-items:start}.customer-avatar{font-size:3rem}.cook-scene{min-height:185px}.restaurant-head h2{font-size:1.22rem}}@media(max-width:520px){.kitchen-side{grid-template-columns:1fr}.restaurant-head{padding:12px;gap:8px}.restaurant-head p{font-size:.82rem}.served-score{font-size:.84rem;padding:8px}.kitchen-card{padding:12px}.recipe-grid button,.side-grid button{font-size:.79rem}.cook-scene{min-height:175px}.plate-inner canvas{width:105px;height:63px}.plate.pan:after{width:36px;right:-38px}}
+
+.restaurant-open .kitchen-layout{grid-template-columns:minmax(220px,.67fr) minmax(0,1.6fr)}.prep-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr);gap:15px;align-items:start}.meal-options{min-width:0}.meal-preview{min-width:0;position:sticky;top:10px}.meal-preview .cook-scene{margin-top:3px;min-height:210px}.side-grid{gap:6px}.side-tile{background:#f0f6ed;border:2px solid #dce9dd;border-radius:11px;overflow:hidden;min-width:0;display:flex;flex-direction:column;align-items:stretch}.side-tile.has-portion{background:#fff1ca;border-color:#d8b65b}.side-grid .side-add{background:transparent;border:none;border-radius:0;font-size:.77rem;padding:5px 2px 3px;min-height:49px;color:#386154;line-height:1.18}.side-grid .side-add span{font-size:1.35rem;line-height:1.2}.side-tile.has-portion .side-add{color:#71521c}.side-stepper{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:1px;padding:2px 3px 4px}.side-stepper b{font-size:.91rem;text-align:center;color:#426459}.side-grid .side-stepper button{min-height:30px;min-width:0;border:1px solid #cdded0;background:#fff;border-radius:7px;padding:0;font-size:1.1rem;line-height:1;color:#316352}.side-grid .side-stepper button:disabled{opacity:.38}.side-tile.has-portion .side-stepper b{color:#71521c}.choice-heading small{font-weight:650;font-size:.76rem;color:#688176}.sauce-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sauce-grid button{background:#eef5ea;color:#386154;border:2px solid #dce9dd;border-radius:11px;min-height:53px;font-weight:800;font-size:.78rem;padding:5px 3px;overflow-wrap:anywhere;line-height:1.16}.sauce-grid button span{display:block;font-size:1.36rem;line-height:1.15;margin-bottom:3px}.sauce-grid button.active{background:#fff1ca;border-color:#d8b65b;color:#71521c}.sauce-grid button:disabled{opacity:.55}.meal-preview .plate{width:95%;border-width:8px;min-height:137px;aspect-ratio:1.5}.meal-preview .plate-inner{gap:1px;padding:2px 5px;max-width:100%;flex-wrap:nowrap}.meal-preview .plate-inner canvas{width:min(112px,47%);height:auto;min-width:65px}.plate-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 3px;max-width:110px;align-items:center;justify-items:center}.plate-sides .plate-side{font-size:1.1rem;display:flex;align-items:center;gap:0;position:relative;line-height:1.05;white-space:nowrap}.plate-side .portion-icon{display:inline-block}.plate-side .portion-extra{display:inline-block;margin-left:-7px;transform:translateY(-3px)}.plate-side small{font-size:.63rem;line-height:1.1;color:#554d39;background:#f9efd0;border-radius:6px;padding:1px 2px;font-weight:850}.plate.pan .plate-side small{color:#554d39}.meal-preview .plate.pan:after{width:29px;right:-31px}.meal-preview .meal-label{line-height:1.4}.meal-preview .kitchen-actions{display:flex;flex-wrap:wrap}.meal-preview .kitchen-actions .primary{flex:2;min-width:130px}.meal-preview .kitchen-actions .secondary{flex:1;min-width:100px}.meal-preview .kitchen-feedback{min-height:3em}.meal-preview .plate-inner .plate-empty{font-size:.88rem}.meal-preview .cook-scene{overflow:hidden}
+@media(max-width:1010px){.restaurant-open .kitchen-layout{grid-template-columns:1fr}.kitchen-side{grid-template-columns:1fr 1fr;align-items:start}.prep-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}@media(max-width:640px){.prep-layout{grid-template-columns:1fr}.meal-preview{position:static}.meal-preview .cook-scene{min-height:190px;margin-top:5px}.kitchen-side{grid-template-columns:1fr}.side-grid .side-add{min-height:47px}.side-stepper button{min-height:36px}.meal-preview .plate{max-width:300px}.meal-preview .plate-inner canvas{width:122px}.sauce-grid button{min-height:56px}}
+
+.viewbar{grid-template-columns:repeat(3,minmax(0,1fr))}.viewbar button{min-width:0;padding:9px 8px;line-height:1.2}.rod-tab-name{display:block;font-size:.72rem;font-weight:650;opacity:.88;margin-top:3px}.rod-reward{display:flex;gap:10px;align-items:center;background:#fff6d9;border:1px solid #efd497;border-radius:14px;padding:10px 13px;margin:0 0 13px;color:#735623}.rod-reward canvas{width:98px;height:47px;aspect-ratio:auto;flex-shrink:0;border-radius:10px;background:#fffdf1}.rod-reward-content{flex:1;min-width:0}.rod-reward-content strong{font-size:.93rem;display:block;line-height:1.2}.rod-reward-content span{font-size:.8rem;display:block;margin:3px 0 5px;color:#785e31;font-weight:650}.rod-reward button{border:1px solid #d9b957;background:#ffe2a0;color:#634913;border-radius:10px;padding:9px 13px;font-weight:850;white-space:nowrap}.rod-reward.unlocked{border-color:#daa441;background:#ffefbd}.rod-progress-track{height:8px;background:#e9d9af;border-radius:20px;overflow:hidden}.rod-progress-track div{height:100%;background:#dfa842;border-radius:20px;transition:width .25s}.rod-page-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:17px 0 12px}.rod-page-head h2{margin:0;font-size:1.45rem;letter-spacing:-.03em}.rod-page-head p{color:#547a6f;font-size:.92rem;margin:5px 0 0}.rod-count{background:#e1f0e6;border:1px solid #c5dfcd;border-radius:12px;padding:9px 12px;font-weight:850;white-space:nowrap}.rod-page-progress{margin:0 0 13px;background:#fff4d3;padding:13px 15px;border:1px solid #ecd495;border-radius:15px;color:#725622;font-weight:750}.rod-page-progress .rod-progress-track{margin-top:8px}.rod-set-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#316757;padding:12px 3px 0;margin-top:6px}.rod-set-heading:first-child{margin-top:0;padding-top:2px}.rod-set-heading h3{margin:0;font-size:1.08rem}.rod-set-heading span{color:#52786b;font-size:.82rem;font-weight:750;text-align:right}.rod-set-heading.complete span{color:#297953}.rod-set-next{grid-column:1/-1;border:1px dashed #9abca9;background:#eaf5e8;color:#386c58;border-radius:14px;padding:14px;text-align:center;font-size:.9rem;font-weight:750}.rod-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.rod-card{border:2px solid #dce7db;background:white;border-radius:16px;overflow:hidden;min-width:0;padding:10px;display:flex;flex-direction:column;gap:6px}.rod-card.equipped{border-color:#61a887;box-shadow:0 3px 0 #94c5ac}.rod-card.locked{background:#f4f6f0;border-color:#dce4d8}.rod-preview{display:block;width:100%;aspect-ratio:220/105;height:auto;min-height:0;background:linear-gradient(140deg,#d6eee5,#f7f5da);border-radius:10px}.rod-card.locked .rod-preview{filter:saturate(.8);opacity:.83}.rod-card strong{color:#2d6256;font-size:1rem;line-height:1.15;margin:1px 0}.rod-card small{font-size:.8rem;line-height:1.2;color:#58746b;min-height:2.3em}.rod-card button{margin-top:auto;background:#e4f2e7;border:2px solid #c8e1cf;border-radius:10px;color:#2a6854;font-weight:850;padding:9px 4px;min-height:43px;font-size:.88rem}.rod-card button:disabled{background:#e9eee5;color:#697c6d;opacity:.8;font-size:.81rem}.rod-card .rod-equip.selected{background:#25685a;border-color:#25685a;color:white;opacity:1}.rod-page-footer{text-align:center;font-size:.87rem;color:#608075;padding:14px 5px 5px}@media(max-width:800px){.rod-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:550px){.viewbar{gap:5px}.viewbar button{font-size:.83rem;min-height:48px}.rod-tab-name{font-size:.65rem}.rod-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.rod-card{padding:8px;gap:6px}.rod-card strong{font-size:.91rem}.rod-card small{font-size:.76rem}.rod-page-head h2{font-size:1.23rem}.rod-page-head p{font-size:.81rem}.rod-count{font-size:.8rem;padding:8px}.rod-reward{padding:8px;gap:7px}.rod-reward canvas{width:62px;height:34px}.rod-reward-content strong{font-size:.82rem}.rod-reward-content span{font-size:.73rem}.rod-reward button{font-size:.78rem;padding:8px;white-space:normal}.rod-page-progress{font-size:.85rem}}
+
+.order-ticket span.fulfilled{background:#e5f3dd;border-color:#b6d4a7;color:#316745}.order-ticket .order-kind{flex-basis:100%;border:0;padding:0;background:none;color:#806b37;font-size:.78rem;margin:2px 0 -3px}.meal-tray{margin:8px 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.tray-slot{min-width:0;background:#f0f6ed;border:2px solid #d8e7db;border-radius:13px;padding:9px 8px;text-align:left;color:#355e52;display:flex;align-items:center;gap:8px;min-height:56px}.tray-slot.active{border-color:#65a98a;background:#e1f2e1;box-shadow:0 2px 0 #a7cdb3}.tray-slot .tray-icon{font-size:1.6rem;flex-shrink:0}.tray-slot strong{display:block;font-size:.85rem;line-height:1.2}.tray-slot small{display:block;color:#57786b;font-size:.74rem;margin-top:3px;line-height:1.1}.tray-slot.ready small{color:#26774b}.tray-slot:disabled{opacity:.65}.tray-heading{display:flex;align-items:center;justify-content:space-between;color:#355f54;font-size:.95rem;font-weight:850;margin:10px 0 0}.tray-heading small{font-weight:700;color:#5b796f;font-size:.8rem}.side-note{font-size:.78rem;color:#668175;line-height:1.3;margin:0 0 7px}.order-ticket span{line-height:1.25}.customer-speech span{font-size:.88rem;line-height:1.4}.meal-preview .plate-inner .plate-empty{padding:5px}
+ .sauce-request{border:1px solid #e5cc8b;background:#fff5d8;color:#785725;padding:6px 9px;border-radius:9px;margin:0 0 7px;font-size:.8rem;font-weight:750}.sauce-request[hidden]{display:none}.sauce-request.matched{border-color:#b7d7b5;background:#e4f2dc;color:#2e6b43}.sauce-grid button.requested:not(.active){border-color:#d7ae63;background:#fff7dc}.tray-slot small{overflow-wrap:anywhere}
+#computerMode small{display:block;font-size:.72rem;line-height:1.1;margin-top:3px;font-weight:700}.computer-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #b9ddc9;background:#e5f4e9;padding:9px 12px}.assistant-details{min-width:150px;flex:1}.assistant-details strong{display:block;color:#235e50;font-size:.95rem}.assistant-details span{display:block;font-size:.78rem;font-weight:650;line-height:1.3;margin-top:3px}.assistant-deliveries{font-size:.82rem;white-space:nowrap;text-align:center;color:#276354}.assistant-deliveries b{font-size:1.15rem;display:block;line-height:1.2}.assistant-pantry{background:#246b63;border:1px solid #205a55;border-radius:10px;padding:10px 12px;font-weight:850;min-height:40px;color:white;white-space:nowrap}.assistant-pantry:active{background:#174c48}@media(max-width:550px){.computer-info{gap:8px;padding:8px}.assistant-details{flex:1 1 100%}.assistant-deliveries b{display:inline;margin-right:3px}.assistant-pantry{margin-left:auto;font-size:.85rem;padding:7px 10px}}
+
+.rod-loadout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px}.rod-loadout-item{background:#fff;border:1px solid #cce1d4;border-radius:13px;padding:11px 13px;min-width:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.rod-loadout-item .loadout-text{flex:1;min-width:90px}.rod-loadout-item strong{display:block;color:#275f54;font-size:.83rem;line-height:1.1}.rod-loadout-item b{display:block;font-size:1.03rem;color:#183b3c;line-height:1.25;margin:5px 0 2px}.rod-loadout-item small{display:block;color:#58766a;font-size:.76rem}.rod-loadout-item button{border:1px solid #c3d9cf;background:#e5f1e8;color:#275e51;border-radius:10px;padding:8px 10px;font-weight:800;font-size:.79rem;min-height:38px}.rod-loadout-item button:disabled{opacity:1;background:#f1f5ee;border-color:#dbe7db;color:#658478}.rod-card.assistant-equipped:not(.equipped){border-color:#71a9c7;box-shadow:0 3px 0 #9cc5db}.rod-card .rod-equip.assistant{background:#edf4f9;border-color:#c6dfed;color:#325e78}.rod-card .rod-equip.assistant.selected{background:#356c8a;border-color:#356c8a;color:white;opacity:1}.rod-equip-choices{display:grid;gap:5px;margin-top:auto}.rod-equip-choices button{width:100%;min-height:40px;margin:0;padding:7px 3px;font-size:.83rem}.assistant-rod-button{background:#fff;color:#276354;border:1px solid #b9d9ca;border-radius:10px;padding:9px 10px;font-weight:800;min-height:40px;font-size:.82rem;text-align:left;line-height:1.2}.assistant-rod-button small{display:block;font-size:.68rem;color:#608477;font-weight:650;margin-top:2px}@media(max-width:550px){.rod-loadout{gap:6px}.rod-loadout-item{padding:9px 8px}.rod-loadout-item b{font-size:.95rem}.rod-loadout-item strong{font-size:.78rem}.rod-loadout-item button{width:100%;font-size:.76rem;padding:7px 4px}.rod-equip-choices button{font-size:.77rem}.assistant-rod-button{font-size:.76rem;padding:7px 8px}.assistant-rod-button small{font-size:.65rem}}
+
+.batch-pan.plate,.batch-plate.plate{width:91%;max-width:390px;min-height:158px;aspect-ratio:1.32;border-radius:35%;padding:8px 5px}.plate.batch-pan{background:radial-gradient(ellipse,#505d58,#303b3a 78%);border-color:#65736c}.meal-preview .plate-inner.batch-inner{display:grid;width:100%;max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:3px 5px;align-items:center;justify-items:center}.plate-inner.batch-inner.three{grid-template-columns:repeat(3,minmax(0,1fr))}.batch-fish{width:100%;min-width:0;border:1px solid transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:5px 1px;min-height:74px}.batch-fish.active{border-color:#ffdb83;background:#fff5bf16}.batch-plate .batch-fish.active{border-color:#a4cdb5;background:#e3f3df}.meal-preview .batch-fish canvas{width:100%;max-width:108px;height:auto;min-width:0;aspect-ratio:150/90}.batch-fish strong{font-size:.69rem;line-height:1.1;overflow-wrap:anywhere}.batch-fish small{font-size:.65rem;font-weight:650;line-height:1.1;color:#f9dc9b}.batch-plate .batch-fish small{color:#3e7a59}.batch-fish.empty{border:1px dashed #a6b8ae88;color:#e3e7dd88;min-height:69px;justify-content:center}.batch-fish.empty span{font-size:1.3rem;color:#e1ead8aa}.batch-fish.empty strong{font-size:.7rem}.batch-fish.in-pan{animation:pan-pop .21s ease-out}@keyframes pan-pop{from{transform:scale(.7)}to{transform:scale(1)}}.batch-sides{font-size:.83rem;line-height:1.4;background:#eff5e9;border:1px solid #d7e7d9;border-radius:10px;padding:7px 8px;margin-top:6px;color:#365e51;font-weight:700}.batch-sides[hidden]{display:none}.tray-slot.queued{background:#fff5d8;border-color:#e4c77d}.tray-slot.queued.active{border-color:#d4a943;box-shadow:0 2px 0 #ebd295}.tray-slot.queued small{color:#8b672a}.batch-cooking .batch-fish{animation:sizzle .4s infinite alternate}@keyframes sizzle{from{transform:translateY(0)}to{transform:translateY(-2px)}}@media(max-width:640px){.meal-preview .plate.batch-pan,.meal-preview .plate.batch-plate{max-width:330px;min-height:160px}}
+
+.treasure-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px;background:#fff;border:1px solid #d1e4d4;padding:9px 12px;border-radius:14px}
+.treasure-strip .treasure-summary{flex:1;min-width:170px;color:#456d5d;font-size:.85rem}.treasure-summary strong{display:block;font-size:.93rem;color:#254f44}.treasure-counts{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}.treasure-counts span{background:#e8f3eb;padding:3px 7px;border-radius:9px;font-weight:800;white-space:nowrap}
+.decorate-button{background:#e5f1da!important;color:#285c43!important;border:2px solid #accd9c!important;padding:10px 12px!important;border-radius:11px!important;min-height:44px;font-weight:850;font-size:.9rem!important}
+#treasureGift{color:#275d44;background:#dff3cb;border:1px solid #a8ce90;border-radius:11px;padding:8px!important;font-weight:900;margin-top:9px!important}#treasureGift[hidden],.rod-workshop[hidden]{display:none}
+.rod-workshop{background:#fff;border:2px solid #b7d6b7;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 4px 0 #d1e4d3}
+.workshop-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.workshop-head h3{margin:0;font-size:1.21rem}.workshop-head p{color:#56776e;margin:5px 0 0;font-size:.88rem}.workshop-head button{border:1px solid #c5ddca;background:#e5f2e5;border-radius:10px;padding:9px 12px;color:#285746;font-weight:800}
+.workshop-rod{margin:12px 0 9px;border-radius:14px;background:radial-gradient(ellipse at 30% 20%,#eef8d9,#deeee6 70%);border:1px solid #cbdfca;text-align:center;padding:8px 12px 12px}.workshop-rod strong{font-size:1rem;color:#305c50}.workshop-rod canvas{width:min(100%,450px);height:auto;aspect-ratio:440/180;margin:auto;display:block}
+.decoration-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:540px;margin:auto}.decoration-slot{background:#fff;border:2px dashed #c9d9c8;border-radius:10px;color:#547365;padding:5px 2px;min-height:64px;font-size:.75rem;line-height:1.15;font-weight:800}.decoration-slot canvas{width:30px;height:30px;aspect-ratio:1;margin:auto;display:block}.decoration-slot.filled{border-style:solid;background:#f4f9e9}.decoration-slot.selected{border:2px solid #439468;box-shadow:0 0 0 2px #bde3b7}
+.treasure-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.treasure-choice{min-width:0;background:#f0f7e9;border:2px solid #c9dfc8;border-radius:13px;padding:9px 4px;color:#2e624a;font-weight:850;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:95px}.treasure-choice canvas{width:38px;height:38px;aspect-ratio:1}.treasure-choice small{font-size:.76rem;color:#657b65;font-weight:700}.treasure-choice:disabled{opacity:.7;background:#f3f5ef}.workshop-foot{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap}.workshop-foot button{background:#fff5df;border:1px solid #dfbf83;border-radius:10px;padding:10px;color:#805b2c;font-weight:800}.workshop-status{font-size:.9rem;color:#3d6e52;font-weight:750;margin:0;flex:1;min-width:150px}
+@media(max-width:550px){.treasure-strip{padding:8px;gap:6px}.treasure-strip .decorate-button{width:100%}.rod-workshop{padding:12px}.workshop-head h3{font-size:1.05rem}.decoration-slot{font-size:.69rem}.treasure-choice{font-size:.85rem}.treasure-choice small{font-size:.67rem}}
+
+.locations #fishingDecorateButton{margin-left:0;line-height:1.15;white-space:normal;min-width:0}
+@media(max-width:550px){.locations{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.locations button{min-width:0;line-height:1.15;min-height:51px;padding:6px 3px}.locations #fishingDecorateButton{font-size:.76rem!important;padding:6px 3px!important;overflow-wrap:anywhere}}
+
+.treasure-color-card{min-width:0;border:2px solid #c9dfc8;border-radius:14px;background:#f7fbf4;overflow:hidden;display:flex;flex-direction:column;align-items:stretch}
+.treasure-color-card .treasure-choice{width:100%;border:0;border-bottom:1px solid #dce9d9;border-radius:0;min-height:90px}
+.treasure-color-card .treasure-choice:disabled{opacity:.72}
+.color-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 9px 6px}
+.color-swatch{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;border-radius:10px;background:var(--swatch);border:2px solid #29453d28;color:white;text-shadow:0 1px 3px #000a;font-size:1.1rem;font-weight:900;line-height:1}
+.color-swatch.selected{border-color:#234a40;outline:2px solid #fff;box-shadow:0 0 0 3px #459570}
+.custom-color-button{background:#e3f1e9;color:#285d4f;border:1px solid #b7d8c6;margin:5px 9px 9px;padding:8px 5px;min-height:42px;border-radius:10px;font-weight:850;font-size:.83rem;line-height:1.2}
+.custom-color-panel{border:1px solid #bdd9ca;background:white;padding:9px;margin:0 8px 9px;border-radius:11px;display:grid;gap:7px}.custom-color-panel label{font-size:.8rem;color:#39685b;font-weight:750;display:grid;gap:4px}
+.custom-color-panel input[type=color]{width:100%;height:49px;cursor:pointer;border:1px solid #bad5c6;border-radius:7px;background:#f5faf5;padding:3px}.custom-color-panel input[type=text]{width:100%;min-width:0;border:1px solid #bad5c6;border-radius:7px;padding:7px;font:inherit;color:#235348}
+.custom-color-panel button{background:#27695b;color:white;border-radius:8px;padding:9px 5px;min-height:40px;font-weight:850;font-size:.82rem}.custom-color-panel button:disabled{opacity:.45}
+@media(max-width:550px){.treasure-choices{gap:5px}.color-palette{gap:5px;padding:7px 6px 5px;grid-template-columns:repeat(3,minmax(0,1fr))}.color-swatch{min-height:31px;border-radius:8px}.custom-color-button{margin:4px 5px 7px;font-size:.72rem;padding:6px 3px}.custom-color-panel{padding:5px;margin:0 4px 6px}.custom-color-panel label{font-size:.7rem}.custom-color-panel input[type=text]{font-size:.75rem;padding:5px}}
+
+.decoration-slot-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+.decoration-slot-wrap .decoration-slot{width:100%;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow-wrap:anywhere}
+.decoration-slot .spot-number{font-size:.72rem;color:#45685d;line-height:1.1;font-weight:900}
+.remove-spot{width:100%;border:1px solid #e2bca8;background:#fff2e9;color:#944d35;font-weight:850;font-size:.78rem;border-radius:10px;min-height:40px;padding:5px 1px}
+.remove-spot:disabled{background:#edf4e9;border-color:#d9e5d4;color:#6f8378;opacity:.55}
+.remove-spot:not(:disabled):active{background:#ffd7bf}
+.undo-removal{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px auto 0;max-width:580px;background:#fff8e4;border:1px solid #e5d2a2;border-radius:10px;padding:7px 9px;color:#745528;text-align:left;font-size:.85rem;font-weight:750}
+.undo-removal[hidden]{display:none}.undo-removal button{background:#f4dc9b;color:#694c20;border:1px solid #d9bf83;border-radius:8px;padding:8px 10px;min-height:40px;font-weight:900;white-space:nowrap}
+#workshopRodCanvas{cursor:pointer;touch-action:manipulation}
+@media(max-width:550px){.decoration-slot-wrap .decoration-slot{min-height:74px}.remove-spot{font-size:.69rem}.decoration-slots{gap:4px}.workshop-rod{padding:7px 5px 10px}.decoration-slot .spot-number{font-size:.65rem}}
+
+.treasure-choice .add-treasure-label{display:block;font-weight:900;background:#d7ecd4;border:1px solid #aed0a8;color:#275d45;border-radius:9px;padding:6px 9px;font-size:.85rem;margin-top:2px;line-height:1.1}
+.treasure-choice .treasure-stock{font-size:.82rem;color:#426554;font-weight:750}
+.treasure-choice:disabled .add-treasure-label{background:#e8eee4;border-color:#d2dfd0;color:#637c6a}
+#rodSpaceStatus{font-size:.87rem;color:#41695a;font-weight:800;margin:9px auto 0;text-align:center}
+#rodSpaceStatus.full{color:#925637}
+@media(max-width:550px){.treasure-choice .add-treasure-label{font-size:.73rem;padding:6px 4px}.treasure-choice .treasure-stock{font-size:.73rem}}
+
+.sea-chest-target{position:absolute;left:85%;bottom:1%;transform:translateX(-50%);width:clamp(83px,18%,160px);height:23%;background:transparent;display:flex;justify-content:center;align-items:flex-start;padding:4px 1px;cursor:pointer;touch-action:manipulation;border-radius:12px;color:#674a21;font-weight:900}
+.sea-chest-target span{font-size:clamp(.66rem,1.7vw,.86rem);background:#fff2bfed;border:1px solid #edc574;padding:4px 7px;border-radius:10px;box-shadow:0 2px 5px #163a3a34;white-space:normal;line-height:1.1}
+.sea-chest-target[hidden],.chest-info[hidden]{display:none}
+.chest-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;background:#fff4d6;border:1px solid #e8ce8a;border-radius:13px;padding:9px 12px;color:#765326;font-size:.88rem;font-weight:750;flex-wrap:wrap}
+.chest-info strong{color:#65471f}.chest-info .chest-copy{flex:1;min-width:165px}.chest-info .chest-copy span{display:block;margin-top:3px}
+.chest-info button{background:#ffe39c;border:1px solid #d9b65d;border-radius:10px;color:#6a481b;padding:9px 10px;min-height:42px;font-size:.83rem;font-weight:900}
+.chest-info.ready{background:#e6f5d9;border-color:#bed9ac;color:#355c41}.chest-info.ready strong{color:#2e6541}.chest-info.ready button{background:#cbe9bf;border-color:#9bc68f;color:#28563a}
+.rod-power-badge{display:inline-flex;align-items:center;justify-content:center;background:#e9f4df;color:#32654b;border:1px solid #c4dbba;padding:6px 4px;border-radius:8px;font-weight:900;font-size:.82rem;margin:0 0 2px}.rod-power-badge.chest-capable{background:#fff0c3;border-color:#e1c875;color:#78521b}.rod-card small{min-height:1.9em}
+.rod-power-info{color:#416d54;font-weight:750;font-size:.87rem}
+@media(max-width:550px){.chest-info{padding:7px 8px;font-size:.79rem}.chest-info button{font-size:.75rem;padding:7px 6px}.sea-chest-target{height:28%}.sea-chest-target span{font-size:.65rem;padding:4px}.rod-power-badge{font-size:.75rem}}
+
+.chest-rod-goal{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff3d6;border:1px solid #e8cc8e;border-radius:13px;padding:10px 12px;color:#755527;margin:0 0 12px;flex-wrap:wrap;font-size:.87rem}
+.chest-rod-goal strong{color:#664619;font-size:.95rem}.chest-rod-goal span{font-weight:750}
+.chest-rod-goal.earned{background:#e2f3df;border-color:#aad2a2;color:#356641}.chest-rod-goal.earned strong{color:#2b6540}
+.sea-chest-target.ready span{background:#e6f6c9;border-color:#b8d899;color:#315f38}
+.sea-chest-target.locked span{background:#fff2bfed;border-color:#edc574}
+
+.sauce-fish-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin:6px 0 8px}
+.sauce-fish-tabs[hidden]{display:none}.sauce-fish-tab{background:#f0f6eb;border:2px solid #cce0ce;border-radius:10px;padding:8px 4px;color:#365f50;min-height:52px;font-weight:850;font-size:.84rem;line-height:1.15}
+.sauce-fish-tab span{display:block;font-size:.72rem;color:#547465;margin-top:4px;font-weight:700;overflow-wrap:anywhere}
+.sauce-fish-tab.active{border-color:#43956d;background:#dff2dd;box-shadow:0 2px 0 #a9cdb0;color:#28573c}.sauce-fish-tab:disabled{opacity:.55}
+#sauceFishHeading{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sauce-fish-note{font-size:.84rem;color:#52756a;font-weight:700;margin:5px 0 6px}.sauce-fish-note[hidden]{display:none}
+.batch-fish{background:transparent;color:#fff6d9;font:inherit;cursor:pointer;touch-action:manipulation}.batch-plate .batch-fish{color:#355e52}.batch-fish:disabled{cursor:default;opacity:1}.batch-fish:not(:disabled):hover{border-color:#ffdb83}.batch-plate .batch-fish:not(:disabled):hover{border-color:#91bda2}.batch-fish .fish-number{font-size:.75rem;padding:3px 6px;background:#fff2c9;color:#765722;border-radius:7px;font-weight:900;line-height:1.1}
+.batch-plate .batch-fish .fish-number{background:#e1f0df;color:#3a7050}.batch-fish .pan-sauce{font-size:.69rem;line-height:1.15;font-weight:800;color:#fff1bd}.batch-plate .batch-fish .pan-sauce{color:#346b4e}.batch-fish.active .fish-number{background:#f8c65d;color:#593e16}
+.batch-pan.plate,.batch-plate.plate{min-height:190px}.batch-fish{min-height:92px}.batch-fish .fish-number{flex-shrink:0}
+@media(max-width:550px){.sauce-fish-tab{font-size:.78rem;min-height:50px}.sauce-fish-tab span{font-size:.68rem}.batch-fish .fish-number{font-size:.68rem}.batch-fish .pan-sauce{font-size:.63rem}}
+
+.opacity-panel{margin:3px 8px 10px;border:1px solid #c9dfca;background:#fff;border-radius:11px;padding:8px 9px;display:grid;gap:5px;min-width:0}
+.opacity-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.86rem;font-weight:850;color:#345e4f;flex-wrap:wrap}.opacity-value{font-weight:900;color:#285e4b;font-variant-numeric:tabular-nums}
+.opacity-panel input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:#3b9468;cursor:pointer;touch-action:pan-y}
+.opacity-labels{display:flex;justify-content:space-between;align-items:center;gap:3px;color:#647c70;font-size:.69rem;font-weight:700;line-height:1.15}
+.opacity-panel.active{background:#edf8e8;border-color:#95c59d}.opacity-note{font-size:.7rem;color:#607969;line-height:1.25;margin:0}.opacity-preview{display:inline-block;width:20px;height:20px;border:1px solid #8ca99a;border-radius:5px;vertical-align:middle;background:repeating-conic-gradient(#e4e8e4 0% 25%,white 0% 50%) 0 0/8px 8px;overflow:hidden;flex-shrink:0}.opacity-preview i{display:block;width:100%;height:100%}
+.slot-opacity{font-size:.69rem;color:#51725f;font-weight:800}.decoration-slot-wrap .decoration-slot{min-height:107px}.slot-transparency{font-weight:650}.opacity-panel[data-control="transparency"] input[type=range]{accent-color:#518cb5}
+@media(max-width:550px){.opacity-panel{margin:2px 4px 6px;padding:6px 4px}.opacity-heading{font-size:.72rem}.opacity-labels{font-size:.6rem}.opacity-note{font-size:.64rem}.opacity-preview{width:16px;height:16px}.slot-opacity{font-size:.62rem}}
+/* Explore waters */
+.world-explore{margin:0 0 10px;border:1px solid #c6ddd2;border-radius:15px;background:#fff;overflow:hidden}
+.world-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#e8f4ec;color:#245a50;padding:10px 13px;font-weight:850}
+.world-toggle span{display:block}.world-toggle small{display:block;font-weight:650;font-size:.79rem;margin-top:3px;color:#4c7164}
+.world-toggle b{font-size:.79rem;text-align:right;white-space:nowrap;min-width:0}.world-toggle[aria-expanded="true"]{border-bottom:1px solid #c6ddd2}
+.world-map{padding:10px}.world-map[hidden]{display:none}.adventure-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.adventure-stats div{background:#f2f7ef;border-radius:10px;padding:7px 4px;text-align:center;color:#345f51;font-weight:650;font-size:.76rem;line-height:1.25}
+.adventure-stats b{display:block;color:#184f52;font-size:1.05rem;margin-bottom:2px}
+.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.world-card{display:flex;align-items:center;gap:8px;padding:9px 10px;border:2px solid #c9ddd2;border-radius:12px;background:#f1f8ef;color:#2d5a51;text-align:left;min-width:0;min-height:63px}
+.world-card .world-icon{background:var(--water-color);border:1px solid #00000012;display:grid;place-items:center;width:39px;height:39px;border-radius:11px;font-size:1.4rem;flex-shrink:0}
+.world-card .world-text{min-width:0;flex:1}.world-card strong{display:block;font-size:.91rem;line-height:1.2;overflow-wrap:anywhere}.world-card small{display:block;font-size:.76rem;margin-top:4px;line-height:1.2;color:#4e6f63;font-weight:650}
+.world-card.active{background:#d8f1e5;border-color:#26806d;box-shadow:0 2px 0 #a4cfc0}
+.world-card:disabled{opacity:1;background:#f5f5f1;border-color:#e2e6df;color:#64796c}.world-card:disabled .world-icon{background:#e6eae3;filter:grayscale(.5)}
+.world-card:disabled small{color:#65756a}.world-note{margin:9px 1px 1px;font-size:.82rem;color:#4c7164;font-weight:650}
+@media(max-width:550px){.world-toggle{padding:9px 10px}.world-toggle small{font-size:.73rem}.world-toggle b{font-size:.73rem}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-card{gap:5px;padding:7px 6px}.world-card .world-icon{width:32px;height:32px;font-size:1.1rem}.world-card strong{font-size:.83rem}.world-card small{font-size:.7rem}.adventure-stats div{font-size:.69rem}.world-map{padding:8px}}
+.chest-copy .chest-reward{font-size:.82rem;font-weight:750;color:#715925;margin-top:4px}.world-card .world-reward{font-size:.73rem;color:#735c2f}.world-card:disabled .world-reward{color:#6c796b}.treasure-color-card.special{border-color:#d4c6a7}.treasure-color-card.special .treasure-choice{background:#fff7df}.treasure-color-card.special .treasure-choice:disabled{background:#fbf5e8}.treasure-special-heading{grid-column:1/-1;margin:6px 0 0;color:#705729;font-size:1rem;font-weight:850;padding:8px 0 1px}.treasure-choice span:first-of-type{overflow-wrap:anywhere}.slot-opacity{overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
+<link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
+</head>
+<body class="arcade-game-page" style="--arcade-return-bg:#225a59">
+<a class="arcade-return" href="../../index.html">← Mia and Michelle’s Arcade</a>
+<button type="button" class="arcade-example-open" data-example="little-fishing-cove" aria-haspopup="dialog" aria-controls="arcade-example-dialog">💡 Example</button>
+<main>
+<header><div class="mark">🎣</div><div><h1>Little Fishing Cove</h1><p>A little adventure under the water.</p></div><div class="stats"><div class="stat">🐟 <span id="total">0</span> caught</div><div class="stat">📖 <span id="unique">0</span>/<span id="fishTotal">12</span> discovered</div></div></header>
+<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button></div>
+<div id="fishingView" class="view-panel">
+<div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button></nav>
+<section class="world-explore" aria-label="Fishing adventure map">
+ <button type="button" class="world-toggle" id="worldToggle" aria-expanded="false" aria-controls="worldMap"><span>🗺️ Explore more waters<small id="worldNext">Find treasure chests to unlock new places!</small></span><b id="worldCount">3 places open ▾</b></button>
+ <div class="world-map" id="worldMap" hidden>
+  <div class="adventure-stats" aria-label="Adventure progress"><div><b id="journeyFish">0</b>Fish caught</div><div><b id="journeyServed">0</b>Customers served</div><div><b id="journeyRods">1</b>Rods earned</div><div><b id="journeyChests">0</b>Chests found</div></div>
+  <div class="world-grid" id="worldGrid" aria-label="Choose another fishing place"></div>
+  <p class="world-note">Catch fish to serve customers. Every 10 customers earns a stronger rod. Every 5 chests unlocks another fishing place!</p>
+ </div>
+</section>
+<div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button></div>
+<div class="chest-info" id="chestInfo"><div class="chest-copy"><strong id="chestHeading">Treasure chest</strong><span id="chestStatus" role="status"></span><span id="chestReward" class="chest-reward"></span></div><button type="button" id="chestAction">Try lifting chest</button></div>
+<div class="controls"><button class="secondary" id="helpBtn">❔ How to play</button><button class="primary" id="action">🎣 Cast line</button><button class="secondary" id="collectionBtn">📖 Fish book</button></div>
+<div class="friend-controls" id="friendControls" hidden><strong>Player 1 · Move bait</strong><button type="button" data-steer="-1,0" aria-label="Move bait left">◀</button><button type="button" data-steer="0,-1" aria-label="Move bait up">▲</button><button type="button" data-steer="0,1" aria-label="Move bait down">▼</button><button type="button" data-steer="1,0" aria-label="Move bait right">▶</button></div><div class="meter-wrap" id="meterWrap" hidden aria-label="Reeling progress"><div class="meter" id="meter"></div></div>
+<p class="instruction" id="instruction">Catch fish and discover more fishing places!</p>
+<div class="treasure-strip"><div class="treasure-summary"><strong id="zoneTreasureHint">Find lily pads at Lily Pond!</strong><div id="fishingTreasures" class="treasure-counts" aria-label="Your available treasures"></div></div></div>
+<div class="helpbox" id="help" hidden><div id="humanHelp"><strong>How to fish</strong><p>1. Tap the water to aim, then tap <b>Cast line</b>.</p><p>2. Wait for a fish to bite. Tap <b>Hook fish!</b> within 10 seconds, before it swims away.</p><p>3. Tap <b>Reel in</b> until your fish is caught. Find it in your fish book!</p></div><div id="computerHelp" hidden><strong>Fish with your assistant!</strong><p>Your robot assistant casts, hooks, and reels automatically. Every fish it catches is yours to cook and serve.</p><p>Drag a fish into the golden circle by the hook, then let go. You can also move fish away from the hook. Use Pause if you want to move fish without the assistant fishing.</p><p>Tap Pantry to see your fish in the restaurant.</p></div><div id="aiFishHelp" hidden><strong>Catch the computer’s fish!</strong><p>1. Tap a fish or a spot in the water, then cast your line.</p><p>2. The computer makes fish dart and change direction. After casting, tap or drag the bait around to follow the fish.</p><p>3. When a fish bites, press <b>Hook fish!</b> within 10 seconds, then <b>Reel in</b>.</p></div><div id="friendHelp" hidden><strong>Two players, one screen</strong><p><b>Player 1:</b> Move the yellow bait by dragging its circle or using the arrow buttons. Cast, hook a fish within 10 seconds, and reel it in.</p><p><b>Player 2:</b> Touch and drag the swimming fish. If a fish is about to be hooked, drag it away quickly to score an escape!</p><p>You can both play at the same time. Switch jobs any time by simply trading places.</p></div></div>
+<section class="collection" id="collection" hidden><div class="collection-head"><h2>My fish book</h2><small id="bookCount">0 fish discovered</small></div><div class="fish-grid" id="fishGrid"></div></section>
+<div class="footer">Take your time fishing — when a fish bites, you have 10 seconds to hook it.</div>
+</div>
+<section id="restaurantView" class="view-panel" hidden aria-label="Fish restaurant">
+ <div class="restaurant-head"><div><h2>Little Cove Café</h2><p>Cook the fish you caught and serve your customers.</p></div><div class="served-score">🍽️ <span id="servedTotal">0</span> served</div></div>
+ <div class="rod-reward" id="rodReward"><canvas id="rewardRodCanvas" width="220" height="105" aria-hidden="true"></canvas><div class="rod-reward-content"><strong id="rewardRodTitle">Next rod</strong><span id="rewardRodText"></span><div class="rod-progress-track" id="rewardRodProgress" role="progressbar" aria-label="Customers until the next rod" aria-valuemin="0" aria-valuemax="10"><div id="rewardRodFill"></div></div></div><button id="rewardRodButton" type="button">View rods</button></div>
+ <div class="kitchen-layout">
+  <div class="kitchen-side">
+   <section class="kitchen-card customer-card">
+    <h3>Customer order</h3>
+    <div class="customer-arrival"><div id="customerAvatar" class="customer-avatar" aria-hidden="true">🦦</div><div class="customer-speech" id="customerSpeech">Ollie<span>One meal, please!</span></div></div>
+    <div class="order-ticket" id="orderTicket" aria-label="Requested dishes and sides"></div>
+   </section>
+   <section class="kitchen-card">
+    <div class="inventory-head"><h3>Fish you caught</h3><span><b id="inventoryCount">0</b> available</span></div>
+    <div id="pantryGrid" class="pantry-grid"></div>
+    <p class="kitchen-note">Each main dish uses one fish. Discoveries stay in your fish book forever.</p>
+   </section>
+  </div>
+  <section class="kitchen-card cook-card">
+   <h3>Your kitchen</h3><div class="tray-heading"><span>Meal tray</span><small id="trayProgress">0 / 1 dishes ready</small></div><div class="meal-tray" id="mealTray" aria-label="Choose a dish on your tray"></div><div class="prep-layout"><div class="meal-options">
+   <div class="choice-heading">Choose how to cook</div>
+   <div class="recipe-grid" aria-label="Choose a recipe">
+    <button type="button" data-recipe="grill"><span>🔥</span>Grilled fish</button><button type="button" data-recipe="fry"><span>🍳</span>Crispy fish</button><button type="button" data-recipe="soup"><span>🍲</span>Fish soup</button>
+   </div>
+   <div class="choice-heading">Add sides <small>Up to 5 of each</small></div><p class="side-note">Sides are shared across the whole order.</p>
+   <div class="side-grid" id="sideGrid" aria-label="Add side dishes"></div>
+   <div class="choice-heading" id="sauceFishHeading">Sauce for this fish</div>
+   <p class="sauce-fish-note" id="sauceFishNote" hidden>Tap any fish to add or change its sauce.</p><div class="sauce-fish-tabs" id="sauceFishTabs" role="group" aria-label="Choose which fish to add sauce to" hidden></div><p class="sauce-request" id="sauceRequestHint" hidden></p>
+   <div class="sauce-grid" id="sauceGrid" aria-label="Choose sauce"></div>
+   </div><div class="meal-preview">
+   <div class="cook-scene" aria-label="Your cooking plate"><div class="plate" id="mealPlate"><div class="plate-inner" id="plateInner"><span class="plate-empty">Choose a fish to begin</span></div></div><div class="cooking-steam" id="cookingSteam" hidden>♨️</div></div>
+   <div class="batch-sides" id="batchSides" hidden></div><div class="meal-label" id="mealLabel">Choose a fish and recipe.</div>
+   <div class="kitchen-actions"><button class="secondary" id="changeMeal" hidden>Change dish</button><button class="primary" id="cookAction" disabled>🍳 Cook fish</button></div>
+   <div id="kitchenFeedback" class="kitchen-feedback" role="status" aria-live="polite"></div>
+  </div></div></section>
+ </div>
+ <div class="restaurant-footer">A make-believe café for all your colorful game fish.</div>
+</section>
+<section id="rodsView" class="view-panel" hidden aria-label="Fishing rod collection">
+ <div class="rod-page-head"><div><h2>My fishing rods</h2><p>Serve 10 customers to earn a stronger rod. Complete the third collection to lift treasure chests!</p></div><span class="rod-count" id="rodCount">1 unlocked</span></div>
+ <div class="rod-loadout"><div class="rod-loadout-item"><div class="loadout-text"><strong>🎣 Your fishing rod</strong><b id="myRodName">Bamboo Rod</b><small id="myRodPower">4 reel taps</small></div><button type="button" class="decorate-button" id="rodDecorateButton" aria-expanded="false" aria-controls="rodWorkshop">✨ Decorate my fishing rod</button></div><div class="rod-loadout-item"><div class="loadout-text"><strong>🤖 Assistant's fishing rod</strong><b id="computerRodName">Bamboo Rod</b><small id="computerRodPower">4 reel taps</small></div><button id="shareRodButton" type="button">Use my rod</button></div></div>
+ <section class="rod-workshop" id="rodWorkshop" hidden aria-label="Decorate my fishing rod">
+  <div class="workshop-head"><div><h3>Decorate my fishing rod</h3><p>Choose a color, color opacity, and transparency. Tap any decoration on the rod to change it.</p></div><button id="closeWorkshop" type="button">Done</button></div>
+  <div class="workshop-rod"><strong id="workshopRodName"></strong><canvas id="workshopRodCanvas" width="440" height="180" aria-label="Preview of your decorated fishing rod"></canvas><div class="decoration-slots" id="decorationSlots" role="group" aria-label="Decoration spots"></div><p id="rodSpaceStatus" role="status"></p><div class="undo-removal" id="undoRemovalBar" hidden><span id="undoRemovalDescription" role="status"></span><button id="undoRemoval" type="button">Undo removal</button></div></div>
+  <div class="treasure-choices" id="treasureChoices" aria-label="Your treasures"></div>
+  <div class="workshop-foot"><p class="workshop-status" id="workshopStatus" role="status">Catch fish to find treasures.</p></div>
+ </section>
+ <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Diamond Rod</strong><span id="chestGoalProgress"></span></div>
+ <div class="rod-page-progress"><strong id="rodPageProgressText">Next rod</strong><div class="rod-progress-track" id="rodPageProgress" role="progressbar" aria-label="Customers until the next rod" aria-valuemin="0" aria-valuemax="10"><div id="rodPageProgressFill"></div></div></div>
+ <div class="rod-gallery" id="rodGallery"></div>
+ <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let activeView='fishing',viewPausedAt=0;
+const WATERS=[
+ {name:'Lily Pond',icon:'🌿',chests:0,depth:0,gift:'lily',chestGift:'lily',kind:'pond',color:'#b5e2c2'},
+ {name:'Crystal Lake',icon:'🌊',chests:0,depth:0,gift:'crystal',chestGift:'crystal',kind:'lake',color:'#b1d8ef'},
+ {name:'Coral Bay',icon:'🐚',chests:0,depth:0,gift:'coral',chestGift:'coral',kind:'bay',color:'#a7e3e4'},
+ {name:'Moonflower Pond',icon:'🌙',chests:5,depth:1,gift:'lily',chestGift:'moonflower',kind:'pond',color:'#d4c8ea'},
+ {name:'Emerald Lake',icon:'💚',chests:10,depth:2,gift:'crystal',chestGift:'emerald',kind:'lake',color:'#a0dec1'},
+ {name:'Pearl Bay',icon:'🦪',chests:15,depth:3,gift:'coral',chestGift:'pearl',kind:'bay',color:'#f4d5dc'},
+ {name:'Sunset Lagoon',icon:'🌅',chests:20,depth:4,gift:'coral',chestGift:'sunstone',kind:'bay',color:'#f4c28f'},
+ {name:'Sapphire Ocean',icon:'🐋',chests:25,depth:5,gift:'coral',chestGift:'sapphire',kind:'ocean',color:'#90b8f0'},
+ {name:'Starlight Pond',icon:'✨',chests:30,depth:6,gift:'lily',chestGift:'star',kind:'pond',color:'#c2b7ee'},
+ {name:'Glacier Lake',icon:'❄️',chests:35,depth:7,gift:'crystal',chestGift:'ice',kind:'lake',color:'#bde7f4'},
+ {name:'Rainbow Reef',icon:'🌈',chests:40,depth:8,gift:'coral',chestGift:'rainbowcoral',kind:'ocean',color:'#edc9f3'}
+];
+const fishTypes=[
+{name:'Goldfish',color:'#f8ad46',fin:'#e87a35',pattern:'plain',zone:0,weight:4},
+{name:'Bluegill',color:'#7baed2',fin:'#396e94',pattern:'stripes',zone:0,weight:4},
+{name:'Koi',color:'#fff5df',fin:'#eda85e',pattern:'spots',zone:0,weight:2},
+{name:'Rainbow Trout',color:'#76c6ac',fin:'#e3a6b3',pattern:'rainbow',zone:0,weight:1},
+{name:'Yellow Perch',color:'#e7bf55',fin:'#cf8546',pattern:'stripes',zone:1,weight:4},
+{name:'Salmon',color:'#a9b9c9',fin:'#778ba8',pattern:'plain',zone:1,weight:3},
+{name:'Lake Bass',color:'#9fbc73',fin:'#648954',pattern:'stripe',zone:1,weight:3},
+{name:'Golden Trout',color:'#f5cf62',fin:'#f69743',pattern:'spots',zone:1,weight:1},
+{name:'Clownfish',color:'#f68b50',fin:'#bb612e',pattern:'clown',zone:2,weight:4},
+{name:'Blue Tang',color:'#58a8e5',fin:'#f5d851',pattern:'stripe',zone:2,weight:3},
+{name:'Butterflyfish',color:'#f6d956',fin:'#e6ab48',pattern:'stripes',zone:2,weight:3},
+{name:'Royal Angelfish',color:'#aa91e5',fin:'#7766bf',pattern:'rainbow',zone:2,weight:1},
+{name:'Moon Koi',color:'#f4e7d4',fin:'#b8a6d4',pattern:'spots',zone:3,weight:4},
+{name:'Lavender Guppy',color:'#bba4e2',fin:'#745ca7',pattern:'plain',zone:3,weight:3},
+{name:'Frost Minnow',color:'#d9edf4',fin:'#8eb4db',pattern:'stripes',zone:3,weight:3},
+{name:'Moonbeam Carp',color:'#f5ddb3',fin:'#a99adb',pattern:'rainbow',zone:3,weight:1},
+{name:'Emerald Perch',color:'#72b78e',fin:'#326f64',pattern:'stripes',zone:4,weight:4},
+{name:'Jade Trout',color:'#a7dcab',fin:'#4c9c78',pattern:'spots',zone:4,weight:3},
+{name:'Green Sunfish',color:'#a7c071',fin:'#eec465',pattern:'stripe',zone:4,weight:3},
+{name:'Gemstone Bass',color:'#59cda0',fin:'#e0f3a0',pattern:'rainbow',zone:4,weight:1},
+{name:'Pearl Goby',color:'#f0dfdb',fin:'#d09cb4',pattern:'spots',zone:5,weight:4},
+{name:'Pink Snapper',color:'#e8989b',fin:'#c05c70',pattern:'plain',zone:5,weight:3},
+{name:'Shell Butterflyfish',color:'#f6e4a7',fin:'#c29abb',pattern:'stripes',zone:5,weight:3},
+{name:'Opal Angelfish',color:'#bcd6e8',fin:'#efbfe5',pattern:'rainbow',zone:5,weight:1},
+{name:'Sunburst Damselfish',color:'#f9b84d',fin:'#ed8550',pattern:'stripe',zone:6,weight:4},
+{name:'Peach Wrasse',color:'#ffb19d',fin:'#ec716f',pattern:'stripes',zone:6,weight:3},
+{name:'Tangerine Fish',color:'#ee884e',fin:'#ffe6a1',pattern:'clown',zone:6,weight:3},
+{name:'Golden Sunset Fish',color:'#ffd268',fin:'#e39b5b',pattern:'rainbow',zone:6,weight:1},
+{name:'Sapphire Tang',color:'#397ddd',fin:'#8fc5f1',pattern:'stripe',zone:7,weight:4},
+{name:'Silver Mackerel',color:'#b9cce5',fin:'#6285b3',pattern:'stripes',zone:7,weight:3},
+{name:'Ocean Parrotfish',color:'#6fd3d2',fin:'#a49ce1',pattern:'plain',zone:7,weight:3},
+{name:'Deep Sea Jewel',color:'#8d82df',fin:'#e4b9ef',pattern:'rainbow',zone:7,weight:1},
+{name:'Stardust Guppy',color:'#d4caf5',fin:'#8e7bbd',pattern:'spots',zone:8,weight:4},
+{name:'Twilight Betta',color:'#ad8cd7',fin:'#d361a2',pattern:'plain',zone:8,weight:3},
+{name:'Starry Minnow',color:'#5b77bc',fin:'#bec8f4',pattern:'spots',zone:8,weight:3},
+{name:'Astral Koi',color:'#a8dde4',fin:'#e6b3dd',pattern:'rainbow',zone:8,weight:1},
+{name:'Ice Perch',color:'#bce2f1',fin:'#76a8ce',pattern:'stripes',zone:9,weight:4},
+{name:'Glacier Whitefish',color:'#e2f0f2',fin:'#b1c4db',pattern:'plain',zone:9,weight:3},
+{name:'Snowflake Trout',color:'#a7c0dc',fin:'#eff7fd',pattern:'spots',zone:9,weight:3},
+{name:'Crystal Aurora Fish',color:'#9fd9dd',fin:'#b1a1ef',pattern:'rainbow',zone:9,weight:1},
+{name:'Rainbow Parrotfish',color:'#75d5ba',fin:'#ef9ac2',pattern:'rainbow',zone:10,weight:4},
+{name:'Candy Striped Fish',color:'#ef9bc3',fin:'#f9d8a1',pattern:'stripes',zone:10,weight:3},
+{name:'Sunshine Tang',color:'#f1d16d',fin:'#a8d7e6',pattern:'stripe',zone:10,weight:3},
+{name:'Prismatic Angelfish',color:'#a891e4',fin:'#a7f2d9',pattern:'rainbow',zone:10,weight:1}
+];
+let catches={};try{catches=JSON.parse(localStorage.getItem('littleFishingCove-catches-v1')||'{}')||{};}catch{}
+if(typeof catches!=='object'||Array.isArray(catches))catches={};
+const DIFFICULTIES={
+ easy:{robot:{idle:1650,bite:1900,reel:900,caught:3000,wait:1750,recast:8500,radius:35,look:100,attract:.008,turn:.004},fish:{speed:.60,dodge:false,dodgeRange:105,dodgeTime:4700,dash:.85,radius:68}},
+ medium:{robot:{idle:850,bite:700,reel:500,caught:2600,wait:1100,recast:6800,radius:43,look:125,attract:.013,turn:.008},fish:{speed:1,dodge:true,dodgeRange:118,dodgeTime:3400,dash:1,radius:49}},
+ hard:{robot:{idle:450,bite:280,reel:250,caught:1500,wait:600,recast:4800,radius:59,look:165,attract:.022,turn:.014},fish:{speed:1.5,dodge:true,dodgeRange:150,dodgeTime:1900,dash:1.4,radius:32}}
+};
+const chosenLevels={computer:'medium',aiFish:'medium'};
+try{const saved=JSON.parse(localStorage.getItem('littleFishingCove-difficulty-v1')||'{}');for(const k of ['computer','aiFish'])if(['easy','medium','hard'].includes(saved?.[k]))chosenLevels[k]=saved[k]}catch{}
+const levelSettings=()=>DIFFICULTIES[chosenLevels[mode]||'medium'];
+const robotTime=p=>levelSettings().robot[p]||0;
+function refreshDifficulty(){
+ const visible=mode==='computer'||mode==='aiFish';$('difficultyBar').hidden=!visible;document.querySelector('main').classList.toggle('with-difficulty',visible);
+ if(!visible)return;
+ const selected=chosenLevels[mode];document.querySelectorAll('[data-level]').forEach(b=>{b.classList.toggle('active',b.dataset.level===selected);b.setAttribute('aria-pressed',String(b.dataset.level===selected));});
+ const notes=mode==='computer'?{easy:'Slow assistant — plenty of time to move fish.',medium:'Steady assistant — guide fish toward the hook.',hard:'Fast assistant — catches fish more quickly!'}:{easy:'Slow fish and a bigger catch area.',medium:'Fish sometimes dodge the bait.',hard:'Quick fish, tricky dodges, smaller catch area.'};
+ $('difficultyNote').textContent=notes[selected];
+}
+function pickLevel(name){
+ if((mode!=='computer'&&mode!=='aiFish')||!['easy','medium','hard'].includes(name)||chosenLevels[mode]===name)return;
+ chosenLevels[mode]=name;try{localStorage.setItem('littleFishingCove-difficulty-v1',JSON.stringify(chosenLevels))}catch{}
+ if(mode==='computer'){const now=performance.now();computerDue=now+robotTime(phase);if(phase==='waiting')recastAt=now+levelSettings().robot.recast;}
+ if(mode==='aiFish')for(const f of pool){f.dodgeAt=0;f.dodgeUntil=0;f.goalAt=0;}
+ refreshDifficulty();updateUI();
+}
+document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>pickLevel(b.dataset.level)));
+const BITE_WINDOW=10000,ESCAPE_DURATION=1450;const FRIEND_RADIUS=45;let friendCaught=0,friendEscapes=0,steerTimer=null;let aimDepth=330,linePointer=null;let mode='human',computerPaused=false,computerTotal=Math.max(0,Math.floor(Number(catches.assistantDelivered)||0)),computerDue=0,assistantTarget=null,dragged=null,dragPointer=null,dragMoved=false,dragStart=null,recastAt=0;
+let chestPull=null;
+let zone=0,phase='idle',aim=580,bobber={x:580,y:225},progress=0, hooked=null, pool=[],time=0,phaseStart=0,splash=0,catchTimer=0,waitingFish=null,waitUntil=0;
+const canvas=$('lake'),ctx=canvas.getContext('2d'),W=900,H=530;
+const deepMode=()=>mode==='aiFish'||mode==='friend';
+const catchRadius=()=>mode==='friend'?FRIEND_RADIUS:levelSettings().fish.radius;
+function readyToCast(){return phase==='idle'||phase==='caught'||phase==='escaped'}
+function canAim(){return readyToCast()||phase==='waiting'}
+function friendMoveBait(dx,dy,step=26){if(mode==='friend'&&canAim())aimLine({x:aim+dx*step,y:aimDepth+dy*step})}
+function stopSteer(){if(steerTimer!==null){clearInterval(steerTimer);steerTimer=null;}}
+document.querySelectorAll('[data-steer]').forEach(b=>{
+ const [dx,dy]=b.dataset.steer.split(',').map(Number);
+ b.addEventListener('pointerdown',e=>{if(mode!=='friend')return;e.preventDefault();b.setPointerCapture(e.pointerId);stopSteer();friendMoveBait(dx,dy);steerTimer=setInterval(()=>friendMoveBait(dx,dy,12),60);});
+ b.addEventListener('pointerup',stopSteer);b.addEventListener('pointercancel',stopSteer);b.addEventListener('lostpointercapture',stopSteer);
+ b.addEventListener('click',e=>{if(e.detail===0)friendMoveBait(dx,dy)});
+});
+document.addEventListener('keydown',e=>{if(mode!=='friend')return;const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(dir){e.preventDefault();friendMoveBait(...dir,e.repeat?15:26)}});
+window.addEventListener('blur',stopSteer);
+
+const themes=[
+{sky:'#b9e5e2',skyTop:'#acd9e9',far:'#93c9ad',near:'#69a98d',water:'#72c8bd',deep:'#287c85',sand:'#a1bba2',plant:'#398e79',sun:'#fff4bc',land:'#6baf86'},
+{sky:'#c5e6f4',skyTop:'#94c6e8',far:'#a7bdd8',near:'#789dbd',water:'#73b8d6',deep:'#235f89',sand:'#90a9bb',plant:'#39768b',sun:'#fff5c6',land:'#77a8a9'},
+{sky:'#e3effc',skyTop:'#b7d4f4',far:'#d3c8e8',near:'#a7c7be',water:'#77d6dd',deep:'#327eb3',sand:'#e4c89b',plant:'#599ba9',sun:'#fff2bc',land:'#9dbda5'},
+{sky:'#d4cce9',skyTop:'#8e85b5',far:'#b6a9cc',near:'#777bac',water:'#a8a8df',deep:'#4d4686',sand:'#a6a5b9',plant:'#6e84a6',sun:'#fff8e6',land:'#8b8ab0'},
+{sky:'#caeae0',skyTop:'#95d9c0',far:'#97c9a8',near:'#4c9e7b',water:'#63c8a4',deep:'#236f66',sand:'#9fbf99',plant:'#28745d',sun:'#fff2ad',land:'#64af85'},
+{sky:'#f8e1e6',skyTop:'#c9c9ee',far:'#dac3cf',near:'#b8c2c8',water:'#b4e1e2',deep:'#658bb3',sand:'#eed3bf',plant:'#83a5bc',sun:'#fff4d7',land:'#c8c7d0'},
+{sky:'#ffdbaf',skyTop:'#e99dbb',far:'#d0a6bc',near:'#bc939e',water:'#f6b7ad',deep:'#7f659b',sand:'#f2c59d',plant:'#8d83aa',sun:'#ffde8f',land:'#c1a59d'},
+{sky:'#bbdbfa',skyTop:'#80a9ee',far:'#a3c7eb',near:'#7fa9d4',water:'#5c9ee1',deep:'#23477f',sand:'#8ba0be',plant:'#5080b1',sun:'#fff2ca',land:'#81b1d7'},
+{sky:'#aea7de',skyTop:'#54548f',far:'#a49ad0',near:'#6d6da1',water:'#9b9cdd',deep:'#3b366b',sand:'#9b91b3',plant:'#6c73a5',sun:'#f6edff',land:'#8786bd'},
+{sky:'#e4f5fb',skyTop:'#b3dcef',far:'#d2e6f1',near:'#a6c8e0',water:'#a8deeb',deep:'#5485b2',sand:'#c0d8e2',plant:'#769bb9',sun:'#fffadf',land:'#c2dbe9'},
+{sky:'#efe0fa',skyTop:'#b3d8ef',far:'#dfc3ea',near:'#b2c7e4',water:'#91dfe0',deep:'#696da9',sand:'#f3d7c7',plant:'#9490ba',sun:'#fff3b6',land:'#c3bedf'}
+];
+function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
+function path(c,pts,fill,stroke,line=2){c.beginPath();c.moveTo(...pts[0]);for(let p of pts.slice(1))c.lineTo(...p);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}}
+function fish(c,f,x,y,scale=1,direction=1,tail=0){c.save();c.translate(x,y);c.scale(scale*direction,scale);let ang=Math.sin(tail)*.18;c.save();c.translate(-22,0);c.rotate(ang);c.beginPath();c.moveTo(4,0);c.quadraticCurveTo(-17,-12,-29,-18);c.quadraticCurveTo(-23,0,-29,18);c.quadraticCurveTo(-10,12,4,0);c.fillStyle=f.fin;c.fill();c.restore();path(c,[[-10,-11],[-1,-27],[10,-11]],f.fin);path(c,[[-10,10],[0,23],[12,9]],f.fin);c.beginPath();c.ellipse(0,0,25,15,0,0,Math.PI*2);c.fillStyle=f.color;c.fill();c.save();c.clip();if(f.pattern==='clown'||f.pattern==='stripes'){c.fillStyle=f.pattern==='clown'?'#fffbed':'#5e775d88';for(let i=-13;i<19;i+=14){c.beginPath();c.ellipse(i,0,3.5,20,-.18,0,7);c.fill()}}if(f.pattern==='stripe'||f.pattern==='rainbow'){c.strokeStyle=f.pattern==='stripe'?'#28576499':'#f4b1ba';c.lineWidth=7;c.beginPath();c.moveTo(-26,2);c.quadraticCurveTo(0,6,25,-4);c.stroke()}if(f.pattern==='spots'){ellipse(c,-12,-6,8,7,'#e68e44');ellipse(c,7,8,9,5,'#e68e44');ellipse(c,10,-11,5,5,'#efa045')}ellipse(c,-3,-6,16,4,'#ffffff33');c.restore();ellipse(c,-3,3,7,5,f.fin);ellipse(c,15,-4,4.5,4.5,'#fff');ellipse(c,16,-4,2.4,2.8,'#20383b');c.strokeStyle='#24434b88';c.lineWidth=1.5;c.beginPath();c.arc(23,3,4,.4,2.4);c.stroke();c.restore()}
+function makePool(){let ids=fishTypes.map((f,i)=>f.zone===zone?i:null).filter(x=>x!==null);pool=Array.from({length:10},(_,i)=>({id:ids[i%4],x:55+Math.random()*790,y:254+Math.random()*220,vx:(Math.random()>.5?1:-1)*(.36+Math.random()*.55),size: .72+Math.random()*.43,seed:Math.random()*10,steer:Math.random()*6.28,heldUntil:0,goalX:100+Math.random()*700,goalY:260+Math.random()*205,goalAt:0,dodgeAt:0,dodgeUntil:0}));}
+makePool();
+function chooseFish(){let list=fishTypes.map((f,i)=>({...f,id:i})).filter(f=>f.zone===zone);let weights=list.map(f=>f.weight*(catches[f.id]?1:2.3)),r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){r-=weights[i];if(r<=0)return list[i].id}return list[0].id}
+function setPhase(p){phase=p;phaseStart=performance.now();if(mode==='computer'){computerDue=phaseStart+robotTime(p)}updateUI()}
+function updateBiteClock(now=performance.now()){
+ const clock=$('biteClock'),visible=phase==='bite'&&mode!=='computer';
+ clock.hidden=!visible;
+ if(!visible)return;
+ const seconds=Math.max(0,Math.ceil((BITE_WINDOW-(now-phaseStart))/1000));
+ const text='⏳ '+seconds+'s left';if(clock.textContent!==text)clock.textContent=text;
+ clock.classList.toggle('urgent',seconds<=3);
+}
+function escapeBitingFish(now=performance.now()){
+ if(phase!=='bite'||mode==='computer')return;
+ const f=waitingFish;
+ if(f){
+  if(dragged===f){dragged=null;dragPointer=null;canvas.style.cursor='crosshair';}
+  f.heldUntil=0;
+  let dir=Math.sign(f.x-bobber.x)||Math.sign(f.vx)||1;
+  if(f.x+dir*180<45||f.x+dir*180>855)dir=-dir;
+  f.escapeMotion={start:now,x:f.x,y:f.y,targetX:Math.max(45,Math.min(855,f.x+dir*180)),targetY:Math.max(300,Math.min(472,f.y+105)),dir};
+  f.escapeUntil=now+ESCAPE_DURATION+1000;
+  f.vx=Math.abs(f.vx)*dir;
+ }
+ if(mode==='friend'){friendEscapes++;$('friendEscapes').textContent=friendEscapes;}
+ waitingFish=null;hooked=null;progress=0;splash=1;setPhase('escaped');
+}
+function updateUI(){let texts={idle:['🎣 Cast line','Tap the water to aim, then cast!','Catch fish and discover more fishing places!'],waiting:['↩ Pull up line','Waiting for a bite…','Watch the bobber! A fish is coming.'],bite:['🐟 Hook fish!','A fish is biting!','Tap Hook fish! before time runs out.'],escaped:['🎣 Cast again','The fish got away!','It fluttered back into the water. Cast again to try for another fish.'],reel:['💪 Reel in','You hooked a fish!','Keep tapping Reel in to bring the fish up.'],caught:['🎣 Cast again','Nice catch!','Check your fish book, or cast again.']};let [label,hint,instruction]=texts[phase];
+if(mode==='aiFish'){let msgs={idle:'Tap a fish or aim, then cast!',waiting:'Chase fish with your bait!',bite:'A fish is biting!',reel:'You hooked a fish!',caught:'Nice catch!',escaped:'The fish got away!'};hint=msgs[phase];if(phase==='idle'||phase==='caught')instruction='The computer moves the fish. You aim and catch them!';if(phase==='waiting')instruction='Tap or drag the bait underwater to follow a fish.';}
+if(mode==='friend'){const msgs={idle:'Player 1: aim and cast!',waiting:'Catch the fish — or help them escape!',bite:'Quick! Hook it or move it away!',escaped:'The fish swam away!',reel:'Player 1: reel it in!',caught:'Player 1 caught a fish!'};hint=msgs[phase];instruction=phase==='bite'?'Player 1: hook within 10 seconds · Player 2: drag the fish away.':phase==='escaped'?'Player 2 gets an escape! Player 1 can cast again.':'Player 1 moves the bait. Player 2 drags fish.';}
+if(mode==='computer'){let msgs={idle:'Your assistant is getting ready…',waiting:'Guide fish to the golden circle!',bite:'Your assistant found a fish!',reel:'Your assistant is reeling in…',caught:'Fish delivered to your restaurant!'};label=computerPaused?'▶ Resume assistant':'⏸ Pause assistant';hint=computerPaused?'Assistant paused — move any fish!':msgs[phase];instruction='Drag fish near the hook and let go. Your assistant catches them for your restaurant.';}$('action').textContent=label;$('action').classList.toggle('bite',phase==='bite'&&mode!=='computer');$('hint').textContent=hint;$('instruction').textContent=instruction;$('meterWrap').hidden=phase!=='reel';$('meter').style.width=progress+'%';updateBiteClock();
+ if(chestPull){
+  $('action').textContent=mode==='computer'?'🤖 Lifting chest…':'💪 Reel treasure chest';
+  $('action').disabled=mode==='computer';$('action').classList.remove('bite');$('hint').textContent='Treasure chest hooked!';$('instruction').textContent=mode==='computer'?'Your assistant is lifting your chest!':'Keep reeling to pull the chest up from the bottom!';
+  $('meterWrap').hidden=false;$('meter').style.width=chestPull.progress+'%';$('biteClock').hidden=true;
+ }else{$('action').disabled=false;}
+ refreshChestUI();
+}
+function cast(){clearTimeout(catchTimer);$('catchPopup').hidden=true;bobber={x:aim,y:228};if(deepMode()){hooked=null;waitingFish=null;waitUntil=performance.now()+450;}else{hooked=chooseFish();waitingFish=pool.find(f=>f.id===hooked&&performance.now()>=(f.escapeUntil||0))||pool.find(f=>f.id===hooked)||pool[0];waitUntil=performance.now()+2200+Math.random()*1700;}splash=1;progress=0;setPhase('waiting')}
+function computerCast(){
+ clearTimeout(catchTimer);$('catchPopup').hidden=true;
+ let choices=pool.filter(f=>f.x>210&&f.x<820&&f!==dragged);
+ let target=choices.sort((a,b)=>a.y-b.y)[0]||pool.find(f=>f!==dragged)||pool[0];
+ assistantTarget=target;
+ aim=Math.max(210,Math.min(820,target.x+target.vx*25));
+ bobber={x:aim,y:228};hooked=null;waitingFish=null;progress=0;splash=1;recastAt=performance.now()+levelSettings().robot.recast;setPhase('waiting');
+}
+function hook(){
+ if(phase!=='bite')return;
+ if(mode!=='computer'&&performance.now()-phaseStart>=BITE_WINDOW){escapeBitingFish();return;}
+ if(mode==='friend'&&dragged&&dragged===waitingFish){dragged.heldUntil=0;dragged=null;dragPointer=null;canvas.style.cursor='crosshair';}
+ progress=0;splash=1;setPhase('reel')
+}
+function refreshAssistantUI(lastFish=null){
+ $('computerTotal').textContent=computerTotal;
+ $('assistantPantryCount').textContent=pantryTotal();
+ if(lastFish!==null)$('assistantDelivery').textContent='✓ '+fishTypes[lastFish].name+' delivered to your pantry!';
+}
+function recordCatch(id,source){
+ if(!Number.isInteger(id)||!fishTypes[id])return false;
+ const isNew=!catches[id];
+ catches[id]=(Number(catches[id])||0)+1;
+ if(source==='computer'){computerTotal++;catches.assistantDelivered=computerTotal;}
+ if(source==='friend'){friendCaught++;$('friendCaught').textContent=friendCaught;}
+ // All fishing modes use the same saved fish supply that the restaurant reads.
+ try{localStorage.setItem('littleFishingCove-catches-v1',JSON.stringify(catches))}catch{}
+ updateBook();refreshAdventure();refreshAssistantUI(source==='computer'?id:null);
+ return isNew;
+}
+function reel(){
+ progress=Math.min(100,progress+rodFor(activeRodIndex()).reelStep);splash=.9;updateUI();
+ if(progress<100)return;
+ const id=hooked,isNew=recordCatch(id,mode),gift=awardTreasure(fishTypes[id].zone);
+ if(waitingFish){waitingFish.x=waitingFish.vx>0?-42:942;waitingFish.y=300+Math.random()*150;}
+ waitingFish=null;assistantTarget=null;
+ $('fishName').textContent=fishTypes[id].name;$('bigFish').textContent=fishTypes[id].weight===1?'🌟':'🐟';
+ $('catchText').textContent=mode==='computer'?(isNew?'New fish! Delivered to your restaurant.':'Delivered to your restaurant!'):(isNew?'New fish discovered!':'Caught another one!');
+ $('treasureGift').hidden=!gift;if(gift)$('treasureGift').textContent='🎁 Bonus gift: '+gift.name+'!';
+ $('catchPopup').hidden=false;setPhase('caught');catchTimer=setTimeout(()=>{$('catchPopup').hidden=true},2700);
+}
+$('action').addEventListener('click',()=>{if(chestPull){if(mode!=='computer')reelChest();return;}if(mode==='computer'){computerPaused=!computerPaused;if(!computerPaused){computerDue=performance.now()+robotTime(phase);if(phase==='waiting')recastAt=performance.now()+levelSettings().robot.recast;}updateUI();return;}if(readyToCast())cast();else if(phase==='waiting'){waitingFish=null;setPhase('idle')}else if(phase==='bite')hook();else if(phase==='reel')reel()});
+function aimLine(pt){
+ aim=Math.max(38,Math.min(865,pt.x));aimDepth=Math.max(245,Math.min(485,pt.y));
+ if(deepMode()&&phase==='waiting')bobber.x=aim;
+ splash=.35;
+}
+function coords(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function moveFish(f,pt){const nx=Math.max(25,Math.min(W-25,pt.x)),ny=Math.max(240,Math.min(483,pt.y));if(Math.abs(nx-f.x)>1){f.dir=nx>f.x?1:-1;f.vx=Math.abs(f.vx)*f.dir}f.x=nx;f.y=ny;f.heldUntil=performance.now()+1550;
+ if(mode==='friend'&&phase==='bite'&&f===waitingFish&&Math.hypot(f.x-aim,f.y-aimDepth)>FRIEND_RADIUS+12){
+   f.escapeUntil=performance.now()+1500;friendEscapes++;$('friendEscapes').textContent=friendEscapes;waitingFish=null;hooked=null;waitUntil=performance.now()+400;splash=.7;setPhase('waiting');$('hint').textContent='Player 2 helped a fish escape!';
+ }
+}
+function beginFishDrag(e,f,pt){dragged=f;dragPointer=e.pointerId;dragStart=pt;dragMoved=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';dragged.heldUntil=Infinity;}
+function nearestMovableFish(pt,radius){
+ const target=pool.filter(f=>!(f===waitingFish&&phase==='reel')).map(f=>({f,d:Math.hypot(f.x-pt.x,f.y-pt.y)})).sort((a,b)=>a.d-b.d)[0];
+ return target&&target.d<radius?target:null;
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(chestPull)return;
+ let pt=coords(e);
+ if(mode==='friend'){
+  const r=canvas.getBoundingClientRect(),radius=Math.max(40,22*W/r.width);
+  const target=nearestMovableFish(pt,radius);
+  const onBait=Math.hypot(pt.x-aim,pt.y-aimDepth)<Math.max(16,13*W/r.width);
+  if(target&&!dragged&&!(canAim()&&linePointer===null&&onBait)){beginFishDrag(e,target.f,pt);return;}
+  if(canAim()&&linePointer===null){aimLine(pt);linePointer=e.pointerId;canvas.setPointerCapture(e.pointerId);}
+  return;
+ }
+ if(mode==='aiFish'){
+  if(canAim()){aimLine(pt);linePointer=e.pointerId;canvas.setPointerCapture(e.pointerId);}
+  return;
+ }
+ if(mode==='computer'){
+  const r=canvas.getBoundingClientRect(),radius=Math.max(43,25*W/r.width);
+  const target=nearestMovableFish(pt,radius);
+  if(target&&target.d<radius){
+   if(phase==='bite'&&target.f===waitingFish){waitingFish=null;hooked=null;recastAt=performance.now()+levelSettings().robot.recast;setPhase('waiting');}
+   beginFishDrag(e,target.f,pt);}
+  return;
+ }
+ if(!readyToCast())return;
+ aim=Math.max(210,Math.min(820,pt.x));splash=.55;
+});
+canvas.addEventListener('pointermove',e=>{if(deepMode()&&e.pointerId===linePointer&&canAim()){aimLine(coords(e));return;}if(!dragged||e.pointerId!==dragPointer)return;let pt=coords(e);if(Math.hypot(pt.x-dragStart.x,pt.y-dragStart.y)>3)dragMoved=true;if(dragMoved){moveFish(dragged,pt);dragged.heldUntil=Infinity;}});
+function endDrag(e){if(e.pointerId===linePointer){linePointer=null;return;}if(!dragged||e.pointerId!==dragPointer)return;if(dragMoved)moveFish(dragged,coords(e));dragged.heldUntil=performance.now()+1700;dragged=null;dragPointer=null;canvas.style.cursor=mode==='computer'?'grab':'crosshair';}
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
+function switchMode(next){
+ if(mode===next)return;chestPull=null;stopSteer();if(dragged)dragged.heldUntil=0;mode=next;linePointer=null;aim=580;aimDepth=330;computerPaused=false;dragged=null;dragPointer=null;waitingFish=null;hooked=null;progress=0;clearTimeout(catchTimer);$('catchPopup').hidden=true;
+ $('humanMode').classList.toggle('active',mode==='human');$('computerMode').classList.toggle('active',mode==='computer');$('aiFishMode').classList.toggle('active',mode==='aiFish');$('friendMode').classList.toggle('active',mode==='friend');$('humanMode').setAttribute('aria-pressed',String(mode==='human'));$('computerMode').setAttribute('aria-pressed',String(mode==='computer'));$('aiFishMode').setAttribute('aria-pressed',String(mode==='aiFish'));$('friendMode').setAttribute('aria-pressed',String(mode==='friend'));
+ $('computerInfo').hidden=mode!=='computer';$('humanHelp').hidden=mode!=='human';$('computerHelp').hidden=mode!=='computer';$('aiFishHelp').hidden=mode!=='aiFish';$('friendHelp').hidden=mode!=='friend';$('friendBar').hidden=mode!=='friend';$('friendControls').hidden=mode!=='friend';document.querySelector('main').classList.toggle('with-friend',mode==='friend');canvas.style.cursor=mode==='computer'?'grab':'crosshair';canvas.setAttribute('aria-label',mode==='computer'?'Drag fish toward your assistant’s golden circle. Its catches go to your restaurant.':mode==='aiFish'?'Computer-controlled fish. Tap or drag the bait to catch a fish.':mode==='friend'?'Two-player fishing. Player 1 moves the bait. Player 2 drags fish.':'Animated fishing scene. Tap the water to aim your line.');refreshDifficulty();refreshAssistantUI();setPhase('idle');
+}
+$('humanMode').onclick=()=>switchMode('human');$('computerMode').onclick=()=>switchMode('computer');$('aiFishMode').onclick=()=>switchMode('aiFish');$('friendMode').onclick=()=>switchMode('friend');
+function selectZone(index){
+ if(!Number.isInteger(index)||!WATERS[index]||!waterUnlocked(index))return;
+ if(index!==zone){chestPull=null;stopSteer();zone=index;clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
+ try{localStorage.setItem('littleFishingCove-water-v1',String(zone))}catch{}
+ updateWaterSelection();refreshAdventure();
+}
+document.querySelectorAll('[data-zone]').forEach(b=>b.addEventListener('click',()=>selectZone(Number(b.dataset.zone))));
+$('worldToggle').onclick=()=>setWorldMapOpen($('worldMap').hidden);
+
+$('helpBtn').onclick=()=>{$('help').hidden=!$('help').hidden;$('helpBtn').setAttribute('aria-expanded',String(!$('help').hidden))};
+$('collectionBtn').onclick=()=>{$('collection').hidden=!$('collection').hidden;$('collectionBtn').setAttribute('aria-expanded',String(!$('collection').hidden));if(!$('collection').hidden)$('collection').scrollIntoView({behavior:'smooth',block:'nearest'})};
+function updateBook(){let discovered=fishTypes.filter((f,i)=>catches[i]>0).length,total=fishTypes.reduce((a,f,i)=>a+(Number(catches[i])||0),0);$('total').textContent=total;$('unique').textContent=discovered;$('fishTotal').textContent=fishTypes.length;$('bookCount').textContent=discovered+' of '+fishTypes.length+' fish';$('fishGrid').innerHTML='';fishTypes.forEach((f,i)=>{let card=document.createElement('div');card.className='fish-card'+(catches[i]?'':' locked');let c=document.createElement('canvas');c.width=100;c.height=60;c.setAttribute('aria-hidden','true');let k=c.getContext('2d');if(catches[i])fish(k,f,55,30,1.1);else{fish(k,{color:'#bac8bd',fin:'#a9b7ae',pattern:'plain'},55,30,1.1);k.fillStyle='#fff';k.font='bold 24px system-ui';k.textAlign='center';k.fillText('?',55,38)}let name=document.createElement('strong');name.textContent=catches[i]?f.name:'Undiscovered';let count=document.createElement('span');count.textContent=catches[i]?(catches[i]+' caught'+(f.weight===1?' · Rare':'') ):WATERS[f.zone].name;if(catches[i]&&f.weight===1)count.className='rare';card.append(c,name,count);$('fishGrid').append(card)})}
+function tree(x,y,s,col){ctx.fillStyle='#8d715b';ctx.fillRect(x-4*s,y-18*s,8*s,25*s);ellipse(ctx,x,y-28*s,22*s,39*s,col);ellipse(ctx,x-10*s,y-24*s,15*s,24*s,col);ellipse(ctx,x+12*s,y-20*s,15*s,24*s,col)}
+function drawScene(t){
+let difficulty=levelSettings(),th=themes[zone],g=ctx.createLinearGradient(0,0,0,220);g.addColorStop(0,th.skyTop);g.addColorStop(1,th.sky);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ellipse(ctx,740,63,35,35,th.sun);ellipse(ctx,740,63,47,47,'#fff7cf39');
+for(let i=0;i<4;i++){let x=140+i*216+(t*.005%35),y=48+(i%2)*30;ellipse(ctx,x,y,40,12,'#ffffffa0');ellipse(ctx,x-16,y-8,24,12,'#ffffffa0');ellipse(ctx,x+20,y-5,28,13,'#ffffffa0')}
+ctx.fillStyle=th.far;ctx.beginPath();ctx.moveTo(0,185);ctx.lineTo(0,152);for(let i=0;i<=900;i+=75)ctx.lineTo(i,100+Math.sin(i*.015+zone)*27+Math.cos(i*.008)*14);ctx.lineTo(900,190);ctx.closePath();ctx.fill();
+ctx.fillStyle=th.near;ctx.beginPath();ctx.moveTo(0,185);for(let i=0;i<=900;i+=45)ctx.lineTo(i,149+Math.sin(i*.015+1)*19+Math.cos(i*.01)*8);ctx.lineTo(900,210);ctx.lineTo(0,210);ctx.closePath();ctx.fill();
+if(WATERS[zone].kind!=='ocean')for(let i=0;i<13;i++)tree(25+i*76,178+Math.sin(i*1.7)*7,.45+(i%3)*.12, i%2?th.near:th.land);
+let water=ctx.createLinearGradient(0,194,0,H);water.addColorStop(0,th.water);water.addColorStop(1,th.deep);ctx.fillStyle=water;ctx.fillRect(0,194,W,H-194);
+ctx.fillStyle='#ecf9e32f';for(let i=0;i<8;i++){let x=200+i*120;path(ctx,[[x,196],[x+27,196],[x+110,495],[x+46,495]],'#ffffff0d')}
+for(let i=0;i<19;i++){let x=((i*91+t*.012)%960)-30,y=204+(i%8)*37;ctx.strokeStyle='#e4ffed55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+17,y-4,x+40,y);ctx.stroke()}
+ctx.fillStyle=th.sand;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,506);for(let i=0;i<=900;i+=30)ctx.lineTo(i,508+Math.sin(i*.02)*8+Math.cos(i*.011)*4);ctx.lineTo(900,H);ctx.closePath();ctx.fill();
+for(let i=0;i<24;i++){let x=20+i*39,y=510+Math.sin(i)*6;ellipse(ctx,x,y,8+i%4*3,4+i%3, i%2?'#ffffff33':'#315d6740')}
+for(let i=0;i<11;i++){let x=18+i*89+(i%2)*10,base=510,ht=26+(i*17)%56;for(let j=-1;j<=1;j++){ctx.strokeStyle=th.plant;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+j*4,base);ctx.quadraticCurveTo(x+j*16+Math.sin(t*.002+i)*7,base-ht*.63,x+j*13+Math.sin(t*.002+i)*13,base-ht);ctx.stroke();}}
+if(['bay','ocean'].includes(WATERS[zone].kind)){for(let i=0;i<5;i++){let x=65+i*185,y=510;ctx.strokeStyle=i%2?'#e696a3':'#f1b57c';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-41);ctx.moveTo(x,y-23);ctx.lineTo(x-20,y-52);ctx.moveTo(x,y-14);ctx.lineTo(x+20,y-39);ctx.stroke()}}
+if(WATERS[zone].kind==='pond'){for(let i=0;i<4;i++){let x=640+i*65,y=207+(i%2)*12;ellipse(ctx,x,y,23,7,'#4f9f6b');path(ctx,[[x,y],[x+25,y-5],[x+24,y+4]],th.water);if(i%2===0){ellipse(ctx,x,y-5,7,5,'#f6a9c1');ellipse(ctx,x-6,y-5,6,4,'#ffcede');ellipse(ctx,x+6,y-5,6,4,'#ffcede');ellipse(ctx,x,y-5,3,3,'#f5d36b')}}}
+if(zone===3||zone===8){for(let i=0;i<18;i++){const sx=35+i*49,sy=18+(i*31)%82;ellipse(ctx,sx,sy,1.5+(i%3)*.6,1.5+(i%3)*.6,'#fff9d2');}}
+if(zone>=3&&WATERS[zone].kind==='lake'){for(let i=0;i<6;i++){let x=55+i*149,y=505,h=18+(i*11)%35;path(ctx,[[x-12,y],[x-9,y-h*.75],[x+1,y-h],[x+12,y-h*.65],[x+14,y]],zone===9?'#d1f4fb':'#92debf',th.plant,1.5);path(ctx,[[x+1,y-h],[x+1,y],[x+12,y-h*.65]],'#ffffff50');}}
+let active=phase==='waiting'||phase==='bite'||phase==='reel';
+for(let f of pool){
+ if(f===dragged){/* pointer controls this fish */}
+ else if(f.escapeMotion){
+   const e=f.escapeMotion,u=Math.max(0,Math.min(1,(t-e.start)/ESCAPE_DURATION)),q=1-(1-u)*(1-u);
+   f.x=e.x+(e.targetX-e.x)*q;f.y=e.y+(e.targetY-e.y)*q+Math.sin(u*8*Math.PI)*8*(1-u);f.dir=e.dir;
+   if(u>=1){f.escapeMotion=null;f.goalAt=0;}
+ }
+ else if(active&&f===waitingFish){let dx=bobber.x-f.x,dy=(deepMode()?(phase==='reel'?aimDepth+(240-aimDepth)*progress/100:aimDepth):phase==='reel'?bobber.y+16:254)-f.y;f.x+=dx*.024;f.y+=dy*.024;if(Math.abs(dx)>1)f.dir=dx>=0?1:-1;}
+ else if(mode==='aiFish'){
+   const dist=Math.hypot(f.x-aim,f.y-aimDepth);
+   if(difficulty.fish.dodge&&phase==='waiting'&&dist>difficulty.fish.radius+1&&dist<difficulty.fish.dodgeRange&&t>f.dodgeAt){
+    let angle=Math.atan2(f.y-aimDepth,f.x-aim);
+    f.goalX=Math.max(38,Math.min(862,f.x+Math.cos(angle)*155));
+    f.goalY=Math.max(247,Math.min(480,f.y+Math.sin(angle)*115));
+    f.dodgeAt=t+difficulty.fish.dodgeTime+Math.random()*1400;f.dodgeUntil=t+850;f.goalAt=t+1400;
+   }else if(t>f.goalAt||Math.hypot(f.x-f.goalX,f.y-f.goalY)<14){
+    f.goalX=Math.max(32,Math.min(868,f.x+(Math.random()-.5)*350));
+    f.goalY=Math.max(247,Math.min(481,f.y+(Math.random()-.5)*175));
+    f.goalAt=t+1800+Math.random()*2500;
+   }
+   let dx=f.goalX-f.x,dy=f.goalY-f.y,d=Math.hypot(dx,dy)||1;
+   let speed=t<f.dodgeUntil&&difficulty.fish.dodge?2.2*difficulty.fish.dash:(.68+(f.seed%3)*.27)*difficulty.fish.speed;
+   f.x=Math.max(30,Math.min(870,f.x+dx/d*speed));f.y=Math.max(245,Math.min(482,f.y+dy/d*speed));if(Math.abs(dx)>2)f.dir=Math.sign(dx);
+ }
+ else if((mode==='computer'||mode==='friend')&&t<f.heldUntil){/* briefly keep a moved fish where the player left it */}
+ else {
+   f.x+=f.vx; if(mode==='computer'){f.y+=Math.sin(t*.0015+f.seed)*.31;
+     if(phase==='waiting'&&!computerPaused){if(f===assistantTarget){f.y+=(253-f.y)*(difficulty.robot.attract+.008);f.x+=(bobber.x-f.x)*(difficulty.robot.turn+.025);}else if(Math.abs(f.x-bobber.x)<difficulty.robot.look&&f.y<390){f.y+=(253-f.y)*difficulty.robot.attract;f.x+=(bobber.x-f.x)*difficulty.robot.turn;}}
+     f.y=Math.max(247,Math.min(481,f.y));
+   }
+   if(f.x<-50)f.x=950;if(f.x>950)f.x=-50;f.dir=Math.sign(f.vx)
+ }
+ if(f===dragged){ctx.beginPath();ctx.ellipse(f.x,f.y,39*f.size,25*f.size,0,0,Math.PI*2);ctx.strokeStyle='#fff5c9';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
+ fish(ctx,fishTypes[f.id],f.x,f.y+Math.sin(t*.003+f.seed)*4,f.size,f.dir||Math.sign(f.vx),(f.escapeMotion?t*.075:t*.022)+f.seed)
+}
+for(let i=0;i<20;i++){let x=(i*79+32)%900,y=490-((t*.024+i*37)%270);ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.strokeStyle='#d6fff044';ctx.lineWidth=1.5;ctx.stroke()}
+ctx.fillStyle='#c49667';ctx.fillRect(0,180,163,17);ctx.fillStyle='#875f45';ctx.fillRect(16,197,12,48);ctx.fillRect(138,197,12,42);for(let i=0;i<7;i++){ctx.fillStyle='#9c6e4e';ctx.fillRect(i*25,180,2,16)}ctx.fillStyle='#ad7952';ctx.fillRect(0,195,163,7);
+ellipse(ctx,77,180,27,5,'#735b4766');ctx.lineCap='round';ctx.strokeStyle='#226e75';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(78,145);ctx.lineTo(95,169);ctx.lineTo(114,171);ctx.stroke();ctx.strokeStyle='#e4ad7b';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(81,129);ctx.lineTo(112,127);ctx.lineTo(131,115);ctx.stroke();ctx.fillStyle='#f4bd5c';ctx.beginPath();ctx.roundRect(51,117,42,41,11);ctx.fill();ellipse(ctx,71,106,22,23,'#e9b786');ellipse(ctx,68,93,24,13,'#925f42');ellipse(ctx,71,93,28,8,'#f9d47d');ellipse(ctx,66,83,19,13,'#f4c66a');ellipse(ctx,86,106,2.4,3.4,'#503e34');ctx.strokeStyle='#744d39';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(86,113,4,.2,2.5);ctx.stroke();
+if(mode==='computer'){ctx.fillStyle='#d6eeee';ctx.beginPath();ctx.roundRect(50,116,43,42,10);ctx.fill();ctx.fillStyle='#32767c';ctx.beginPath();ctx.roundRect(59,126,25,16,5);ctx.fill();ellipse(ctx,70,134,4,4,'#aaf4c6');ctx.fillStyle='#c8e4e6';ctx.beginPath();ctx.roundRect(45,85,51,35,9);ctx.fill();ctx.fillStyle='#275b68';ctx.beginPath();ctx.roundRect(53,94,36,15,5);ctx.fill();ellipse(ctx,62,101,4,4,'#b1ffdc');ellipse(ctx,80,101,4,4,'#b1ffdc');ctx.strokeStyle='#528c91';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(70,85);ctx.lineTo(70,76);ctx.stroke();ellipse(ctx,70,74,5,5,'#f9c55e');}
+drawRod(ctx,rodFor(activeRodIndex()),125,116,266,80,1,rodDecorations(activeRodIndex()));
+// A strong rod's aim indicator is painted in front of the chest, while an insufficient rod's indicator remains behind it.
+const chestInFront=canLiftChest()&&!chestPull;
+if(chestInFront)drawTreasureChest(ctx,t);
+if(active){let yy=phase==='bite'?225+Math.sin(t*.023)*7:phase==='reel'?228-progress*.10:228+Math.sin(t*.005)*2;bobber.y=yy;ctx.strokeStyle='#f9fff0db';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(266,80);ctx.quadraticCurveTo((266+bobber.x)/2,102,bobber.x,yy);ctx.stroke();ellipse(ctx,bobber.x,yy,7,10,'#fff6db');ctx.fillStyle='#f07d54';ctx.beginPath();ctx.arc(bobber.x,yy+1,7,0,Math.PI);ctx.fill();ctx.strokeStyle='#e9fff0aa';ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(bobber.x,yy+6,12+i*10+Math.sin(t*.004)*3,3+i*2,0,0,7);ctx.stroke()}if(deepMode()){
+ let depth=phase==='reel'?aimDepth+(240-aimDepth)*progress/100:aimDepth;
+ ctx.strokeStyle='#f5fff1d9';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(bobber.x,yy+7);ctx.lineTo(bobber.x,depth);ctx.stroke();
+ ctx.strokeStyle='#fff8d9';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(bobber.x,depth,catchRadius(),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ ellipse(ctx,bobber.x,depth,mode==='friend'?12:6,mode==='friend'?10:5,'#f8c768');ctx.strokeStyle='#4a5c65';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bobber.x,depth-3);ctx.lineTo(bobber.x,depth+8);ctx.quadraticCurveTo(bobber.x+7,depth+15,bobber.x+11,depth+5);ctx.stroke();
+ }
+ if(mode==='computer'&&phase==='waiting'){
+  const r=difficulty.robot.radius;ctx.save();ctx.strokeStyle='#fff1ab';ctx.fillStyle='#fff3ad20';ctx.lineWidth=2.8;ctx.setLineDash([7,5]);ctx.beginPath();ctx.arc(bobber.x,253,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#fff6d8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bobber.x,yy+9);ctx.lineTo(bobber.x,257);ctx.quadraticCurveTo(bobber.x+7,266,bobber.x+11,256);ctx.stroke();ctx.restore();
+ }
+ if(phase==='bite'){ctx.fillStyle='#fff7d4';ctx.beginPath();ctx.roundRect(bobber.x-18,yy-53,36,31,10);ctx.fill();ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.fillStyle='#c46a31';ctx.fillText('!',bobber.x,yy-29)}}
+else if(!chestPull){ctx.strokeStyle='#ffffffd0';ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.beginPath();if(deepMode())ctx.arc(aim,aimDepth,catchRadius(),0,Math.PI*2);else ctx.ellipse(aim,228,28,9,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=mode==='friend'?'#f8c768':'#fffef1';ctx.beginPath();ctx.arc(aim,deepMode()?aimDepth:228,mode==='friend'?11:4,0,Math.PI*2);ctx.fill()}
+if(splash>0){let x=active?bobber.x:aim,y=active?bobber.y:228;ctx.strokeStyle='rgba(255,255,255,'+splash+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,20+(1-splash)*35,5+(1-splash)*9,0,0,7);ctx.stroke();splash=Math.max(0,splash-.026)}
+ if(!chestInFront)drawTreasureChest(ctx,t);
+}
+function animate(t){
+ if(activeView!=='fishing'){requestAnimationFrame(animate);return;}
+ if(chestPull){
+  if(mode==='computer'&&t>=chestPull.nextPull){reelChest();if(chestPull)chestPull.nextPull=t+Math.max(240,levelSettings().robot.reel)}
+  drawScene(t);requestAnimationFrame(animate);return;
+ }
+ const difficulty=levelSettings();
+ if(phase==='bite'&&mode!=='computer'){
+  if(t-phaseStart>=BITE_WINDOW)escapeBitingFish(t);
+  else updateBiteClock(t);
+ }
+ if(mode==='human'){if(phase==='waiting'&&t>=waitUntil){splash=1;setPhase('bite')}}
+ else if(deepMode()){
+  if(phase==='waiting'&&t>=waitUntil){
+   let near=pool.filter(f=>t>=(f.escapeUntil||0)).map(f=>({f,d:Math.hypot(f.x-aim,f.y-aimDepth)})).sort((a,b)=>a.d-b.d)[0];
+   if(near&&near.d<=catchRadius()){hooked=near.f.id;waitingFish=near.f;splash=1;setPhase('bite')}
+  }
+ }
+ else if(!computerPaused){
+  if((phase==='idle'||phase==='caught')&&t>=computerDue)computerCast();
+  else if(phase==='waiting'&&t-phaseStart>difficulty.robot.wait){
+   let near=pool.filter(f=>f!==dragged&&Math.hypot(f.x-bobber.x,f.y-253)<=difficulty.robot.radius).sort((a,b)=>Math.abs(a.x-bobber.x)-Math.abs(b.x-bobber.x))[0];
+   if(near){waitingFish=near;hooked=near.id;splash=1;setPhase('bite')}
+   else if(t>=recastAt)computerCast();
+  }else if(phase==='bite'&&t>=computerDue)hook();
+  else if(phase==='reel'&&t>=computerDue){reel();if(phase==='reel')computerDue=t+difficulty.robot.reel;}
+ }
+ drawScene(t);requestAnimationFrame(animate)
+}
+// The café uses the actual cumulative fish collection; only successful serving spends a fish.
+const recipes={grill:{name:'Grilled fish',emoji:'🔥'},fry:{name:'Crispy fish',emoji:'🍳'},soup:{name:'Fish soup',emoji:'🍲'}};
+const sides={rice:{name:'Rice',emoji:'🍚'},salad:{name:'Salad',emoji:'🥗'},fries:{name:'Fries',emoji:'🍟'},lemon:{name:'Lemon',emoji:'🍋'},corn:{name:'Corn',emoji:'🌽'},broccoli:{name:'Broccoli',emoji:'🥦'},bread:{name:'Bread',emoji:'🥖'},potatoes:{name:'Potatoes',emoji:'🥔'}};
+const sauces={none:{name:'No sauce',emoji:'✖️',color:null},ketchup:{name:'Ketchup',emoji:'🍅',color:'#dc382a'},tartar:{name:'Tartar sauce',emoji:'🥣',color:'#fff0c8'},soy:{name:'Soy sauce',emoji:'🍶',color:'#643526'},butter:{name:'Garlic butter',emoji:'🧈',color:'#f4d144'},chili:{name:'Sweet chili',emoji:'🌶️',color:'#e97627'}};
+const MAX_PORTIONS=5;
+function cleanSides(raw,oldSide){
+ const out={};if(raw&&typeof raw==='object')for(const id of Object.keys(sides)){let qty=Math.floor(Number(raw[id])||0);if(qty>0)out[id]=Math.min(MAX_PORTIONS,qty);}
+ else if(typeof oldSide==='string'&&Object.hasOwn(sides,oldSide))out[oldSide]=1;
+ return out;
+}
+function normalizeMeal(m){
+ if(!m||!Number.isInteger(m.fish)||m.fish<0||m.fish>=fishTypes.length||!Object.hasOwn(recipes,m.recipe))return null;
+ return {...m,sides:cleanSides(m.sides,m.side),sauce:Object.hasOwn(sauces,m.sauce)?m.sauce:'none',queued:m.queued===true,readyAt:Number(m.readyAt)||0};
+}
+function sideTotal(portions){return Object.values(portions).reduce((sum,n)=>sum+n,0)}
+function sideSummary(portions){return Object.keys(sides).filter(k=>portions[k]>0).map(k=>(portions[k]>1?portions[k]+'× ':'')+sides[k].name).join(', ')}
+
+
+const customers=[
+ {name:'Ollie',avatar:'🦦',mains:['grill'],sides:{rice:1,broccoli:1},sauceRequests:['butter']},
+ {name:'Bunbun',avatar:'🐰',mains:['grill'],sides:{rice:1,salad:1},sauceRequests:['soy']},
+ {name:'Poppy',avatar:'🐻',mains:['soup','grill','fry'],sides:{salad:1,bread:1},sauceRequests:[null,null,null]},
+ {name:'Finn',avatar:'🦊',mains:['grill','grill'],sides:{lemon:1,potatoes:1},sauceRequests:['chili','tartar']},
+ {name:'Waddles',avatar:'🐧',mains:['soup','fry'],sides:{},sauceRequests:[null,'ketchup']},
+ {name:'Shelly',avatar:'🐢',mains:['soup'],sides:{fries:2,corn:1},sauceRequests:['soy']}
+];
+const legacyRecipes=['grill','fry','soup','grill','fry','soup'],legacySides=['rice','fries','salad','lemon','rice','fries'];
+const cafe={used:{},served:0,customer:0,dishes:[],plateSides:{},done:false,legacyOrder:false,sauceOrderVersion:1,batchOrderVersion:1};
+function customer(){
+ const i=cafe.customer%customers.length,base=customers[i];
+ if(cafe.legacyOrder)return {...base,mains:[legacyRecipes[i]],sides:{[legacySides[i]]:1},sauceRequests:[]};
+ const order=cafe.batchOrderVersion===0&&i===2?{...base,mains:['soup'],sauceRequests:[null]}:base;
+ return cafe.sauceOrderVersion===0?{...order,sauceRequests:[]}:order;
+}
+function readyDish(d,now=Date.now()){return !!d&&!d.queued&&now>=d.readyAt}
+function normalizeCafeDishes(raw,limit,done){
+ const list=Array.from({length:limit},(_,i)=>normalizeMeal(raw?.[i]));
+ if(done)return list;
+ const reserved={};
+ return list.map(d=>{if(!d)return null;const used=(cafe.used[d.fish]||0)+(reserved[d.fish]||0);if((Number(catches[d.fish])||0)<=used)return null;reserved[d.fish]=(reserved[d.fish]||0)+1;return d;});
+}
+try{
+ const saved=JSON.parse(localStorage.getItem('littleFishingCove-cafe-v1')||'{}');
+ if(saved&&typeof saved==='object'){
+  for(let i=0;i<fishTypes.length;i++)cafe.used[i]=Math.max(0,Math.min(Number(catches[i])||0,Math.floor(Number(saved.used?.[i])||0)));
+  cafe.served=Math.max(0,Math.floor(Number(saved.served)||0));cafe.customer=Math.max(0,Math.floor(Number(saved.customer)||0));
+  const oldDish=normalizeMeal(saved.done?saved.servedMeal:saved.meal);
+  cafe.legacyOrder=!!saved.legacyOrder||(!Array.isArray(saved.dishes)&&!!oldDish);
+  // Keep the ticket for already served meals exactly as it was before the update.
+  cafe.sauceOrderVersion=saved.done&&saved.sauceOrderVersion!==1?0:1;
+  // Preserve an older bear order already being prepared or served.
+  cafe.batchOrderVersion=saved.batchOrderVersion===0||(!saved.batchOrderVersion&&(saved.done||saved.dishes?.some(Boolean)||oldDish))?0:1;
+  const count=customer().mains.length,raw=Array.isArray(saved.dishes)?saved.dishes:oldDish?[oldDish]:[];
+  cafe.dishes=normalizeCafeDishes(raw,count,!!saved.done);
+  cafe.done=!!saved.done&&cafe.dishes.every(Boolean);
+  if(!cafe.done&&saved.done)cafe.dishes=Array(count).fill(null);
+  cafe.plateSides=cleanSides(saved.plateSides||oldDish?.sides);
+ }
+}catch{}
+if(!cafe.dishes.length)cafe.dishes=Array(customer().mains.length).fill(null);
+const ROD_COLLECTION_SIZE=8;
+const RODS=[
+ {name:'Bamboo Rod',colors:['#9f754b','#e5b872'],accent:'#72513d',reelStep:25},
+ {name:'Coral Rod',colors:['#e66768','#ffb4a5'],accent:'#f8d5ce',reelStep:34},
+ {name:'Crystal Blue Rod',colors:['#3786bf','#78d9ed'],accent:'#d2f6fc',reelStep:34},
+ {name:'Forest Rod',colors:['#277c58','#8ccf78'],accent:'#d4efb5',reelStep:34},
+ {name:'Sunshine Rod',colors:['#d6a02c','#fbe783'],accent:'#fff4c4',reelStep:34},
+ {name:'Purple Pearl Rod',colors:['#8257a8','#d2adde'],accent:'#f0d7f0',reelStep:50},
+ {name:'Rainbow Rod',colors:['#f07b79','#f4c75c','#71c9a2','#72b6e5','#be9ae3'],accent:'#fcf4d9',reelStep:50},
+ {name:'Ocean Star Rod',colors:['#294a84','#76b7db'],accent:'#f5d16b',reelStep:50},
+ {name:'Cotton Candy Rod',colors:['#bde7eb','#eb9dc9','#e8f1ff'],accent:'#f7cfe7',reelStep:50},
+ {name:'Golden Champion Rod',colors:['#b78326','#f2d96c','#fff1b1'],accent:'#805a3a',reelStep:50},
+ {name:'Aurora Rod',colors:['#295797','#5ccbc5','#bc8edb'],accent:'#d7fff1',reelStep:50},
+ {name:'Starlight Rod',colors:['#3c426f','#a0afdb','#f7d378'],accent:'#fdf7ce',reelStep:50},
+ {name:'Moonstone Rod',colors:['#426a97','#bfe8f3','#d8bfe8'],accent:'#f2faff',reelStep:50},
+ {name:'Cherry Blossom Rod',colors:['#ad527c','#f3a5bb','#ffe5df'],accent:'#fffbec',reelStep:50},
+ {name:'Emerald Rod',colors:['#146f59','#50bc8e','#b8f3c7'],accent:'#e9f9ba',reelStep:50},
+ {name:'Dragonfire Rod',colors:['#a63e42','#f17d45','#ffd968'],accent:'#fff1a6',reelStep:50},
+ {name:'Mermaid Rod',colors:['#347f9a','#59c0b5','#be9ee4'],accent:'#e5f6ea',reelStep:50},
+ {name:'Snowflake Rod',colors:['#6f9db7','#b6dfef','#f9fcff'],accent:'#e1f8ff',reelStep:50},
+ {name:'Firefly Rod',colors:['#375f43','#9acc69','#f4df75'],accent:'#fff3ad',reelStep:50},
+ {name:'Midnight Galaxy Rod',colors:['#39366a','#796cbb','#e5aadf'],accent:'#f9eac5',reelStep:50},
+ {name:'Watermelon Rod',colors:['#277353','#9ad47c','#ec7590'],accent:'#fff2dc',reelStep:50},
+ {name:'Tropical Sunset Rod',colors:['#834b93','#f18c73','#f8d76c'],accent:'#ffe8a4',reelStep:50},
+ {name:'Sapphire Rod',colors:['#3156a1','#4ea0db','#b3ddfc'],accent:'#f2f9ff',reelStep:50},
+ {name:'Diamond Rod',colors:['#7e9ead','#d1eeee','#e6c8ee'],accent:'#fffef3',reelStep:50}
+];
+function unlockedRodIndex(){return Math.floor(cafe.served/10)}
+function rodFor(index){
+ const strength=index+1,reelStep=Math.min(100,25+9*index);
+ if(RODS[index])return {...RODS[index],strength,reelStep};
+ const hue=(index*137.508)%360;
+ const themes=['Opal','Seaglass','Comet','Jellyfish','Wildflower','Dragonfly','Amethyst','Sunburst','Lagoon','Twilight','Starfish','Butterfly','Moonbeam','Peacock','Orchid','Lemon Drop'];
+ const n=index-RODS.length,series=Math.floor(n/themes.length)+1;
+ return {name:themes[n%themes.length]+' Rod'+(series>1?' '+series:''),colors:['hsl('+hue+',58%,42%)','hsl('+((hue+66)%360)+',75%,72%)','hsl('+((hue+128)%360)+',75%,84%)'],accent:'#f6df96',strength,reelStep};
+}
+let equippedRod=0,assistantRodOverride=null;
+function canEquipRod(index){return Number.isInteger(index)&&index>=0&&index<=unlockedRodIndex()}
+try{
+ const saved=localStorage.getItem('littleFishingCove-equipped-rod-v1');
+ if(saved!==null&&canEquipRod(Number(saved)))equippedRod=Number(saved);
+ const assistantSaved=localStorage.getItem('littleFishingCove-assistant-rod-v1');
+ if(assistantSaved!==null&&canEquipRod(Number(assistantSaved)))assistantRodOverride=Number(assistantSaved);
+}catch{}
+const TREASURES=[
+ {key:'lily',name:'Lily pad',plural:'Lily pads',icon:'🌿',location:'Lily Pond'},
+ {key:'crystal',name:'Crystal',plural:'Crystals',icon:'💎',location:'Crystal Lake'},
+ {key:'coral',name:'Coral',plural:'Coral',icon:'🪸',location:'Coral Bay'},
+ {key:'moonflower',name:'Moonflower',plural:'Moonflowers',icon:'🌸',location:'Moonflower Pond',zone:3},
+ {key:'emerald',name:'Emerald',plural:'Emeralds',icon:'💚',location:'Emerald Lake',zone:4},
+ {key:'pearl',name:'Pearl',plural:'Pearls',icon:'🦪',location:'Pearl Bay',zone:5},
+ {key:'sunstone',name:'Sunstone',plural:'Sunstones',icon:'☀️',location:'Sunset Lagoon',zone:6},
+ {key:'sapphire',name:'Sapphire',plural:'Sapphires',icon:'🔷',location:'Sapphire Ocean',zone:7},
+ {key:'star',name:'Star gem',plural:'Star gems',icon:'⭐',location:'Starlight Pond',zone:8},
+ {key:'ice',name:'Ice crystal',plural:'Ice crystals',icon:'❄️',location:'Glacier Lake',zone:9},
+ {key:'rainbowcoral',name:'Rainbow coral',plural:'Rainbow coral',icon:'🌈',location:'Rainbow Reef',zone:10}
+],TREASURE_SLOT_COUNT=5,TREASURE_KEY='littleFishingCove-treasures-v1';
+const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae'};
+const PALETTE=[['Green','#65b96f'],['Blue','#75d2ec'],['Pink','#f28eae'],['Purple','#a58ae6'],['Yellow','#f1c650'],['Orange','#ee944f'],['Red','#e66a6a'],['White','#f5f2e8'],['Teal','#36b5ad'],['Midnight','#5266a2'],['Mint','#9ce3bd'],['Coral pink','#f28e85']];
+const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+const normalizePercent=(value,fallback)=>Number.isFinite(Number(value))&&value!==null&&value!==undefined?Math.max(0,Math.min(100,Math.round(Number(value)))):fallback;
+const normalizeOpacity=value=>normalizePercent(value,100);
+const normalizeTransparency=value=>normalizePercent(value,0);
+function normalizeDecoration(value){
+ const key=typeof value==='string'?value:value?.key;
+ if(!TREASURES.some(t=>t.key===key))return null;
+ return {key,color:validColor(value?.color)?value.color.toLowerCase():TREASURE_COLORS[key],opacity:normalizeOpacity(value?.opacity),transparency:normalizeTransparency(value?.transparency)};
+}
+function shadeColor(hex,whiteAmount){
+ const n=parseInt(hex.slice(1),16),target=whiteAmount>=0?255:0,k=Math.abs(whiteAmount);
+ return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(target-v)*k).toString(16).padStart(2,'0')).join('');
+}
+let customOpen=null,lastRemoval=null;
+
+const treasureDefaults=value=>Object.fromEntries(TREASURES.map(t=>[t.key,value]));
+let treasuresMigrationNeeded=false;
+let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
+try{
+ const existing=JSON.parse(localStorage.getItem(TREASURE_KEY)||'null');
+ if(existing&&typeof existing==='object'){
+  for(const t of TREASURES){treasures.bag[t.key]=Math.max(0,Math.floor(Number(existing.bag?.[t.key])||0));if(validColor(existing.colors?.[t.key]))treasures.colors[t.key]=existing.colors[t.key].toLowerCase();treasures.opacities[t.key]=normalizeOpacity(existing.opacities?.[t.key]);treasures.transparencies[t.key]=normalizeTransparency(existing.transparencies?.[t.key]);}
+  treasures.chests=WATERS.map((w,i)=>Math.max(ROD_COLLECTION_SIZE*3-1+w.depth,Math.floor(Number(existing.chests?.[i])||0)));
+  // Older saves tracked the next rod needed, not the exact number of collected chests.
+  treasures.chestCounts=WATERS.map((_,i)=>existing.chestCounts?.[i]!==undefined?Math.max(0,Math.floor(Number(existing.chestCounts[i])||0)):i<3&&Number(existing.chests?.[i])>=ROD_COLLECTION_SIZE*3?1:0);
+  treasures.misses=WATERS.map((_,i)=>Math.min(3,Math.max(0,Math.floor(Number(existing.misses?.[i])||0))));
+  const found=treasures.chestCounts.reduce((a,b)=>a+b,0);
+  if(existing.unlockCredit!==undefined)treasures.unlockCredit=Math.max(0,Math.floor(Number(existing.unlockCredit)||0));
+  else if(Array.isArray(existing.chestCounts)){
+   // Keep every previously unlocked location; the next new location needs five more chests.
+   const earlierThresholds=[1,2,3,4,5,6,8,10];
+   treasures.unlockCredit=Math.max(0,earlierThresholds.filter(n=>found>=n).length*5-found);
+   treasuresMigrationNeeded=true;
+  }
+  // Reward previously collected chests once with their new location bonus, too.
+  if(existing.chestRewardVersion!==1){
+   WATERS.forEach((w,i)=>{treasures.bag[w.chestGift]+=5*treasures.chestCounts[i]});
+   treasuresMigrationNeeded=true;
+  }
+  for(const [key,values] of Object.entries(existing.rods||{}))if(canEquipRod(Number(key))&&Array.isArray(values))treasures.rods[key]=Array.from({length:TREASURE_SLOT_COUNT},(_,i)=>normalizeDecoration(values[i]));
+ }
+}catch{}
+function rodDecorations(index){return treasures.rods[index]||Array(TREASURE_SLOT_COUNT).fill(null)}
+function saveTreasures(){try{localStorage.setItem(TREASURE_KEY,JSON.stringify(treasures))}catch{}}
+if(treasuresMigrationNeeded)saveTreasures();
+function refreshTreasureStrip(){
+ const gift=TREASURES.find(t=>t.key===WATERS[zone].gift);$('zoneTreasureHint').textContent='Find '+gift.plural.toLowerCase()+' at '+WATERS[zone].name+'!';
+ $('fishingTreasures').replaceChildren(...TREASURES.filter(t=>t.zone===undefined||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
+}
+const CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE*3,CHEST_X=765,CHEST_BOTTOM=503;
+const CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_REQUIRED_CUSTOMERS=CHEST_REQUIRED_INDEX*10;
+const CHEST_REQUIRED_ROD=rodFor(CHEST_REQUIRED_INDEX).name;
+function chestCount(){return treasures.chestCounts.reduce((a,b)=>a+b,0)}
+function unlockProgress(){return chestCount()+treasures.unlockCredit}
+function waterUnlocked(i){return !!WATERS[i]&&unlockProgress()>=WATERS[i].chests}
+function nextWater(){return WATERS.find(w=>w.chests>unlockProgress())}
+function waterTarget(w){return Math.max(0,w.chests-treasures.unlockCredit)}
+function treasureByKey(key){return TREASURES.find(t=>t.key===key)}
+function chestRewards(i=zone){
+ const reward={lily:5,crystal:5,coral:5},bonus=WATERS[i].chestGift;
+ reward[bonus]=(reward[bonus]||0)+5;
+ return Object.entries(reward).map(([key,n])=>({treasure:treasureByKey(key),n}));
+}
+function chestRewardText(i=zone){return chestRewards(i).map(({treasure,n})=>treasure.icon+' '+n+' '+treasure.plural.toLowerCase()).join(' · ')}
+
+function chestRequiredIndex(i=zone){return treasures.chests[i]}
+function canLiftChest(){return activeRodIndex()>=chestRequiredIndex()}
+function chestReelStep(strength){return Math.min(50,20+Math.max(0,strength-chestRequiredIndex()-1)*3)}
+function chestAvailable(){return waterUnlocked(zone)&&(treasures.chestCounts[zone]===0||unlockedRodIndex()>=chestRequiredIndex())}
+function setWorldMapOpen(open){$('worldMap').hidden=!open;$('worldToggle').setAttribute('aria-expanded',String(open));refreshAdventure()}
+let mapChestCount=-1;
+function updateWaterSelection(){
+ document.querySelectorAll('[data-zone]').forEach(b=>{const active=Number(b.dataset.zone)===zone;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+}
+function refreshAdventure(){
+ const found=chestCount(),opened=WATERS.filter((w,i)=>waterUnlocked(i)).length,next=nextWater();
+ $('journeyFish').textContent=fishTypes.reduce((sum,_,i)=>sum+(Number(catches[i])||0),0);
+ $('journeyServed').textContent=cafe.served;$('journeyRods').textContent=unlockedRodIndex()+1;$('journeyChests').textContent=found;
+ $('worldCount').textContent=opened+'/'+WATERS.length+' places · '+found+' '+(found===1?'chest':'chests')+($('worldMap').hidden?' ▾':' ▴');
+ $('worldNext').textContent=(zone>=3?WATERS[zone].icon+' '+WATERS[zone].name+' · ':'')+(next?'Next: '+next.name+' · '+(waterTarget(next)-found)+' more '+(waterTarget(next)-found===1?'chest':'chests'):'All fishing places unlocked!');
+ if(mapChestCount!==found){
+  mapChestCount=found;$('worldGrid').replaceChildren(...WATERS.slice(3).map((w,j)=>{
+   const i=j+3,open=waterUnlocked(i),b=document.createElement('button');b.type='button';b.dataset.zone=String(i);b.className='world-card';b.disabled=!open;b.style.setProperty('--water-color',w.color);
+   const icon=document.createElement('span');icon.className='world-icon';icon.textContent=open?w.icon:'🔒';const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.chestGift);reward.textContent=gift.icon+' Chest bonus: '+gift.plural;copy.append(name,detail,reward);b.append(icon,copy);b.onclick=()=>selectZone(i);return b;
+  }));
+ }
+ updateWaterSelection();
+}
+
+function refreshChestUI(){
+ const available=chestAvailable(),rod=rodFor(activeRodIndex()),strong=canLiftChest(),next=chestRequiredIndex(),needed=rodFor(next),location=WATERS[zone].name;
+ $('chestTarget').hidden=!available||!!chestPull;
+ $('chestTarget').classList.toggle('ready',strong);$('chestTarget').classList.toggle('locked',!strong);
+ $('chestTarget').querySelector('span').textContent=strong?'🎁 Treasure chest':'🔒 Treasure chest';
+ $('chestTarget').setAttribute('aria-label',strong?'Treasure chest on the bottom, ready to lift':'Treasure chest on the bottom, too heavy');
+
+ $('chestHeading').textContent=chestPull?'Lifting treasure chest…':available?'🎁 '+location+' treasure chest':'✓ Chest collected at '+location;
+ $('chestReward').textContent='Inside: '+chestRewardText(zone);
+ $('chestInfo').classList.toggle('ready',available&&strong);
+ const button=$('chestAction');
+ if(chestPull){$('chestStatus').textContent=Math.floor(chestPull.progress)+'% · '+rod.name+' · Power '+rod.strength;button.textContent='Lifting…';button.disabled=true;}
+ else if(!available){$('chestStatus').textContent='Another chest appears at '+needed.name+' (Power '+needed.strength+', '+(next*10)+' customers served).';button.textContent='View rods';button.disabled=false;}
+ else if(!strong){$('chestStatus').textContent=rod.name+' has Power '+rod.strength+'. Needs Power '+needed.strength+': '+needed.name+' ('+(next*10)+' customers served).';button.textContent='Try lifting chest';button.disabled=false;}
+ else{$('chestStatus').textContent='Power '+rod.strength+' · Ready to lift!';button.textContent='Lift treasure chest';button.disabled=false;}
+}
+function startChest(){
+ if(chestPull||!chestAvailable())return;
+ const rod=rodFor(activeRodIndex());
+ if(!canLiftChest()){
+  aim=CHEST_X;aimDepth=CHEST_BOTTOM-27;
+  $('chestStatus').textContent='Too heavy! '+rod.name+' has Power '+rod.strength+'. Equip '+rodFor(chestRequiredIndex()).name+' (Power '+(chestRequiredIndex()+1)+') or better.';
+
+  return;
+ }
+ if(phase==='bite'||phase==='reel'){ $('chestStatus').textContent='Finish catching this fish first, then lift the chest.';return; }
+ stopSteer();if(dragged)dragged.heldUntil=performance.now();dragged=null;dragPointer=null;linePointer=null;waitingFish=null;hooked=null;assistantTarget=null;
+ clearTimeout(catchTimer);$('catchPopup').hidden=true;phase='idle';progress=0;
+ chestPull={progress:0,nextPull:performance.now()+600,rodIndex:activeRodIndex(),zone};updateUI();
+}
+function reelChest(){
+ if(!chestPull||chestPull.zone!==zone)return;
+ const rod=rodFor(chestPull.rodIndex);
+ chestPull.progress=Math.min(100,chestPull.progress+chestReelStep(rod.strength));
+ if(chestPull.progress<100){updateUI();return;}
+ for(const {treasure,n} of chestRewards(zone))treasures.bag[treasure.key]+=n;
+ const before=unlockProgress();treasures.chestCounts[zone]++;treasures.chests[zone]=chestRequiredIndex()+1;
+ const newPlaces=WATERS.filter(w=>w.chests>before&&w.chests<=unlockProgress());
+ saveTreasures();refreshTreasureStrip();chestPull=null;setPhase('caught');refreshAdventure();
+ if(newPlaces.length)setWorldMapOpen(true);
+ $('bigFish').textContent='🎁';$('fishName').textContent='Treasure chest found!';$('catchText').textContent=newPlaces.length?'New fishing place unlocked: '+newPlaces.map(w=>w.name).join(', ')+'!':'20 treasures added to your collection!';
+ $('treasureGift').textContent=chestRewardText(zone);$('treasureGift').hidden=false;$('catchPopup').hidden=false;
+ if(mode==='computer'){computerDue=performance.now()+4500;$('assistantDelivery').textContent='✓ Treasure chest delivered! 20 decorations collected.'}
+ $('hint').textContent='You found a treasure chest!';$('instruction').textContent=newPlaces.length?'New place unlocked! Tap its name on the adventure map.':'Use your treasures to decorate any rod, or lift more chests to discover new waters.';
+ catchTimer=setTimeout(()=>{$('catchPopup').hidden=true},4400);
+}
+function drawTreasureChest(c,t){
+ if(!chestAvailable()&&!chestPull)return;
+ const base=chestPull?CHEST_BOTTOM-(CHEST_BOTTOM-255)*chestPull.progress/100:CHEST_BOTTOM;
+ const x=CHEST_X,y=base;
+ c.save();
+ if(chestPull){c.lineWidth=2.5;c.strokeStyle='#fff6d7';c.beginPath();c.moveTo(266,80);c.quadraticCurveTo(530,130,x,y-54);c.stroke();}
+ else ellipse(c,x,y+3,50,8,'#224b5d55');
+ c.translate(x,y);c.lineJoin='round';
+ const strong=canLiftChest();
+ function targetDot(dx,dy,ready){
+  c.save();c.strokeStyle=ready?'#fdfbd7':'#c2deea';c.lineWidth=2.3;
+  c.beginPath();c.arc(dx,dy,12,0,Math.PI*2);c.stroke();
+  ellipse(c,dx,dy,5.5,5.5,ready?'#fffbed':'#d7ebf2');
+  c.restore();
+ }
+ // The weak dot is actually drawn behind the chest (only its edge peeks out).
+ if(!strong&&!chestPull)targetDot(39,-26,false);
+ c.fillStyle='#73472e';c.strokeStyle='#4b392c';c.lineWidth=3;c.beginPath();c.roundRect(-39,-38,78,38,6);c.fill();c.stroke();
+ c.fillStyle='#c48a4f';c.beginPath();c.roundRect(-42,-55,84,25,[13,13,4,4]);c.fill();c.stroke();
+ c.strokeStyle='#f9d16b';c.lineWidth=6;for(const band of [-28,28]){c.beginPath();c.moveTo(band,-51);c.lineTo(band,-5);c.stroke();}
+ c.strokeStyle='#f5be62';c.lineWidth=3;c.beginPath();c.moveTo(-39,-30);c.lineTo(39,-30);c.stroke();
+ c.fillStyle='#ffd877';c.strokeStyle='#8c562c';c.lineWidth=2;c.beginPath();c.roundRect(-9,-36,18,18,4);c.fill();c.stroke();ellipse(c,0,-27,2.5,3.5,'#63482d');
+ if(strong)targetDot(0,-27,true);
+ if(!chestPull){const glow=.5+.35*Math.sin(t*.004);c.globalAlpha=glow;c.fillStyle='#fff5af';for(const [sx,sy] of [[-49,-50],[49,-57],[31,-72]]){path(c,[[sx,sy-7],[sx+2,sy-2],[sx+7,sy],[sx+2,sy+2],[sx,sy+7],[sx-2,sy+2],[sx-7,sy],[sx-2,sy-2]],'#fff5af');}}
+ c.restore();
+}
+$('chestTarget').onclick=startChest;
+$('chestAction').onclick=()=>{if(!chestAvailable())switchView('rods');else startChest()};
+function awardTreasure(fishZone){
+ const gift=TREASURES.find(t=>t.key===WATERS[fishZone]?.gift);if(!gift)return null;
+ if(Math.random()<.4||treasures.misses[fishZone]>=3){
+  treasures.bag[gift.key]++;treasures.misses[fishZone]=0;saveTreasures();refreshTreasureStrip();return gift;
+ }
+ treasures.misses[fishZone]++;saveTreasures();return null;
+}
+const treasureSpriteCache=new Map();
+function drawTreasure(c,decoration,x,y,r){
+ const d=normalizeDecoration(decoration);if(!d||d.transparency===100)return;
+ const tint=shadeColor(d.color,1-d.opacity/100),id=d.key+':'+tint;
+ let sprite=treasureSpriteCache.get(id);
+ if(!sprite){sprite=document.createElement('canvas');sprite.width=96;sprite.height=96;paintTreasureShape(sprite.getContext('2d'),d.key,tint,48,48,32);if(treasureSpriteCache.size>=64)treasureSpriteCache.delete(treasureSpriteCache.keys().next().value);treasureSpriteCache.set(id,sprite);}
+ c.save();c.globalAlpha*=1-d.transparency/100;const side=r*3;c.drawImage(sprite,x-side/2,y-side/2,side,side);c.restore();
+}
+function shiftTreasureHue(hex,offset){
+ const n=parseInt(hex.slice(1),16),[r,g,b]=[n>>16,(n>>8)&255,n&255].map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min,l=(max+min)/2;
+ if(delta<.001)return hex;
+ let h=max===r?((g-b)/delta)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;
+ h=((h*60+offset)%360+360)%360;const sat=delta/(1-Math.abs(2*l-1));
+ return 'hsl('+h+','+(sat*100)+'%,'+(l*100)+'%)';
+}
+function paintTreasureShape(c,key,color,x,y,r){
+ const outline=shadeColor(color,-.48),light=shadeColor(color,.55),mid=shadeColor(color,-.2);
+ c.save();c.translate(x,y);c.scale(r/12,r/12);c.lineJoin='round';c.lineCap='round';
+ if(key==='lily'){
+  c.beginPath();c.moveTo(0,0);c.lineTo(10,-7);c.arc(0,0,12,-.61,Math.PI*2-.02);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=outline;c.lineWidth=1.8;c.stroke();
+  c.strokeStyle=light;c.lineWidth=1.2;for(const [vx,vy] of [[-8,-5],[-9,3],[-3,9],[6,7]]){c.beginPath();c.moveTo(0,0);c.lineTo(vx,vy);c.stroke()}
+ }else if(key==='crystal'){
+  path(c,[[-11,-4],[-5,-12],[6,-12],[12,-4],[0,12]],color,outline,1.6);
+  path(c,[[-11,-4],[12,-4],[0,12]],mid,outline,.8);path(c,[[-5,-12],[6,-12],[3,-4],[-3,-4]],light,color,.7);path(c,[[-3,-4],[3,-4],[0,12]],shadeColor(color,.35),color,.7);
+ }else if(key==='moonflower'){
+  for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.ellipse(0,-6.3,4.7,6.3,0,0,Math.PI*2);c.fillStyle=i%2?light:color;c.fill();c.strokeStyle=outline;c.lineWidth=.8;c.stroke();c.restore();}
+  ellipse(c,0,0,3.5,3.5,mid);ellipse(c,-.7,-.8,1.7,1.7,'#fff2cd');
+ }else if(key==='emerald'){
+  path(c,[[-7,-12],[7,-12],[11,-8],[11,8],[7,12],[-7,12],[-11,8],[-11,-8]],color,outline,1.6);
+  path(c,[[-6,-7],[6,-7],[6,7],[-6,7]],light,outline,.7);
+  path(c,[[-7,-12],[7,-12],[6,-7],[-6,-7]],light,outline,.7);
+  path(c,[[6,-7],[11,-8],[11,8],[6,7]],mid,outline,.8);
+  path(c,[[-6,7],[6,7],[7,12],[-7,12]],mid,outline,.8);
+ }else if(key==='pearl'){
+  const g=c.createRadialGradient(-4,-5,1,0,0,12);g.addColorStop(0,'#fffef9');g.addColorStop(.32,light);g.addColorStop(.72,color);g.addColorStop(1,mid);
+  c.beginPath();c.arc(0,0,11.5,0,Math.PI*2);c.fillStyle=g;c.fill();c.strokeStyle=outline;c.lineWidth=1.1;c.stroke();ellipse(c,-4,-5,2.5,1.7,'#fffef9');
+ }else if(key==='sunstone'||key==='star'){
+  const rays=key==='star'?5:10,points=Array.from({length:rays*2},(_,i)=>{const a=i*Math.PI/rays-Math.PI/2,rad=i%2?(key==='star'?5.5:8.5):12.8;return [Math.cos(a)*rad,Math.sin(a)*rad]});
+  path(c,points,color,outline,1.3);
+  if(key==='sunstone'){ellipse(c,0,0,7.2,7.2,light);ellipse(c,0,0,4.5,4.5,color);}
+  else for(let i=0;i<points.length;i+=2)path(c,[[0,0],points[i],points[(i+1)%points.length]],light);
+ }else if(key==='sapphire'){
+  path(c,[[0,-13],[11,-2],[7,9],[0,13],[-7,9],[-11,-2]],color,outline,1.4);
+  path(c,[[0,-13],[11,-2],[0,2]],light,outline,.8);
+  path(c,[[0,-13],[0,2],[-11,-2]],shadeColor(color,.3),outline,.8);
+  path(c,[[0,2],[11,-2],[7,9],[0,13]],mid,outline,.8);
+  path(c,[[0,2],[-11,-2],[-7,9],[0,13]],color,outline,.8);
+ }else if(key==='ice'){
+  for(const [stroke,width] of [[outline,3.5],[color,2.4],[light,1.1]]){c.strokeStyle=stroke;c.lineWidth=width;for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-12);c.moveTo(0,-7);c.lineTo(-4,-10);c.moveTo(0,-7);c.lineTo(4,-10);c.stroke();c.restore();}}
+  ellipse(c,0,0,2.4,2.4,light);
+ }else if(key==='coral'||key==='rainbowcoral'){
+  const branches=[[[0,10],[0,-1],[-2,-10]],[[0,3],[-7,-2],[-10,-8]],[[0,1],[6,-5],[7,-11]],[[3,-1],[10,-3],[12,-7]], [[-5,-1],[-8,-1],[-11,1]]];
+  for(const [strokeColor,width] of [[outline,5.2],[color,3.5]]){c.lineWidth=width;for(let i=0;i<branches.length;i++){const b=branches[i];c.strokeStyle=key==='rainbowcoral'&&width===3.5?shiftTreasureHue(color,[0,58,130,205,265][i]):strokeColor;c.beginPath();c.moveTo(...b[0]);c.lineTo(...b[1]);c.lineTo(...b[2]);c.stroke()}}
+  if(key==='rainbowcoral'){for(let i=0;i<branches.length;i++){const tip=branches[i][2];ellipse(c,...tip,1.6,1.6,light);}}
+ }
+ c.restore();
+}
+function treasureIcon(decoration){
+ const c=document.createElement('canvas');c.width=44;c.height=44;c.setAttribute('aria-hidden','true');const k=c.getContext('2d');if(decoration)drawTreasure(k,decoration,22,22,15);else{k.strokeStyle='#99b9a2';k.lineWidth=3;k.lineCap='round';k.beginPath();k.moveTo(15,22);k.lineTo(29,22);k.moveTo(22,15);k.lineTo(22,29);k.stroke()}return c;
+}
+const workshopGeometry={x0:36,y0:142,x1:384,y1:38,scale:2.15};
+function decorationPoint(i,x0,y0,x1,y1,scale){
+ const t=.19+i*.165,mx=(x0+x1)/2,my=Math.min(y0,y1)-18*scale;
+ return {x:(1-t)*(1-t)*x0+2*t*(1-t)*mx+t*t*x1,y:(1-t)*(1-t)*y0+2*t*(1-t)*my+t*t*y1};
+}
+function drawWorkshopRod(){
+ const c=$('workshopRodCanvas').getContext('2d'),{x0,y0,x1,y1,scale}=workshopGeometry;const rod=rodFor(equippedRod);
+ c.clearRect(0,0,440,180);drawRod(c,rod,x0,y0,x1,y1,scale,rodDecorations(equippedRod),selectedDecorSlot);
+ c.strokeStyle='#669385';c.lineWidth=1.7;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(411,69,411,127);c.stroke();ellipse(c,411,127,6,9,'#fff6d9');ellipse(c,411,131,6,4,'#ed7d67');
+}
+function firstEmptySlot(){const i=rodDecorations(equippedRod).indexOf(null);return i<0?0:i}
+function workshopMessage(message){$('workshopStatus').textContent=message}
+function selectDecorSlot(i){
+ selectedDecorSlot=i;const d=rodDecorations(equippedRod)[i];
+ if(d){treasures.colors[d.key]=d.color;treasures.opacities[d.key]=d.opacity;treasures.transparencies[d.key]=d.transparency;}
+ customOpen=null;renderWorkshop();
+}
+$('workshopRodCanvas').addEventListener('click',e=>{
+ const canvas=$('workshopRodCanvas'),rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width,y=(e.clientY-rect.top)*canvas.height/rect.height;
+ const {x0,y0,x1,y1,scale}=workshopGeometry;
+ let best=-1,distance=Infinity;for(let i=0;i<TREASURE_SLOT_COUNT;i++){const p=decorationPoint(i,x0,y0,x1,y1,scale),d=Math.hypot(x-p.x,y-p.y);if(d<distance){best=i;distance=d}}
+ if(best>=0&&distance<38)selectDecorSlot(best);
+});
+function colorName(key,color){return PALETTE.find(([,hex])=>hex===color)?.[0]||('Custom '+color)}
+function setTreasureColor(key,color){
+ if(!validColor(color))return;color=color.toLowerCase();treasures.colors[key]=color;customOpen=null;
+ const slots=rodDecorations(equippedRod),current=slots[selectedDecorSlot],name=TREASURES.find(t=>t.key===key).name;
+ if(current?.key===key){
+  slots[selectedDecorSlot]={...current,key,color};treasures.rods[equippedRod]=slots;saveTreasures();renderRodGallery();renderWorkshop('✨ '+name+' recolored!');return;
+ }
+ saveTreasures();renderWorkshop('Color chosen for your next '+name.toLowerCase()+'.');
+}
+function makeColorPanel(t){
+ const panel=document.createElement('div');panel.className='custom-color-panel';
+ const pickerLabel=document.createElement('label');pickerLabel.textContent='Pick any color';const picker=document.createElement('input');picker.type='color';picker.value=treasures.colors[t.key];picker.setAttribute('aria-label','Custom '+t.name+' color');pickerLabel.append(picker);
+ const hexLabel=document.createElement('label');hexLabel.textContent='Color code';const hex=document.createElement('input');hex.type='text';hex.value=picker.value;hex.maxLength=7;hex.setAttribute('aria-label',t.name+' color code');hex.autocomplete='off';hexLabel.append(hex);
+ const apply=document.createElement('button');apply.type='button';apply.textContent='Use color';apply.setAttribute('aria-label','Use custom color for '+t.name);
+ picker.oninput=()=>{hex.value=picker.value;apply.disabled=false};
+ hex.oninput=()=>{apply.disabled=!validColor(hex.value);if(!apply.disabled)picker.value=hex.value};
+ apply.onclick=()=>setTreasureColor(t.key,hex.value);panel.append(pickerLabel,hexLabel,apply);return panel;
+}
+function slotDescription(decoration,i){
+ const t=TREASURES.find(t=>t.key===decoration?.key);
+ return 'Spot '+(i+1)+': '+(t?t.name+', '+colorName(decoration.key,decoration.color)+', '+decoration.opacity+'% color opacity, '+decoration.transparency+'% transparency':'Empty');
+}
+function refreshAppearancePreview(key){
+ const card=$('treasureChoices').querySelector('[data-treasure-card="'+key+'"]'),current=rodDecorations(equippedRod)[selectedDecorSlot],opacity=treasures.opacities[key],transparency=treasures.transparencies[key],color=treasures.colors[key],tint=shadeColor(color,1-opacity/100);
+ if(card){
+  const icon=card.querySelector('.treasure-choice canvas');if(icon){const c=icon.getContext('2d');c.clearRect(0,0,44,44);drawTreasure(c,{key,color,opacity,transparency},22,22,15)}
+  const colorSample=card.querySelector('[data-control="opacity"] .opacity-preview i'),transparentSample=card.querySelector('[data-control="transparency"] .opacity-preview i');
+  if(colorSample)colorSample.style.background=tint;
+  if(transparentSample){transparentSample.style.background=tint;transparentSample.style.opacity=1-transparency/100;}
+ }
+ if(current?.key===key){
+  const spot=$('decorationSlots').querySelector('[data-decoration-index="'+selectedDecorSlot+'"]');
+  if(spot){spot.setAttribute('aria-label',slotDescription(current,selectedDecorSlot));spot.querySelector('.slot-opacity').textContent=current.opacity+'% color';spot.querySelector('.slot-transparency').textContent=current.transparency+'% transparent';const c=spot.querySelector('canvas').getContext('2d');c.clearRect(0,0,44,44);drawTreasure(c,current,22,22,15);}
+  drawWorkshopRod();const gallery=$('rodGallery').querySelector('[data-rod-index="'+equippedRod+'"]');if(gallery)rodPreview(gallery,equippedRod);
+ }
+}
+function setTreasureAppearance(key,kind,value){
+ const isTransparency=kind==='transparency',setting=isTransparency?treasures.transparencies:treasures.opacities;
+ value=normalizePercent(value,isTransparency?0:100);setting[key]=value;
+ const slots=rodDecorations(equippedRod),current=slots[selectedDecorSlot],t=TREASURES.find(t=>t.key===key);
+ const description=isTransparency?value+'% transparent'+(value===100?' (invisible, but still attached)':''):value+'% color opacity (color only)';
+ if(current?.key===key){slots[selectedDecorSlot]={...current,[kind]:value};treasures.rods[equippedRod]=slots;workshopMessage(t.name+' in spot '+(selectedDecorSlot+1)+': '+description+'.');}
+ else workshopMessage('Your next '+t.name.toLowerCase()+': '+description+'.');
+ saveTreasures();refreshAppearancePreview(key);
+}
+function makeAppearancePanel(t,kind){
+ const isTransparency=kind==='transparency',chosen=isTransparency?treasures.transparencies[t.key]:treasures.opacities[t.key],current=rodDecorations(equippedRod)[selectedDecorSlot],panel=document.createElement('div');panel.className='opacity-panel'+(current?.key===t.key?' active':'');panel.dataset.control=kind;
+ const heading=document.createElement('label');heading.className='opacity-heading';heading.htmlFor=kind+'-'+t.key;heading.append(document.createTextNode(isTransparency?'Transparency':'Opacity (color)'));
+ const value=document.createElement('span');value.className='opacity-value';value.textContent=chosen+'%';
+ const preview=document.createElement('span');preview.className='opacity-preview';preview.setAttribute('aria-hidden','true');const swatch=document.createElement('i');swatch.style.background=shadeColor(treasures.colors[t.key],1-treasures.opacities[t.key]/100);swatch.style.opacity=isTransparency?1-chosen/100:1;preview.append(swatch);heading.append(preview,value);
+ const slider=document.createElement('input');slider.id=kind+'-'+t.key;slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.value=chosen;slider.setAttribute('aria-label',t.name+(isTransparency?' transparency':' color opacity'));slider.setAttribute('aria-valuetext',chosen+(isTransparency?' percent transparent':' percent color'));
+ const labels=document.createElement('div');labels.className='opacity-labels';const zero=document.createElement('span'),full=document.createElement('span');zero.textContent=isTransparency?'Solid':'Lighter';full.textContent=isTransparency?'Invisible':'Original color';labels.append(zero,full);
+ const hint=document.createElement('p');hint.className='opacity-note';hint.textContent=(current?.key===t.key?'Editing spot '+(selectedDecorSlot+1):'For the next '+t.name.toLowerCase())+(isTransparency?' · See-through':' · Color only');
+ const change=()=>{const n=normalizePercent(slider.value,isTransparency?0:100);value.textContent=n+'%';slider.setAttribute('aria-valuetext',n+(isTransparency?' percent transparent':' percent color'));setTreasureAppearance(t.key,kind,n)};
+ slider.addEventListener('input',change);slider.addEventListener('change',change);
+ panel.append(heading,slider,labels,hint);return panel;
+}
+function renderWorkshop(message){
+ if(workshopRodIndex!==equippedRod){workshopRodIndex=equippedRod;selectedDecorSlot=firstEmptySlot();customOpen=null;const d=rodDecorations(equippedRod)[selectedDecorSlot];if(d){treasures.colors[d.key]=d.color;treasures.opacities[d.key]=d.opacity;treasures.transparencies[d.key]=d.transparency;}}
+ const slots=rodDecorations(equippedRod);
+ $('workshopRodName').textContent=rodFor(equippedRod).name;
+ drawWorkshopRod();
+ const slotButtons=slots.map((decoration,i)=>{
+  const key=decoration?.key;
+  const b=document.createElement('button'),name=TREASURES.find(t=>t.key===key)?.name||'Empty';b.type='button';b.className='decoration-slot'+(key?' filled':'')+(i===selectedDecorSlot?' selected':'');b.setAttribute('aria-pressed',String(i===selectedDecorSlot));b.setAttribute('aria-label',slotDescription(decoration,i));b.dataset.decorationIndex=String(i);
+  const label=document.createElement('span');label.textContent=key?name:'Empty';const number=document.createElement('span');number.className='spot-number';number.textContent='Spot '+(i+1);b.append(number,treasureIcon(decoration),label);if(decoration){const opacity=document.createElement('span');opacity.className='slot-opacity';opacity.textContent=decoration.opacity+'% color';const transparency=document.createElement('span');transparency.className='slot-opacity slot-transparency';transparency.textContent=decoration.transparency+'% transparent';b.append(opacity,transparency);}
+  b.onclick=()=>selectDecorSlot(i);
+  const wrap=document.createElement('div');wrap.className='decoration-slot-wrap';
+  const remove=document.createElement('button');remove.type='button';remove.className='remove-spot';remove.disabled=!decoration;remove.textContent=decoration?'× Remove':'Empty';remove.setAttribute('aria-label',decoration?'Remove '+name+' from spot '+(i+1):'Spot '+(i+1)+' is empty');
+  remove.onclick=()=>removeDecorationAt(i);wrap.append(b,remove);return wrap;
+ });
+ $('decorationSlots').replaceChildren(...slotButtons);
+ const emptyCount=slots.filter(d=>!d).length;
+ $('rodSpaceStatus').textContent=emptyCount===0?'All 5 spots are filled! Remove a decoration to make room.':emptyCount+' of 5 spots empty · Add more treasures!';
+ $('rodSpaceStatus').classList.toggle('full',emptyCount===0);
+ const displayTreasures=TREASURES.filter(t=>t.zone===undefined||waterUnlocked(t.zone)||treasures.bag[t.key]>0||slots.some(d=>d?.key===t.key));
+ $('treasureChoices').replaceChildren(...displayTreasures.map(t=>{
+  const card=document.createElement('div');card.className='treasure-color-card'+(t.zone!==undefined?' special':'');card.dataset.treasureCard=t.key;
+  const b=document.createElement('button');b.type='button';b.className='treasure-choice';b.disabled=treasures.bag[t.key]<=0||emptyCount===0;b.setAttribute('aria-label','Add '+t.name+' ('+treasures.bag[t.key]+' available)');
+  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
+  b.onclick=()=>changeDecoration(t.key);
+  const palette=document.createElement('div');palette.className='color-palette';palette.setAttribute('role','group');palette.setAttribute('aria-label',t.name+' color palette');
+  for(const [label,color] of PALETTE){const swatch=document.createElement('button');swatch.type='button';swatch.className='color-swatch'+(treasures.colors[t.key]===color?' selected':'');swatch.style.setProperty('--swatch',color);swatch.textContent=treasures.colors[t.key]===color?'✓':'';swatch.setAttribute('aria-label',label+' '+t.name);swatch.setAttribute('aria-pressed',String(treasures.colors[t.key]===color));swatch.onclick=()=>setTreasureColor(t.key,color);palette.append(swatch)}
+  const custom=document.createElement('button');custom.type='button';custom.className='custom-color-button';custom.textContent='🎨 Make your own color';custom.setAttribute('aria-label','Make your own color for '+t.name);custom.setAttribute('aria-expanded',String(customOpen===t.key));custom.onclick=()=>{customOpen=customOpen===t.key?null:t.key;renderWorkshop()};
+  card.append(b,palette,custom);if(customOpen===t.key)card.append(makeColorPanel(t));card.append(makeAppearancePanel(t,'opacity'),makeAppearancePanel(t,'transparency'));return card;
+ }));
+ if(displayTreasures.length>3){const h=document.createElement('h4');h.className='treasure-special-heading';h.textContent='🎁 Special chest decorations';$('treasureChoices').insertBefore(h,$('treasureChoices').children[3]);}
+ const canUndo=lastRemoval?.rod===equippedRod&&!slots[lastRemoval.spot]&&treasures.bag[lastRemoval.decoration.key]>0;
+ $('undoRemovalBar').hidden=!canUndo;
+ if(canUndo)$('undoRemovalDescription').textContent=TREASURES.find(t=>t.key===lastRemoval.decoration.key).name+' removed from spot '+(lastRemoval.spot+1)+'.';
+
+ workshopMessage(message||(emptyCount===0?'Your rod is full. Use a Remove button if you want to change a decoration.':slots[selectedDecorSlot]?'Adjust the selected treasure’s color or transparency, or tap Add to attach another treasure.':TREASURES.some(t=>treasures.bag[t.key]>0)?'Tap Add to fill the highlighted empty spot. You can use the same treasure type again!':'Catch fish to collect more treasures. Each decoration uses one treasure.'));
+}
+function removeDecorationAt(i){
+ const slots=[...rodDecorations(equippedRod)],removed=slots[i];if(!removed)return;
+ slots[i]=null;treasures.bag[removed.key]++;treasures.rods[equippedRod]=slots;
+ lastRemoval={rod:equippedRod,spot:i,decoration:{...removed}};
+ selectedDecorSlot=i;customOpen=null;treasures.colors[removed.key]=removed.color;treasures.opacities[removed.key]=removed.opacity;treasures.transparencies[removed.key]=removed.transparency;saveTreasures();refreshTreasureStrip();
+ renderRodGallery();renderWorkshop(TREASURES.find(t=>t.key===removed.key).name+' from spot '+(i+1)+' returned to your treasures.');
+}
+$('undoRemoval').onclick=()=>{
+ const item=lastRemoval;if(!item||item.rod!==equippedRod)return;
+ const slots=[...rodDecorations(equippedRod)],{spot,decoration}=item;
+ if(slots[spot]||treasures.bag[decoration.key]<1)return;
+ slots[spot]=decoration;treasures.bag[decoration.key]--;treasures.rods[equippedRod]=slots;selectedDecorSlot=spot;treasures.colors[decoration.key]=decoration.color;treasures.opacities[decoration.key]=decoration.opacity;treasures.transparencies[decoration.key]=decoration.transparency;lastRemoval=null;saveTreasures();refreshTreasureStrip();renderRodGallery();renderWorkshop('Decoration restored to spot '+(spot+1)+'!');
+};
+function changeDecoration(key){
+ const slots=[...rodDecorations(equippedRod)],treasure=TREASURES.find(t=>t.key===key);
+ if(!treasure)return;
+ const spot=!slots[selectedDecorSlot]?selectedDecorSlot:slots.indexOf(null);
+ if(spot<0){renderWorkshop('Your rod is full! Remove a decoration before adding another.');return}
+ if(treasures.bag[key]<1){renderWorkshop((treasure.zone!==undefined?'Lift a treasure chest at ':'Catch more fish at ')+treasure.location+' to find another '+treasure.name.toLowerCase()+'.');return}
+ treasures.bag[key]--;lastRemoval=null;slots[spot]={key,color:treasures.colors[key],opacity:treasures.opacities[key],transparency:treasures.transparencies[key]};treasures.rods[equippedRod]=slots;customOpen=null;saveTreasures();refreshTreasureStrip();
+ const empty=slots.indexOf(null);selectedDecorSlot=empty!==-1?empty:spot;
+ renderRodGallery();renderWorkshop('✨ '+treasure.name+' added to spot '+(spot+1)+'! Your other decorations stay in place.');
+}
+function openWorkshop(){
+ if(activeView!=='rods')switchView('rods');
+ $('rodWorkshop').hidden=false;$('rodDecorateButton').setAttribute('aria-expanded','true');selectedDecorSlot=firstEmptySlot();customOpen=null;const d=rodDecorations(equippedRod)[selectedDecorSlot];if(d){treasures.colors[d.key]=d.color;treasures.opacities[d.key]=d.opacity;treasures.transparencies[d.key]=d.transparency;}renderWorkshop();$('rodWorkshop').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('fishingDecorateButton').onclick=openWorkshop;$('rodDecorateButton').onclick=openWorkshop;
+$('closeWorkshop').onclick=()=>{$('rodWorkshop').hidden=true;$('rodDecorateButton').setAttribute('aria-expanded','false');$('rodDecorateButton').focus()};
+
+function assistantRodIndex(){return assistantRodOverride===null?equippedRod:assistantRodOverride}
+function activeRodIndex(){return mode==='computer'?assistantRodIndex():equippedRod}
+function refreshRodLabels(){
+ const myRod=rodFor(equippedRod),assistantRod=rodFor(assistantRodIndex()),shared=assistantRodOverride===null;
+ $('rodTabName').textContent=myRod.name;
+ $('myRodName').textContent=myRod.name;$('myRodPower').textContent='Power '+myRod.strength+' · '+rodReelTaps(myRod)+' reel taps';
+ $('assistantRodName').textContent=assistantRod.name;
+ $('computerRodName').textContent=assistantRod.name;$('computerRodPower').textContent='Power '+assistantRod.strength+' · '+rodReelTaps(assistantRod)+' reel taps'+(shared?' · Same as yours':'');
+ $('shareRodButton').textContent=shared?'✓ Uses my rod':'Use my rod';$('shareRodButton').disabled=shared;refreshChestUI();
+}
+function rodReelTaps(r){return Math.ceil(100/r.reelStep)}
+function drawRod(c,r,x0,y0,x1,y1,scale=1,decorations=[],highlight=-1){
+ const mx=(x0+x1)/2,my=Math.min(y0,y1)-18*scale;
+ let rodGradient=c.createLinearGradient(x0,y0,x1,y1);
+ r.colors.forEach((color,i)=>rodGradient.addColorStop(i/Math.max(1,r.colors.length-1),color));
+ function trace(){c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(mx,my,x1,y1);}
+ c.save();c.lineCap='round';c.strokeStyle='#34504766';c.lineWidth=8*scale;trace();c.stroke();c.strokeStyle=rodGradient;c.lineWidth=6*scale;trace();c.stroke();
+ c.strokeStyle=r.accent;c.lineWidth=1.7*scale;trace();c.stroke();
+ // A wrapped grip and small reel make each rod look like actual fishing equipment.
+ const gx=x0+(mx-x0)*.24,gy=y0+(my-y0)*.24;c.strokeStyle=r.colors[0];c.lineWidth=8*scale;c.beginPath();c.moveTo(x0,y0);c.lineTo(gx,gy);c.stroke();
+ for(let t of [0.31,0.57,0.82]){let x=(1-t)*(1-t)*x0+2*t*(1-t)*mx+t*t*x1,y=(1-t)*(1-t)*y0+2*t*(1-t)*my+t*t*y1;c.fillStyle=r.accent;c.beginPath();c.arc(x,y,3.1*scale,0,Math.PI*2);c.fill();}
+ ellipse(c,x0+15*scale,y0+5*scale,7.6*scale,7.6*scale,'#4a695e');ellipse(c,x0+15*scale,y0+5*scale,5.2*scale,5.2*scale,r.colors[0]);ellipse(c,x0+15*scale,y0+5*scale,2.2*scale,2.2*scale,'#fff5d5');for(let i=0;i<TREASURE_SLOT_COUNT;i++){
+  const {x,y}=decorationPoint(i,x0,y0,x1,y1,scale);
+  if(highlight===i){c.beginPath();c.arc(x,y,12*scale,0,7);c.strokeStyle='#3c9567';c.lineWidth=1.3*scale;c.setLineDash([3*scale,2*scale]);c.stroke();c.setLineDash([]);}
+  if(decorations[i])drawTreasure(c,decorations[i],x,y,8*scale);
+ }
+ c.restore();
+}
+function rodPreview(canvas,index){
+ const c=canvas.getContext('2d'),rod=rodFor(index);c.clearRect(0,0,canvas.width,canvas.height);drawRod(c,rod,21,77,182,28,1.2,rodDecorations(index));
+ c.strokeStyle='#638d82';c.lineWidth=1.35;c.beginPath();c.moveTo(182,28);c.quadraticCurveTo(196,48,197,75);c.stroke();ellipse(c,197,76,4.5,6.5,'#fff4d6');ellipse(c,197,79,4,3.2,'#ed7d67');
+}
+function setRodProgress(id,fill,value){$(id).setAttribute('aria-valuenow',String(value));$(fill).style.width=(value*10)+'%'}
+function renderRodReward(){
+ const index=unlockedRodIndex(),n=cafe.served%10,unlockedNow=cafe.done&&cafe.served>0&&n===0;
+ const displayIndex=unlockedNow?index:index+1,rod=rodFor(displayIndex);rodPreview($('rewardRodCanvas'),displayIndex);
+ $('rodReward').classList.toggle('unlocked',unlockedNow);
+ $('rewardRodTitle').textContent=(unlockedNow?'🎁 New rod unlocked: ':'Next reward: ')+rod.name;
+ $('rewardRodText').textContent=unlockedNow?'You served '+cafe.served+' customers!':n+' / 10 customers served toward this rod';
+ $('rewardRodButton').textContent=unlockedNow&&equippedRod!==displayIndex?'Equip new rod':'View rods';
+ setRodProgress('rewardRodProgress','rewardRodFill',unlockedNow?10:n);refreshRodLabels();
+}
+function equipRod(index,who='player'){
+ if(!canEquipRod(index))return;
+ if(who==='assistant'){assistantRodOverride=index;try{localStorage.setItem('littleFishingCove-assistant-rod-v1',String(index))}catch{}}
+ else{equippedRod=index;try{localStorage.setItem('littleFishingCove-equipped-rod-v1',String(index))}catch{}}
+ refreshRodLabels();
+ if(activeView==='rods')renderRodGallery();
+ if(activeView==='restaurant'){renderRodReward();feedback('🎣 '+rodFor(index).name+' is equipped'+(assistantRodOverride===null?' for you and your assistant':'')+'! Ready to fish.','good');}
+}
+$('shareRodButton').addEventListener('click',()=>{
+ assistantRodOverride=null;try{localStorage.removeItem('littleFishingCove-assistant-rod-v1')}catch{}
+ refreshRodLabels();if(activeView==='rods')renderRodGallery();
+});
+function renderRodGallery(){
+ const unlocked=unlockedRodIndex(),n=cafe.served%10,next=rodFor(unlocked+1);
+ refreshRodLabels();if(!$('rodWorkshop').hidden)renderWorkshop();$('rodCount').textContent=(unlocked+1)+' unlocked';
+ $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 3 · Power '+CHEST_MIN_STRENGTH;
+ $('chestGoalProgress').textContent=cafe.served>=CHEST_REQUIRED_CUSTOMERS?'✓ Chest-lifting rod unlocked!':cafe.served+' / '+CHEST_REQUIRED_CUSTOMERS+' customers served toward treasure chests';
+ $('chestRodGoal').classList.toggle('earned',cafe.served>=CHEST_REQUIRED_CUSTOMERS);
+
+ $('rodPageProgressText').textContent='Next: '+next.name+' · '+n+' / 10 customers';
+ setRodProgress('rodPageProgress','rodPageProgressFill',n);
+ const gallery=$('rodGallery');gallery.replaceChildren();
+ // Completing the last rod of a collection reveals a full new collection.
+ // Never remove any previously revealed or earned rod.
+ const collectionSize=ROD_COLLECTION_SIZE,visibleCollections=Math.floor((unlocked+1)/collectionSize)+1;
+ for(let i=0;i<visibleCollections*collectionSize;i++){
+  if(i%collectionSize===0){
+   const collection=Math.floor(i/collectionSize)+1;
+   const owned=Math.max(0,Math.min(collectionSize,unlocked-i+1));
+   const heading=document.createElement('div');heading.className='rod-set-heading'+(owned===collectionSize?' complete':'');
+   const title=document.createElement('h3');title.textContent='Rod collection '+collection;
+   const count=document.createElement('span');count.textContent=owned===collectionSize?'✓ Complete!':owned+' of '+collectionSize+' collected';
+   heading.append(title,count);gallery.append(heading);
+  }
+  const rod=rodFor(i),isLocked=i>unlocked,selected=i===equippedRod,assistantSelected=i===assistantRodIndex();
+  const card=document.createElement('div');card.className='rod-card'+(isLocked?' locked':'')+(selected?' equipped':'')+(assistantSelected?' assistant-equipped':'');
+  const canvas=document.createElement('canvas');canvas.width=220;canvas.height=105;canvas.className='rod-preview';canvas.dataset.rodIndex=String(i);canvas.setAttribute('aria-hidden','true');rodPreview(canvas,i);
+  const name=document.createElement('strong');name.textContent=rod.name;
+  const details=document.createElement('small');details.textContent=(i===0?'Starter rod':i*10+' customers')+' · '+rodReelTaps(rod)+' reel taps';
+  const power=document.createElement('div');power.className='rod-power-badge'+(rod.strength>=CHEST_MIN_STRENGTH?' chest-capable':'');power.textContent='💪 Power '+rod.strength+(rod.strength>=CHEST_MIN_STRENGTH?' · Chest ready':'');
+  card.append(canvas,name,power,details);
+  if(isLocked){const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent='🔒 '+i*10+' customers';b.setAttribute('aria-label',b.textContent+' '+rod.name);card.append(b);}
+  else{
+   const choices=document.createElement('div');choices.className='rod-equip-choices';
+   for(const [who,active,label] of [['player',selected,'Equip for me'],['assistant',assistantSelected,'Equip assistant']]){
+    const b=document.createElement('button');b.type='button';b.className='rod-equip '+who+(active?' selected':'');b.disabled=active;b.textContent=active?(who==='player'?'✓ My rod':'✓ Assistant’s rod'):label;
+    b.setAttribute('aria-label',(active?(who==='player'?'My equipped rod':'Assistant’s equipped rod'):label)+': '+rod.name);
+    b.addEventListener('click',()=>equipRod(i,who));choices.append(b);
+   }card.append(choices);
+  }gallery.append(card);
+ }
+ const more=document.createElement('div');more.className='rod-set-next';
+ const remaining=visibleCollections*collectionSize-unlocked-1;
+ more.textContent='🔒 Collect '+remaining+' more '+(remaining===1?'rod':'rods')+' to reveal the next 8 rods!';
+ gallery.append(more);
+}
+$('rewardRodButton').addEventListener('click',()=>{const index=unlockedRodIndex();if(cafe.done&&cafe.served>0&&cafe.served%10===0&&equippedRod!==index)equipRod(index);else switchView('rods')});
+let activeDishIndex=Math.max(0,cafe.dishes.findIndex(d=>!d)),selectedFish=null,selectedRecipe=null,selectedSauce='none',cookTimer=null,kitchenMessage='',kitchenTone='';
+function currentDish(){return cafe.dishes[activeDishIndex]||null}
+function clearDraft(){selectedFish=null;selectedRecipe=null;selectedSauce='none'}
+function selectDish(index,showSauce=false){
+ if(cafe.done||index<0||index>=cafe.dishes.length||(isCooking()&&!cafe.dishes[index]))return;
+ if(index!==activeDishIndex){activeDishIndex=index;clearDraft();feedback('');renderRestaurant()}
+ if(showSauce)$('sauceFishHeading').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function saveCafe(){try{localStorage.setItem('littleFishingCove-cafe-v1',JSON.stringify(cafe))}catch{}}
+function availableFish(i){const held=cafe.done?0:cafe.dishes.filter(d=>d?.fish===i).length;return Math.max(0,(Number(catches[i])||0)-(cafe.used[i]||0)-held)}
+function pantryTotal(){return fishTypes.reduce((n,f,i)=>n+availableFish(i),0)}
+function missingOrder(order,dishes,portions,now=Date.now()){
+ const ready=dishes.filter(d=>readyDish(d,now));const counts={};for(const d of ready)counts[d.recipe]=(counts[d.recipe]||0)+1;
+ const missingMains=[];for(const r of order.mains){if(counts[r]>0)counts[r]--;else missingMains.push(r);}
+ const missingSides=Object.keys(order.sides).filter(k=>(portions[k]||0)<order.sides[k]).map(k=>[k,order.sides[k]-(portions[k]||0)]);
+ const sauceCounts={};for(const d of ready){const key=d.recipe+':'+d.sauce;sauceCounts[key]=(sauceCounts[key]||0)+1;}
+ const missingSauces=[];for(const r of sauceNeeds(order)){const key=r.recipe+':'+r.sauce;if(sauceCounts[key]>0)sauceCounts[key]--;else missingSauces.push(r);}
+ return {missingMains,missingSides,missingSauces};
+}
+const joinFood=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items[items.length-1];
+function sauceNeeds(order){return order.mains.flatMap((recipe,i)=>order.sauceRequests?.[i]?[{recipe,sauce:order.sauceRequests[i]}]:[])}
+function requestedMains(order){
+ const grouped={};order.mains.forEach((recipe,i)=>{const sauce=order.sauceRequests?.[i],label=recipes[recipe].name.toLowerCase()+(sauce?' with '+sauces[sauce].name.toLowerCase():'');grouped[label]=(grouped[label]||0)+1;});
+ return Object.entries(grouped).map(([name,n])=>(n>1?n+' servings of ':'')+name);
+}
+function requestedSauceForActive(order,recipe){
+ const preferred=order.sauceRequests?.[activeDishIndex]||null,kind=recipe||order.mains[activeDishIndex],needed=sauceNeeds(order).filter(r=>r.recipe===kind).map(r=>r.sauce);
+ for(let i=0;i<cafe.dishes.length;i++){const d=cafe.dishes[i];if(i!==activeDishIndex&&d?.recipe===kind){const j=needed.indexOf(d.sauce);if(j>=0)needed.splice(j,1);}}
+ const chosen=currentDish()?.sauce||selectedSauce;
+ if(needed.includes(chosen))return chosen;
+ if(needed.includes(preferred))return preferred;
+ return needed[0]||null;
+}
+function requestedSides(order){return Object.keys(order.sides).map(id=>{const n=order.sides[id];return(n>1?n+' portions of ':'')+sides[id].name.toLowerCase()})}
+function renderTicket(order){
+ const ticket=$('orderTicket');ticket.replaceChildren();
+ function chip(emoji,label,done){const b=document.createElement('span');b.className=done?'fulfilled':'';b.textContent=(done?'✓ ':emoji+' ')+label;ticket.append(b);}
+ function title(text){const label=document.createElement('span');label.className='order-kind';label.textContent=text;ticket.append(label);}
+ title('Main dishes');for(const id of new Set(order.mains)){const count=order.mains.filter(r=>r===id).length,ready=cafe.dishes.filter(d=>readyDish(d)&&d.recipe===id).length;chip(recipes[id].emoji,(count>1?count+'× ':'')+recipes[id].name,cafe.done||ready>=count);}
+ const requirements=sauceNeeds(order);
+ if(requirements.length){title('Requested sauces');const totals={};for(const r of requirements){const key=r.recipe+':'+r.sauce;totals[key]=(totals[key]||0)+1;}
+ for(const [key,n] of Object.entries(totals)){const [recipe,sauce]=key.split(':'),ready=cafe.dishes.filter(d=>readyDish(d)&&d.recipe===recipe&&d.sauce===sauce).length;chip(sauces[sauce].emoji,(n>1?n+'× ':'')+sauces[sauce].name+' · '+recipes[recipe].name,cafe.done||ready>=n);}}
+ if(Object.keys(order.sides).length){title('Side dishes');for(const [id,n] of Object.entries(order.sides))chip(sides[id].emoji,(n>1?n+'× ':'')+sides[id].name,cafe.done||(cafe.plateSides[id]||0)>=n);}
+}
+function renderTray(){
+ const tray=$('mealTray');tray.replaceChildren();const order=customer(),n=cafe.dishes.filter(d=>readyDish(d)).length;
+ $('trayProgress').textContent=n+' / '+cafe.dishes.length+' dishes ready';
+ cafe.dishes.forEach((d,i)=>{const isReady=readyDish(d),queued=!!d?.queued,active=i===activeDishIndex,btn=document.createElement('button');btn.type='button';btn.className='tray-slot'+(active?' active':'')+(isReady?' ready':'')+(queued?' queued':'');btn.disabled=cafe.done||(isCooking()&&!d);btn.setAttribute('aria-pressed',String(active));const emoji=document.createElement('span');emoji.className='tray-icon';emoji.textContent=d?recipes[d.recipe].emoji:'🍽️';const text=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent='Fish '+(i+1)+' · '+recipes[d?.recipe||order.mains[i]].name;btn.setAttribute('aria-label','Select fish '+(i+1)+' on meal tray: '+recipes[d?.recipe||order.mains[i]].name+(d?', '+sauces[d.sauce].name:''));const requested=order.sauceRequests?.[i];sub.textContent=isReady?'✓ Ready · '+sauces[d.sauce].name:queued?'In pan · '+sauces[d.sauce].name:d?'Cooking…':requested?'Add '+sauces[requested].name.toLowerCase():active?'Choose a fish and recipe':'Tap to prepare';text.append(name,sub);btn.append(emoji,text);btn.onclick=()=>selectDish(i);tray.append(btn);});
+}
+function feedback(message,tone=''){kitchenMessage=message;kitchenTone=tone;$('kitchenFeedback').textContent=message;$('kitchenFeedback').className='kitchen-feedback'+(tone?' '+tone:'')}
+function kitchenSprite(fishId,cooked=false,sauce='none'){
+ const c=document.createElement('canvas');c.width=150;c.height=90;c.setAttribute('aria-hidden','true');
+ let f=fishTypes[fishId],k=c.getContext('2d');if(cooked){f={color:'#e7a95f',fin:'#c67a37',pattern:'stripes'};}
+ fish(k,f,82,45,1.6,1,0);
+ if(sauces[sauce]?.color){
+  k.save();k.beginPath();k.ellipse(82,45,39,23,0,0,Math.PI*2);k.clip();k.lineCap='round';k.lineJoin='round';
+  k.beginPath();k.moveTo(53,37);k.bezierCurveTo(61,26,60,60,69,53);k.bezierCurveTo(78,45,68,29,80,34);k.bezierCurveTo(90,40,85,64,97,51);k.bezierCurveTo(102,45,94,33,109,38);
+  k.lineWidth=7;k.strokeStyle='#71432644';k.stroke();k.lineWidth=4.8;k.strokeStyle=sauces[sauce].color;k.stroke();k.restore();
+ }
+ return c;
+}
+function buildPantry(){
+ const grid=$('pantryGrid');grid.replaceChildren();let sum=pantryTotal();$('inventoryCount').textContent=sum;
+ if(!sum){let empty=document.createElement('div');empty.className='pantry-empty';let p=document.createElement('p');p.textContent=cafe.dishes.some(Boolean)?'Your fish are on the meal tray!':'No fish left in your pantry.';empty.append(p);let b=document.createElement('button');b.className='go-fish-btn';b.textContent='🎣 Go fishing';b.onclick=()=>switchView('fishing');empty.append(b);grid.append(empty);}
+ fishTypes.forEach((f,i)=>{let count=availableFish(i);if(!count)return;let b=document.createElement('button');b.type='button';b.className='pantry-fish'+(selectedFish===i?' active':'');b.setAttribute('aria-pressed',String(selectedFish===i));b.disabled=!!currentDish()||cafe.done;let name=document.createElement('strong');name.textContent=f.name;let n=document.createElement('small');n.textContent=count+' available';b.append(kitchenSprite(i),name,n);b.addEventListener('click',()=>{selectedFish=i;feedback('');renderRestaurant()});grid.append(b);});
+}
+function createKitchenChoices(){
+ const sideGrid=$('sideGrid');sideGrid.replaceChildren();
+ Object.entries(sides).forEach(([id,item])=>{
+  const tile=document.createElement('div');tile.className='side-tile';tile.dataset.sideTile=id;
+  const add=document.createElement('button');add.type='button';add.className='side-add';add.dataset.side=id;add.setAttribute('aria-label','Add '+item.name);const icon=document.createElement('span');icon.textContent=item.emoji;add.append(icon,document.createTextNode(item.name));add.addEventListener('click',()=>changeSide(id,1));
+  const row=document.createElement('div');row.className='side-stepper';
+  const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.dataset.removeSide=id;minus.setAttribute('aria-label','Remove '+item.name);minus.addEventListener('click',()=>changeSide(id,-1));
+  const count=document.createElement('b');count.dataset.portion=id;count.textContent='0';count.setAttribute('aria-label',item.name+' portions');
+  const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.dataset.addSide=id;plus.setAttribute('aria-label','Add one more '+item.name);plus.addEventListener('click',()=>changeSide(id,1));
+  row.append(minus,count,plus);tile.append(add,row);sideGrid.append(tile);
+ });
+ const sauceGrid=$('sauceGrid');sauceGrid.replaceChildren();Object.entries(sauces).forEach(([id,item])=>{
+  const b=document.createElement('button');b.type='button';b.dataset.sauce=id;b.setAttribute('aria-pressed','false');const ico=document.createElement('span');ico.textContent=item.emoji;b.append(ico,document.createTextNode(item.name));b.addEventListener('click',()=>pickSauce(id));sauceGrid.append(b);
+ });
+}
+function isCooking(){return cafe.dishes.some(d=>d&&!d.queued&&!readyDish(d))}
+function queuedDishes(){return cafe.dishes.filter(d=>d?.queued)}
+function changeSide(id,delta){
+ if(cafe.done||isCooking()||!Object.hasOwn(sides,id))return;
+ const portions=cafe.plateSides;
+ let next=Math.max(0,Math.min(MAX_PORTIONS,(portions[id]||0)+delta));
+ if(next)portions[id]=next;else delete portions[id];
+ saveCafe();feedback('');renderRestaurant();
+}
+function pickSauce(id){
+ const d=currentDish();
+ if(cafe.done||(isCooking()&&!d)||!Object.hasOwn(sauces,id))return;
+ if(d){d.sauce=id;saveCafe()}else selectedSauce=id;
+ feedback(d?(id==='none'?'Sauce removed from fish ':'✓ '+sauces[id].name+' added to fish ')+(activeDishIndex+1)+'!':'','good');renderRestaurant();
+}
+function renderSauceFishTabs(){
+ const multi=cafe.dishes.length>1,slots=$('sauceFishTabs');slots.hidden=!multi;$('sauceFishNote').hidden=!multi;
+ $('sauceFishHeading').textContent=multi?'Sauce for fish '+(activeDishIndex+1):'Sauce for this fish';
+ slots.replaceChildren();
+ if(!multi)return;
+ cafe.dishes.forEach((d,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='sauce-fish-tab'+(i===activeDishIndex?' active':'');btn.disabled=cafe.done||(isCooking()&&!d);
+  btn.setAttribute('aria-pressed',String(i===activeDishIndex));btn.setAttribute('aria-label','Edit sauce for fish '+(i+1));
+  btn.textContent='Fish '+(i+1);const label=document.createElement('span');label.textContent=d?sauces[d.sauce].name:'Not in pan yet';btn.append(label);
+  btn.onclick=()=>selectDish(i);slots.append(btn);
+ });
+}
+function findSauceTarget(order,req){
+ const matched=new Set();
+ for(const need of sauceNeeds(order)){
+  const index=cafe.dishes.findIndex((d,i)=>!matched.has(i)&&readyDish(d)&&d.recipe===need.recipe&&d.sauce===need.sauce);
+  if(index>=0)matched.add(index);
+ }
+ return cafe.dishes.findIndex((d,i)=>!matched.has(i)&&readyDish(d)&&d.recipe===req.recipe);
+}
+createKitchenChoices();
+function renderBatchMeal(){
+ const portions=cafe.plateSides,allReady=cafe.dishes.every(d=>readyDish(d)),cooking=isCooking(),queued=queuedDishes().length,ready=cafe.dishes.filter(d=>readyDish(d)).length;
+ const inner=$('plateInner'),plate=$('mealPlate');inner.replaceChildren();inner.className='plate-inner batch-inner'+(cafe.dishes.length===3?' three':'');
+ plate.className='plate '+(allReady||cafe.done?'batch-plate':'pan batch-pan')+(cooking?' batch-cooking':'');$('cookingSteam').hidden=!cooking;
+ cafe.dishes.forEach((d,i)=>{
+  const draft=!d&&i===activeDishIndex&&selectedFish!==null?{fish:selectedFish,recipe:selectedRecipe,sauce:selectedSauce}:null;
+  const item=d||draft,slot=document.createElement('button');slot.type='button';slot.className='batch-fish'+(i===activeDishIndex?' active':'')+(item?'':' empty')+(d?.queued?' in-pan':'');
+  slot.disabled=cafe.done||(cooking&&!d);slot.setAttribute('aria-pressed',String(i===activeDishIndex));slot.onclick=()=>selectDish(i,true);
+  const number=document.createElement('span');number.className='fish-number';number.textContent='Fish '+(i+1);slot.append(number);
+  if(item){slot.append(kitchenSprite(item.fish,readyDish(d),item.sauce));const title=document.createElement('strong');title.textContent=item.recipe?recipes[item.recipe].name:fishTypes[item.fish].name;
+   const state=document.createElement('small');state.textContent=readyDish(d)?'✓ Ready':d?.queued?'In pan':d?'Cooking…':'Selected';const sauceLabel=document.createElement('span');sauceLabel.className='pan-sauce';sauceLabel.textContent=sauces[item.sauce].name;slot.append(title,state,sauceLabel);slot.setAttribute('aria-label','Select fish '+(i+1)+' in pan: '+title.textContent+', '+sauces[item.sauce].name);}
+  else{const icon=document.createElement('span');icon.textContent='＋';const label=document.createElement('strong');label.textContent='Add fish '+(i+1);slot.append(icon,label);slot.setAttribute('aria-label','Select empty fish spot '+(i+1)+' in pan');}
+  inner.append(slot);
+ });
+ const sideBox=$('batchSides');sideBox.hidden=!sideTotal(portions);sideBox.textContent='Sides: '+Object.keys(sides).filter(k=>portions[k]>0).map(k=>sides[k].emoji+' '+sides[k].name+(portions[k]>1?' ×'+portions[k]:'')).join(' · ');
+ const total=cafe.dishes.length;
+ $('mealLabel').textContent=cafe.done?'Meal served — '+total+' fish dishes!':cooking?'Cooking '+cafe.dishes.filter(d=>d&&!d.queued&&!readyDish(d)).length+' fish together…':allReady?total+' fish dishes ready to serve!':queued+' in pan'+(ready?' · '+ready+' already cooked':'')+' · '+total+' fish needed';
+}
+function renderMeal(){
+ if(cafe.dishes.length>1){renderBatchMeal();return}
+ $('plateInner').className='plate-inner';$('batchSides').hidden=true;
+ let dish=currentDish(),fishId=dish?dish.fish:selectedFish,recipe=dish?dish.recipe:selectedRecipe,portions=cafe.plateSides,sauce=dish?dish.sauce:selectedSauce,cooking=dish&&!dish.queued&&!readyDish(dish);
+ let inner=$('plateInner');inner.replaceChildren();let plate=$('mealPlate');plate.className='plate'+(cooking&&recipe!=='soup'?' pan':recipe==='soup'&&dish?' soup':'');$('cookingSteam').hidden=!cooking;
+ if(fishId!==null&&fishTypes[fishId]){inner.append(kitchenSprite(fishId,!!dish&&!cooking,sauce));if(sideTotal(portions)){let cluster=document.createElement('div');cluster.className='plate-sides';Object.keys(sides).filter(k=>portions[k]>0).forEach(k=>{let sp=document.createElement('span');sp.className='plate-side';sp.setAttribute('aria-label',portions[k]+(portions[k]===1?' portion of ':' portions of ')+sides[k].name);let icon=document.createElement('span');icon.className='portion-icon';icon.textContent=sides[k].emoji;sp.append(icon);if(portions[k]>1){let extra=document.createElement('span');extra.className='portion-extra';extra.textContent=sides[k].emoji;let qty=document.createElement('small');qty.textContent='×'+portions[k];sp.append(extra,qty);}cluster.append(sp);});inner.append(cluster);}}
+ else{let sp=document.createElement('span');sp.className='plate-empty';sp.textContent='Choose a fish to begin';inner.append(sp)}
+ let label=fishId===null?'Choose a fish and recipe for dish '+(activeDishIndex+1)+'.':cooking?'Cooking your '+fishTypes[fishId].name+'…':(recipe?recipes[recipe].name:fishTypes[fishId].name)+(sideTotal(portions)?' + '+sideSummary(portions):'')+(sauce!=='none'?' · '+sauces[sauce].name:'');
+ if(cafe.done)label='Meal served — '+joinFood(cafe.dishes.filter(Boolean).map(d=>recipes[d.recipe].name+(d.sauce!=='none'?' with '+sauces[d.sauce].name.toLowerCase():'')))+(sideTotal(portions)?' + '+sideSummary(portions):'');
+ $('mealLabel').textContent=label;
+}
+
+function renderRestaurant(){
+ renderRodReward();
+ const c=customer(),meal=currentDish(),locked=!!meal||cafe.done,cooking=isCooking(),allReady=cafe.dishes.every(d=>readyDish(d));
+ $('servedTotal').textContent=cafe.served;$('customerAvatar').textContent=c.avatar;$('customerSpeech').replaceChildren(document.createTextNode(c.name));let sub=document.createElement('span');sub.textContent=cafe.done?'Thank you! That was delicious!':'May I have '+joinFood(requestedMains(c))+(Object.keys(c.sides).length?(sauceNeeds(c).length?', plus ':' with ')+joinFood(requestedSides(c)):'')+', please?';$('customerSpeech').append(sub);
+ renderTicket(c);renderTray();renderSauceFishTabs();
+ if(selectedFish!==null&&!meal&&!cafe.done&&availableFish(selectedFish)<=0)selectedFish=null;
+ buildPantry();
+ document.querySelectorAll('[data-recipe]').forEach(b=>{let active=(meal?.recipe||selectedRecipe)===b.dataset.recipe;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.disabled=locked||cooking;});
+ const portions=cafe.plateSides,sauce=meal?meal.sauce:selectedSauce,plateLocked=cooking||cafe.done;
+ document.querySelectorAll('[data-side-tile]').forEach(tile=>{
+  const id=tile.dataset.sideTile,n=portions[id]||0;tile.classList.toggle('has-portion',n>0);
+  tile.querySelector('[data-portion]').textContent=n;tile.querySelector('[data-side]').disabled=plateLocked||n>=MAX_PORTIONS;tile.querySelector('[data-add-side]').disabled=plateLocked||n>=MAX_PORTIONS;tile.querySelector('[data-remove-side]').disabled=plateLocked||n<=0;
+ });
+ const requested=requestedSauceForActive(c,meal?.recipe||selectedRecipe),requestHint=$('sauceRequestHint');requestHint.hidden=!requested;requestHint.textContent=requested?(sauce===requested?'✓ Requested sauce added: ':'Customer wants: ')+sauces[requested].name:'';requestHint.classList.toggle('matched',!!requested&&sauce===requested);
+ document.querySelectorAll('[data-sauce]').forEach(b=>{let active=sauce===b.dataset.sauce;b.classList.toggle('active',active);b.classList.toggle('requested',requested===b.dataset.sauce);b.setAttribute('aria-pressed',String(active));b.disabled=cafe.done||(cooking&&!meal);});
+ renderMeal();let action=$('cookAction'),queued=queuedDishes().length,batch=cafe.dishes.length>1,full=cafe.dishes.every(Boolean);$('changeMeal').hidden=!meal||cafe.done;$('changeMeal').disabled=cooking;
+ if(cafe.done){action.textContent='🛎️ Next customer';action.disabled=false;}
+ else if(cooking){const count=cafe.dishes.filter(d=>d&&!d.queued&&!readyDish(d)).length;action.textContent=count>1?'♨️ Cooking '+count+' fish together…':'♨️ Cooking…';action.disabled=true;}
+ else if(allReady){action.textContent='🍽️ Serve customer';action.disabled=false;}
+ else if(batch&&full&&queued){action.textContent=queued>1?'🍳 Cook '+queued+' fish together':'🍳 Cook fish';action.disabled=false;}
+ else if(meal){action.textContent=batch?'🐟 Add next fish':'🍳 Cook next dish';action.disabled=false;}
+ else{action.textContent=batch?'🍳 Put fish in pan':'🍳 Cook fish';action.disabled=selectedFish===null||!selectedRecipe||availableFish(selectedFish)<1;}
+ if(cooking){feedback('Cooking your fish'+(batch?' together':'')+'. Almost ready!','wait');clearTimeout(cookTimer);const end=Math.max(...cafe.dishes.filter(Boolean).map(d=>d.readyAt));cookTimer=setTimeout(()=>{cookTimer=null;if(activeView==='restaurant'){feedback('Your fish '+(batch?'are':'is')+' ready! '+(cafe.dishes.every(d=>readyDish(d))?'Check the sides, add sauce, then serve.':'Cook the next dish on the meal tray.'),'good');renderRestaurant();}},Math.max(30,end-Date.now()+25));}
+ else if(!kitchenMessage){if(cafe.done)feedback('Another happy customer!','good');else if(allReady)feedback('All main dishes are ready. Check the side dishes, then serve.','good');else if(batch&&full&&queued)feedback('All fish are in the pan! Cook them together.','good');else if(meal)feedback(meal.queued?'This fish is in the pan. Add the next one.':'Your fish is ready! Cook the next dish.','good');else if(!fishTypes.some((f,i)=>availableFish(i)>0))feedback('Go fishing to fill your pantry. Your cooked dishes will stay here.');else feedback('Choose a fish and match the order. Add sides and sauce.');}
+ else feedback(kitchenMessage,kitchenTone);
+}
+document.querySelectorAll('[data-recipe]').forEach(b=>b.addEventListener('click',()=>{if(currentDish()||cafe.done||isCooking())return;selectedRecipe=b.dataset.recipe;feedback('');renderRestaurant()}));
+$('changeMeal').addEventListener('click',()=>{const d=currentDish();if(!d||cafe.done||isCooking())return;selectedFish=d.fish;selectedRecipe=d.recipe;selectedSauce=d.sauce;cafe.dishes[activeDishIndex]=null;saveCafe();feedback('You can change the recipe or sauce and cook this fish again.');renderRestaurant();});
+$('cookAction').addEventListener('click',()=>{
+ if(cafe.done){cafe.customer++;cafe.done=false;cafe.legacyOrder=false;cafe.sauceOrderVersion=1;cafe.batchOrderVersion=1;cafe.dishes=Array(customer().mains.length).fill(null);cafe.plateSides={};activeDishIndex=0;clearDraft();saveCafe();feedback('');renderRestaurant();return;}
+ if(isCooking())return;
+ if(cafe.dishes.every(d=>readyDish(d))){
+  const order=customer(),missing=missingOrder(order,cafe.dishes,cafe.plateSides);
+  if(missing.missingMains.length){feedback(order.name+' still needs '+joinFood(missing.missingMains.map(id=>recipes[id].name.toLowerCase()))+'. Choose a dish on the tray and tap Change dish.','warn');return;}
+  if(missing.missingSauces.length){
+   const req=missing.missingSauces[0],target=findSauceTarget(order,req);
+   if(target>=0)selectDish(target,true);
+   feedback(order.name+' wants '+sauces[req.sauce].name.toLowerCase()+' on '+(target>=0?'fish '+(target+1):recipes[req.recipe].name.toLowerCase())+'. Tap the requested sauce, then serve again.','warn');
+   return;
+  }
+  if(missing.missingSides.length){feedback(order.name+' still needs '+joinFood(missing.missingSides.map(([id,n])=>(n>1?n+' portions of ':'')+sides[id].name.toLowerCase()))+'. Add it to the order.','warn');return;}
+  for(const d of cafe.dishes)cafe.used[d.fish]=(cafe.used[d.fish]||0)+1;
+  cafe.served++;cafe.done=true;clearDraft();saveCafe();refreshAdventure();feedback('⭐ '+order.name+' loved your meal!'+(cafe.served%10===0?' 🎁 You unlocked the '+rodFor(unlockedRodIndex()).name+'!':''),'good');renderRestaurant();return;
+ }
+ if(cafe.dishes.every(Boolean)&&queuedDishes().length){
+  const readyAt=Date.now()+1650;
+  for(const d of queuedDishes()){d.queued=false;d.readyAt=readyAt;}
+  saveCafe();feedback('');renderRestaurant();return;
+ }
+ if(currentDish()){selectDish(cafe.dishes.findIndex(d=>!d));return;}
+ if(selectedFish===null||!selectedRecipe||availableFish(selectedFish)<1)return;
+ const batch=cafe.dishes.length>1;
+ cafe.dishes[activeDishIndex]={fish:selectedFish,recipe:selectedRecipe,sauce:selectedSauce,queued:batch,readyAt:batch?0:Date.now()+1650};
+ if(batch){const empty=cafe.dishes.findIndex(d=>!d);if(empty>=0)activeDishIndex=empty;}
+ clearDraft();saveCafe();feedback('');renderRestaurant();
+});
+function switchView(next){
+ if(!['fishing','restaurant','rods'].includes(next)||next===activeView)return;
+ const now=performance.now(),wasFishing=activeView==='fishing';
+ if(wasFishing&&next!=='fishing'){if(chestPull){chestPull=null;setPhase('idle')}viewPausedAt=now;stopSteer();if(dragged)dragged.heldUntil=now;dragged=null;dragPointer=null;linePointer=null;}
+ if(!wasFishing&&next==='fishing'){const paused=now-viewPausedAt;waitUntil+=paused;computerDue+=paused;recastAt+=paused;phaseStart+=paused;}
+ activeView=next;
+ const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
+ if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
+ else{main.classList.remove('with-difficulty','with-friend');}
+ for(const [view,tab] of [['fishing','fishingTab'],['restaurant','restaurantTab'],['rods','rodsTab']]){
+  $(view+'View').hidden=next!==view;$(tab).classList.toggle('active',next===view);$(tab).setAttribute('aria-pressed',String(next===view));
+ }
+ if(next==='restaurant'){feedback('');renderRestaurant()}else if(next==='rods')renderRodGallery();
+ window.scrollTo({top:0,behavior:'auto'});
+}
+$('assistantRodButton').addEventListener('click',()=>switchView('rods'));$('assistantPantryButton').addEventListener('click',()=>switchView('restaurant'));$('fishingTab').addEventListener('click',()=>switchView('fishing'));$('restaurantTab').addEventListener('click',()=>switchView('restaurant'));$('rodsTab').addEventListener('click',()=>switchView('rods'));
+refreshRodLabels();
+updateBook();refreshDifficulty();refreshAssistantUI();refreshTreasureStrip();updateUI();refreshAdventure();
+try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater);if(savedWater>=3)setWorldMapOpen(true);}}catch{}
+requestAnimationFrame(animate);
+</script>
+<script src="../../shared/arcade-examples.js?v=27183b24b0e2" defer></script>
+<script src="../../analytics/config.js?v=f0864bb809c7" defer></script>
+<script src="../../analytics/analytics.js?v=51cd0bb429b4" defer></script>
+</body></html>
