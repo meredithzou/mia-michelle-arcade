@@ -1,0 +1,22 @@
+.family-journal-page [hidden] { display: none !important; }
+.family-journal-page .family-gate { margin-top: 18px; max-width: 420px; }
+.family-journal-page #family-cards { margin-top: 18px; }
+.family-journal-page #family-cards .card { max-width: 440px; }
+#family-access { display: grid; justify-items: start; gap: 8px; }
+#family-access input {
+  box-sizing: border-box;
+  width: min(100%, 260px);
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #aea0c7;
+  border-radius: 10px;
+  font: inherit;
+}
+#family-status { margin: 0; }
+.family-star-art {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  background: radial-gradient(ellipse at 50% 20%, #fff9d9, transparent 66%), #eadcff;
+  font-size: clamp(60px, 12vw, 94px);
+}

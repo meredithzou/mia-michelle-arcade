@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Family Journal | Mia and Michelle's Arcade</title>
+  <link rel="stylesheet" href="styles/base.css?v=9aeb7169c9aa" />
+  <link rel="stylesheet" href="styles/home.css?v=143b9c0c2756" />
+  <link rel="stylesheet" id="arcade-theme" href="themes/pastel-rainbow/theme.css?v=8a7bf9634692" />
+  <script src="site-config.js?v=c160e5c82ca4"></script>
+  <script>
+    (function () {
+      const theme = (window.ARCADE_CONFIG && window.ARCADE_CONFIG.activeTheme) || "pastel-rainbow";
+      /* generated theme URLs */
+      const themeStyles = {
+  "christmas": "themes/christmas/theme.css?v=a0f1e80e9fe0",
+  "halloween": "themes/halloween/theme.css?v=449e499e2878",
+  "pastel-rainbow": "themes/pastel-rainbow/theme.css?v=8a7bf9634692",
+  "thanksgiving": "themes/thanksgiving/theme.css?v=db6a014b44b6"
+};
+      /* end theme URLs */
+      // Only load known local themes; never accept arbitrary URLs.
+      if (Object.prototype.hasOwnProperty.call(themeStyles, theme)) {
+        document.getElementById("arcade-theme").href = themeStyles[theme];
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="family-journal/journal.css?v=2f1bcd24f097" />
+  <script src="family-journal/access.js?v=71b14fb5f425" defer></script>
+</head>
+<body class="starter-page kids-page family-journal-page">
+  <div class="wrap">
+    <header class="starter-top-bar">
+      <nav class="area-nav" aria-label="Arcade pages">
+        <a class="starter-home" href="index.html">← Arcade Home</a>
+      </nav>
+    </header>
+    <main>
+      <section class="starter-banner kids-banner" aria-labelledby="family-title">
+        <div class="starter-banner-copy">
+          <h1 id="family-title">📒 Family Journal</h1>
+        </div>
+      </section>
+      <section id="family-gate" class="card family-gate">
+        <div class="body">
+          <p>Enter your family passcode to open the journal.</p>
+          <form id="family-access">
+            <label for="family-passcode">Passcode</label>
+            <input id="family-passcode" name="passcode" type="password" required autocomplete="off" />
+            <button type="submit" class="btn primary">Open journal</button>
+            <p id="family-status" role="status"></p>
+          </form>
+        </div>
+      </section>
+      <section id="family-cards" class="grid" aria-label="Family journals" hidden>
+        <article class="card">
+          <a class="thumb family-thumb" href="family-journal/star-journal.html" aria-label="Open Star Journal">
+            <div class="thumbFrame family-star-art" aria-hidden="true">🌟</div>
+          </a>
+          <div class="body">
+            <h2 class="name">Star Journal</h2>
+            <p class="desc">Log what you did today and see your stars add up.</p>
+            <div class="actions"><a class="btn primary" href="family-journal/star-journal.html">Open Star Journal</a></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

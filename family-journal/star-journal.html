@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>家庭星星日记</title>
+<link rel="stylesheet" href="../shared/arcade-nav.css?v=6af3b9ba5701">
+<script src="access.js?v=71b14fb5f425"></script>
+<style>
+:root{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;color:#35244d;background:#fcf8ff}
+*{box-sizing:border-box}
+body{
+  --ink:#35244d;--muted:#665779;--accent:#6943a3;--outline:#e6d8f3;
+  --paper:#fff;--tint:#f7f0ff;--halo:#eaddfb;--cover:#dfccf7;--cover-light:#f1e5ff;
+  margin:0;color:var(--ink);font-size:16px;line-height:1.45;min-width:280px;
+  background:radial-gradient(ellipse at top left,var(--halo),transparent 32rem),var(--paper);
+}
+body[data-profile=ming]{
+  --ink:#233e36;--muted:#476457;--accent:#286451;--outline:#d5e6d9;
+  --paper:#fbfdf8;--tint:#eef7ed;--halo:#e2efdc;--cover:#cde7cb;--cover-light:#e8f6df;
+}
+main{max-width:1080px;margin:auto;padding:26px 18px 42px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.045em;margin:0}
+h2{font-size:23px;letter-spacing:-.025em;margin-bottom:14px}
+h3{font-size:16px;margin-bottom:8px}
+button,input,select{font:inherit;color:inherit}
+button,select,input{border:1px solid var(--outline);border-radius:12px;background:white;padding:8px 11px}
+button{min-height:44px;cursor:pointer;font-weight:650}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(hover:hover){button:hover{border-color:var(--accent)}}
+.primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.family-nav{display:flex;gap:7px;margin-top:12px}
+.family-nav button{border-radius:999px;min-width:61px}
+#language{margin-left:auto}
+#edit-mode{font-size:23px;min-width:44px;line-height:1}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;margin:17px 0 15px;padding:20px clamp(18px,5vw,42px);
+  border:1px solid var(--outline);border-radius:28px;
+  background:radial-gradient(ellipse at 70% 10%,#fff9,transparent 60%),linear-gradient(110deg,var(--cover-light),var(--cover));
+  box-shadow:0 8px 23px #36265312;
+}
+.hero-copy{position:relative;z-index:1;max-width:67%}
+#profile-total{font-weight:750}
+#total{display:block;font-size:clamp(52px,10vw,78px);line-height:1.05;letter-spacing:-.07em;overflow-wrap:anywhere}
+#todayTotal{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:99px;background:#fffc;font-size:14px;font-weight:650}
+.cover-art{position:absolute;inset:0 0 0 auto;width:clamp(130px,37%,290px);pointer-events:none}
+.cover-art::before{
+  content:"";position:absolute;width:78%;aspect-ratio:1;top:50%;left:50%;border:1px dashed #fff;
+  border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff6,transparent 68%);
+}
+.mascot{
+  position:absolute;top:50%;left:50%;width:clamp(82px,15vw,135px);aspect-ratio:1;
+  transform:translate(-50%,-48%) rotate(9deg);filter:drop-shadow(0 6px 0 #95733b30);
+}
+.mascot::before,.activity-star::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(160deg,#fff2a6,#ffce5d 62%,#f1a64c);
+  clip-path:polygon(50% 0,65% 28%,98% 35%,76% 61%,80% 94%,50% 79%,20% 94%,24% 61%,2% 35%,35% 28%);
+}
+.mascot-face{position:absolute;left:36%;top:42%;width:28%;height:20%;display:flex;justify-content:space-between}
+.mascot-face::before,.mascot-face::after{content:"";width:17%;height:45%;background:#594024;border-radius:99px}
+.mascot-face i{position:absolute;top:38%;left:35%;width:30%;height:39%;border-bottom:2px solid #594024;border-radius:50%}
+.sparkle{position:absolute;color:#fff;font-weight:800;text-shadow:0 1px 3px #4e326047}
+.sparkle:nth-of-type(1){left:13%;top:22%;font-size:23px}
+.sparkle:nth-of-type(2){right:12%;top:17%;font-size:16px}
+.sparkle:nth-of-type(3){right:19%;bottom:16%;font-size:24px}
+.sparkle:nth-of-type(4){left:21%;bottom:15%;font-size:13px}
+.journal-grid{display:grid;gap:15px;align-items:start}
+@media(min-width:900px){.journal-grid{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}}
+.panel{min-width:0;padding:clamp(13px,2.5vw,23px);border:1px solid var(--outline);border-radius:24px;background:white;box-shadow:0 5px 18px #3626530d}
+.activity-group{margin:0 0 10px;padding:10px;border-radius:16px;background:var(--tint)}
+.activity-group[data-category-theme="reading"]{background:#f4effe}
+.activity-group[data-category-theme="dance"]{background:#fceef4}
+.activity-group[data-category-theme="chores"]{background:#fff6df}
+.activity-group[data-category-theme="music"]{background:#edf6e9}
+.activity-group h3{font-size:14px;margin:0 0 7px;color:var(--muted)}
+#entry:has(#manage) .activity-group{background:transparent;padding:0}
+.tasks,.icons{display:flex;flex-wrap:wrap;gap:7px}
+.tasks [data-task]{display:inline-flex;align-items:center;gap:6px;text-align:left;padding:5px 9px;line-height:1.23;max-width:100%}
+.task-icon{display:grid;place-items:center;flex:none;min-width:25px;min-height:28px;font-size:20px}
+.icons{max-height:167px;overflow:auto;padding:4px}
+.list{padding:0;list-style:none;margin:0}
+.list li{padding:9px 0;border-bottom:1px solid var(--outline)}
+.list li:last-child{border-bottom:0}
+.fields{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fields label{display:grid;gap:4px;max-width:100%;color:var(--muted);font-size:14px}
+.fields input,.fields select{min-height:42px;max-width:100%;width:150px;color:var(--ink);font-size:16px}
+.fields .wide{width:220px}
+#record{background:var(--tint);border-radius:16px;margin-top:13px;padding:1px 11px 11px}
+#record .primary{width:100%}
+.notice{color:var(--accent);margin:8px 0 0}
+.notice:empty{margin:0}
+.settings-area{border-top:1px solid var(--outline);margin-top:16px;padding-top:12px}
+.settings-area summary{cursor:pointer;font-weight:650}
+.settings-area button{margin-top:7px}
+.calendar-heading{margin-bottom:9px}
+.calendar-heading h2{margin:0}
+.month-controls{display:flex;gap:6px;align-items:center}
+.month-controls button{min-width:37px;padding:4px 8px;font-size:21px}
+.calendar-filter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0 11px;color:var(--muted);font-size:14px}
+.calendar-filter select{
+  min-height:42px;max-width:100%;padding-right:30px;appearance:none;
+  background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23595867' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar>span{color:var(--muted);font-size:13px;padding:4px 0;font-weight:650}
+.calendar .day{
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;
+  min-width:0;min-height:66px;padding:4px 1px;gap:3px;line-height:1.1;
+  background:var(--tint);font-size:13px;border-radius:10px;
+}
+.calendar .day[aria-pressed=true]{background:var(--accent);color:white}
+.calendar .day:not(:has(.activity-star)){align-content:center}
+.activity-star{position:relative;display:grid;place-items:center;width:min(var(--size),100%);aspect-ratio:1;font-size:calc(var(--size) * .42);line-height:1}
+.activity-star span{position:relative;transform:translateY(6%)}
+.activity-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;max-width:100%;line-height:1;font-size:11px}
+.activity-icons span{display:grid;place-items:center;min-width:11px;min-height:12px}
+#details{margin-top:12px;padding:10px 11px;border-radius:14px;background:var(--tint)}
+#details h3{margin:0 0 4px}#details p{margin:0}
+.muted,footer{color:var(--muted)}
+footer{font-size:13px;margin-top:15px;text-align:center}
+dialog{border:1px solid var(--outline);border-radius:22px;padding:19px;width:min(400px,calc(100% - 24px));color:inherit;background:white}
+dialog::backdrop{background:#30213d90}
+dialog label{display:grid;gap:6px}
+.unlock-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:9px}
+@media(max-width:450px){
+  main{padding-inline:10px}.hero{padding-left:14px}.calendar{gap:3px}
+  .activity-icons{font-size:10px}.calendar .day{min-height:59px}
+}
+</style>
+<body class="arcade-game-page" style="--arcade-return-bg:#6943a3">
+<a class="arcade-return" href="../family-journal.html">← Family Journal</a>
+<main id="star-journal" hidden>
+<header><h1 data-i18n="✦ 家庭星星日记">✦ 家庭星星日记</h1></header>
+<nav class="family-nav" id="family-nav" aria-label="选择日记">
+  <button type="button" id="mia">Mia</button>
+  <button type="button" id="ming">妈妈</button>
+  <button type="button" id="language">中文</button>
+  <button type="button" id="edit-mode" aria-label="设置">⚙</button>
+</nav>
+<dialog id="unlock">
+  <form id="unlock-form">
+    <h2 data-i18n="打开编辑模式">打开编辑模式</h2>
+    <label><span data-i18n="输入中文口令">输入中文口令</span><input id="phrase" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+    <p id="unlock-error" class="notice" role="status"></p>
+    <div class="unlock-actions"><button type="button" id="cancel-unlock" data-i18n="取消">取消</button><button class="primary" data-i18n="进入编辑">进入编辑</button></div>
+  </form>
+</dialog>
+<dialog id="record-editor">
+  <form id="record-edit-form">
+    <h2 id="record-edit-title">编辑记录</h2>
+    <div class="fields">
+      <label><span data-i18n="数量">数量</span><input name="quantity" type="number" min="1" max="99999" required></label>
+      <label><span data-i18n="日期">日期</span><input name="date" type="date" required></label>
+      <label><span data-i18n="备注">备注</span><input class="wide" name="note" maxlength="160"></label>
+    </div>
+    <div class="unlock-actions"><button type="button" id="cancel-record-edit" data-i18n="取消">取消</button><button class="primary" data-i18n="保存记录">保存记录</button></div>
+  </form>
+</dialog>
+<section class="hero">
+  <div class="hero-copy"><div id="profile-total">累计星星</div><strong id="total">0</strong><div id="todayTotal"></div></div>
+  <div class="cover-art" aria-hidden="true">
+    <div class="mascot"><span class="mascot-face"><i></i></span></div>
+    <span class="sparkle">✦</span><span class="sparkle">✧</span><span class="sparkle">✦</span><span class="sparkle">✧</span>
+  </div>
+</section>
+<div class="journal-grid">
+  <section class="panel" id="entry"></section>
+  <section class="panel">
+    <div class="row calendar-heading">
+      <h2 data-i18n="星星日历">星星日历</h2>
+      <div class="month-controls"><button id="previous" aria-label="上个月">‹</button><strong id="month"></strong><button id="next" aria-label="下个月">›</button></div>
+    </div>
+    <label class="calendar-filter"><span data-i18n="查看项目">查看项目</span><select id="calendar-filter"></select></label>
+    <div class="calendar" id="calendar"></div>
+    <div id="details"></div>
+  </section>
+</div>
+<footer><span data-i18n="家庭版 · 记录保存在当前浏览器">家庭版 · 记录保存在当前浏览器</span> · V1.1</footer>
+</main>
+<script>
+'use strict';
+if (!window.FamilyJournalAccess.isUnlocked()) {
+  location.replace('../family-journal.html');
+} else {
+  document.getElementById('star-journal').hidden = false;
+const danceTasks = [
+  {id:'dance-cartwheel',name:'侧手翻',nameEn:'Cartwheel',icon:'🤸‍♀️',unit:'次',match:/cartwheel|cardwell|侧手翻|侧翻/i},
+  {id:'dance-split',name:'劈叉',nameEn:'Split',icon:'🩰',unit:'分钟',match:/split|劈叉/i},
+  {id:'dance-bridge',name:'下腰',nameEn:'Bridge',icon:'🌉',unit:'次',match:/bridge|下腰|拱桥/i}
+];
+const walkovers=[
+  {id:'dance-front-walkover',name:'前桥',nameEn:'Front Walkover',icon:'🤸‍♀️',match:/前桥|front[ -]?walkover/i},
+  {id:'dance-back-walkover',name:'后桥',nameEn:'Back Walkover',icon:'🤸',match:/[后後]桥|後橋|back[ -]?walkover/i}
+];
+function localizeDanceNames(data){
+  if(data.danceNameRevision===1)return data;
+  const names=[...danceTasks,...walkovers];
+  const normalize=item=>{
+    const name=item.name.replace(/[\s（）()]/g,'').toLowerCase();
+    const move=names.find(({name:zh,nameEn:en})=>{
+      const english=en.replace(/\s/g,'');
+      return name===(english+zh).toLowerCase()||name===(zh+english).toLowerCase();
+    });
+    return move?{...item,name:move.name,nameEn:item.nameEn||move.nameEn}:item;
+  };
+  return {...data,tasks:data.tasks.map(normalize),logs:data.logs.map(normalize),danceNameRevision:1};
+}
+function isRetiredDance(item){
+  return /^(练)?王老师(的)?舞蹈(\s*·\s*其他练习)?$/.test(item.name);
+}
+function upgradeDanceMoves(data){
+  if(data.danceRevision===1)return data;
+  const tasks=data.tasks.filter(task=>!isRetiredDance(task));
+  const added=walkovers.filter(move=>!tasks.some(task=>task.id===move.id||move.match.test(task.name)||move.match.test(task.nameEn??'')))
+    .map(({id,name,nameEn,icon})=>({id,name,nameEn,icon,unit:'次',stars:1,active:true,category:'dance'}));
+  const logs=data.logs.map(log=>isRetiredDance(log)?{...log,name:'其他舞蹈练习',nameEn:'Other dance practice'}:log);
+  const defaultTask=tasks.some(task=>task.id===data.defaultTask)?data.defaultTask:'';
+  return {...data,tasks:[...tasks,...added],logs,defaultTask,danceRevision:1};
+}
+const initial = [
+  ['中文阅读','📕','页'],['复习中文字','✏️','个'],['学校台词','🎭','次'],
+  ['英文阅读','📘','页'],['王老师舞蹈 · 其他练习','🤸‍♀️','次'],
+  ['帮助妹妹','🧸','次'],['帮家里做家务','🧹','次']
+].map(([name,icon,unit],index)=>({id:String(index),name,icon,unit,stars:1,active:true}));
+function addDanceDefaults(tasks){
+  const missing=danceTasks
+    .filter(item=>!tasks.some(task=>task.id===item.id||item.match.test(task.name)))
+    .map(({id,name,nameEn,icon,unit})=>({id,name,nameEn,icon,unit,stars:1,active:true}));
+  const position=tasks.findIndex(task=>task.id==='4');
+  return position<0?[...tasks,...missing]:[
+    ...tasks.slice(0,position),...missing,...tasks.slice(position)
+  ];
+}
+const previousDefaults={
+  '0':{name:'中文阅读',unit:'本'},
+  '2':{name:'学校台词',unit:'分钟'},
+  '3':{name:'英文阅读',unit:'本'},
+  '4':{name:'练王老师的舞蹈',unit:'分钟'}
+};
+function upgradeMia(data){
+  if(data.defaultsRevision===2)return data;
+  const tasks=data.tasks.map(task=>{
+    const previous=previousDefaults[task.id];
+    if(!previous||task.name!==previous.name)return task;
+    const updated=initial.find(item=>item.id===task.id);
+    const unit=task.unit===previous.unit?updated.unit:task.unit;
+    const icon=task.id==='4'&&task.icon==='🩰'?updated.icon:task.icon;
+    return {...task,name:updated.name,unit,icon};
+  });
+  return {...data,tasks:addDanceDefaults(tasks),defaultsRevision:2};
+}
+const profiles = {
+  mia: {label:'Mia', key:'mia-star-journal-v1', tasks:initial},
+  ming: {label:'妈妈', key:'mia-star-journal-ming-v1', tasks:[
+    {id:'piano', name:'弹琴', icon:'🎹', unit:'分钟', stars:1, active:true},
+    {id:'sword', name:'练剑舞', icon:'⚔️', unit:'分钟', stars:1, active:true}
+  ]}
+};
+const translations={
+  '✦ 家庭星星日记':'✦ Family Star Journal','妈妈':'Mom','选择日记':'Choose a journal',
+  '打开编辑模式':'Unlock settings','输入中文口令':'Enter the Chinese passphrase',
+  '口令不对，请再试一次。':'That passphrase did not match. Try again.',
+  '进入编辑':'Unlock','取消':'Cancel','设置':'Settings','完成设置':'Close settings',
+  '数量':'Amount','日期':'Date','备注':'Note','保存记录':'Save entry',
+  '星星日历':'Star calendar','查看项目':'Show activity','总星星':'All stars',
+  '家庭版 · 记录保存在当前浏览器':'Family edition · Entries are saved in this browser',
+  '上个月':'Previous month','下个月':'Next month','累计星星':'Total stars',
+  '阅读':'Reading','舞蹈':'Dance','家务与帮忙':'Chores & helping','其他':'Other',
+  '音乐':'Music','我做到了！':'I did it!','选择项目':'Choose an activity',
+  '完成了多少':'How much did you do?','记录日期':'Date','备注（选填）':'Note (optional)',
+  '例如：今天练了什么':'What did you practice today?','提交':'Save','请爸爸妈妈先添加一个项目。':'Ask a parent to add an activity.',
+  '编辑记录':'Edit entry','撤销记录':'Remove entry','这天还没有记录。':'No entries for this day yet.',
+  '撤销这条记录，并扣回这次获得的星星？':'Remove this entry and its stars?',
+  '已撤销记录。':'Entry removed.','已更新记录。':'Entry updated.',
+  '保存失败，请检查浏览器是否允许保存。':'Saving failed. Check whether this browser allows local storage.',
+  '编辑':'Edit','停用':'Turn off','恢复':'Restore','已停用':'Off','每次':'per entry',
+  '编辑项目':'Edit activity','添加项目':'Add activity','名称':'Name','数量单位':'Unit',
+  '如：页、个、分钟':'e.g. pages, characters, minutes','每次给几颗星':'Stars per entry',
+  '图标':'Icon','从下面选一个，也可以用设备的 emoji 键盘输入。':'Pick an icon below or use your emoji keyboard.',
+  '选择':'Choose','保存改动':'Save changes','取消编辑':'Cancel editing',
+  '请填写名称、数量单位和图标。':'Enter an activity name, unit, and icon.',
+  '已更新项目。':'Activity updated.','已保存项目。':'Activity saved.',
+  '中文名称':'Chinese name','英文名称（选填）':'English name (optional)',
+  '类别':'Category','类别设置':'Manage categories','新增类别':'Add category','编辑类别':'Edit category',
+  '已保存类别。':'Category saved.','默认设置':'Defaults','默认语言':'Default language',
+  '默认活动':'Default activity','第一个可用项目':'First available activity','已保存默认设置。':'Defaults saved.',
+  '中文阅读':'Chinese reading','英文阅读':'English reading','复习中文字':'Review Chinese characters',
+  '学校台词':'Practice school lines','王老师舞蹈 · 其他练习':"Ms. Wang’s dance · Other practice",
+  '前桥':'Front Walkover','后桥':'Back Walkover','帮助妹妹':'Help my sister','帮家里做家务':'Help with chores',
+  '侧手翻':'Cartwheel','劈叉':'Split','下腰':'Bridge',
+  '弹琴':'Piano','练剑舞':'Sword dance','页':'pages','本':'books','个':'characters','分钟':'minutes','次':'times'
+};
+const categoryDefaults={
+  mia:[['reading','阅读'],['dance','舞蹈'],['chores','家务与帮忙']],
+  ming:[['music','音乐'],['dance','舞蹈']]
+};
+function inferCategory(task, id){
+  if(id==='ming')return {piano:'music',sword:'dance'}[task.id]??'other';
+  if(danceTasks.some(item=>item.id===task.id||item.match.test(task.name)))return 'dance';
+  return {'0':'reading','1':'reading','2':'reading','3':'reading','4':'dance','5':'chores','6':'chores'}[task.id]??'other';
+}
+function withCategories(data,id){
+  if(Array.isArray(data.categories))return data;
+  const categories=[...categoryDefaults[id],['other','其他']].map(([id,name])=>({id,name}));
+  return {...data,categories,tasks:data.tasks.map(task=>({...task,category:inferCategory(task,id)}))};
+}
+function defaultLanguage(id,data){
+  return data.defaultLanguage??(id==='mia'?'en':'zh');
+}
+let profile='mia';
+function loadProfile(id){
+  const settings=profiles[id];
+  let data;
+  try { data=JSON.parse(localStorage.getItem(settings.key)); } catch {}
+  if(!Array.isArray(data?.tasks)||!Array.isArray(data?.logs))data={tasks:settings.tasks,logs:[]};
+  const categorized=withCategories(id==='mia'?upgradeMia(data):data,id);
+  const upgraded=id==='mia'?localizeDanceNames(upgradeDanceMoves(categorized)):categorized;
+  if(upgraded!==data){
+    try { localStorage.setItem(settings.key,JSON.stringify(upgraded)); } catch {}
+  }
+  return upgraded;
+}
+let state=loadProfile(profile);
+let language=defaultLanguage(profile,state);
+const languageChoices={};
+const byId=id=>document.getElementById(id);
+const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>dateKey(new Date());
+let selected=today(), month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let parent=false, currentTask='', editing=null, calendarFilter='';
+const html=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const t=text=>language==='en'?translations[text]??text:text;
+const nameOf=item=>language==='en'&&item.nameEn?item.nameEn:t(item.name);
+const unitOf=(unit,count)=>language==='en'&&count===1?
+  ({'页':'page','本':'book','个':'character','分钟':'minute','次':'time'}[unit]??t(unit)):t(unit);
+const profileName=id=>t(profiles[id].label);
+const starsText=count=>language==='en'?count+(count===1?' star':' stars'):count+' 颗星星';
+function grouped(items,getCategory){
+  return state.categories.map(category=>[category,items.filter(item=>(getCategory(item)??'other')===category.id)])
+    .filter(([,members])=>members.length);
+}
+function categoryOptions(selected){
+  return state.categories.map(category=>'<option value="'+html(category.id)+'"'+
+    (category.id===selected?' selected':'')+'>'+html(nameOf(category))+'</option>').join('');
+}
+const sum=logs=>logs.reduce((total,log)=>total+log.stars,0);
+const forDay=date=>state.logs.filter(log=>log.date===date);
+const uid=()=>crypto.randomUUID();
+function commit(next,message){
+  try {localStorage.setItem(profiles[profile].key,JSON.stringify(next));}
+  catch {byId('notice').textContent=t('保存失败，请检查浏览器是否允许保存。');return false;}
+  state=next;render();byId('notice').textContent=message;return true;
+}
+const activityKey=log=>log.taskId??log.name;
+function activityList(logs){
+  return [...new Map(logs.map(log=>[activityKey(log),log])).values()];
+}
+function renderFilter(){
+  const options=new Map();
+  for(const task of state.tasks){
+    if(task.active)options.set(task.id,task);
+  }
+  for(const log of state.logs){
+    const id=activityKey(log);
+    if(log.name==='其他舞蹈练习'&&log.nameEn==='Other dance practice'&&!state.tasks.some(task=>task.id===id))continue;
+    if(!options.has(id))options.set(id,state.tasks.find(task=>task.id===id)??log);
+  }
+  if(!options.has(calendarFilter))calendarFilter='';
+  const select=byId('calendar-filter');
+  select.replaceChildren(new Option(t('总星星'),''));
+  const entries=[...options].map(([id,item])=>({id,item}));
+  for(const [category,members] of grouped(entries,entry=>entry.item.category)){
+    const group=document.createElement('optgroup');
+    group.label=nameOf(category);
+    for(const {id,item} of members)group.append(new Option(item.icon+' '+nameOf(item),id));
+    select.append(group);
+  }
+  select.value=calendarFilter;
+}
+function activityStars(logs){
+  if(!logs.length)return '';
+  const activities=activityList(logs);
+  const size=22+Math.min(16,Math.log2(Math.max(1,sum(logs)))*5);
+  const icon=calendarFilter?'<span>'+html(activities[0].icon)+'</span>':'';
+  const marks=calendarFilter?'':'<span class="activity-icons" aria-hidden="true">'+activities.map(item=>
+    '<span title="'+html(nameOf(item))+'">'+html(item.icon)+'</span>'
+  ).join('')+'</span>';
+  return '<span class="activity-star" style="--size:'+size+'px" aria-hidden="true">'+icon+'</span>'+
+    marks;
+}
+function renderCalendar(){
+  const daily=new Map();
+  for(const log of state.logs){
+    if(calendarFilter&&activityKey(log)!==calendarFilter)continue;
+    if(!daily.has(log.date))daily.set(log.date,[]);
+    daily.get(log.date).push(log);
+  }
+  byId('total').textContent=sum(state.logs);
+  byId('todayTotal').textContent=language==='en'?'Today: '+starsText(sum(forDay(today()))):'今天获得 '+sum(forDay(today()))+' 颗';
+  byId('month').textContent=new Intl.DateTimeFormat(language==='en'?'en-US':'zh-CN',{year:'numeric',month:'long'}).format(month);
+  const grid=byId('calendar');
+  grid.innerHTML=(language==='en'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['一','二','三','四','五','六','日']).map(d=>'<span>'+d+'</span>').join('');
+  const blanks=(month.getDay()+6)%7;
+  for(let i=0;i<blanks;i++)grid.append(document.createElement('span'));
+  const length=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  for(let day=1;day<=length;day++){
+    const key=dateKey(new Date(month.getFullYear(),month.getMonth(),day));
+    const dayLogs=daily.get(key)??[],stars=sum(dayLogs),button=document.createElement('button');
+    button.className='day';button.setAttribute('aria-pressed',key===selected);
+    button.setAttribute('aria-label',[key,starsText(stars),...activityList(dayLogs).map(nameOf)].join('，'));
+    button.innerHTML='<span>'+day+'</span>'+activityStars(dayLogs);
+    button.onclick=()=>{selected=key;renderCalendar();grid.querySelector('[aria-pressed=true]').focus();};
+    grid.append(button);
+  }
+  const logs=daily.get(selected)??[];
+  byId('details').innerHTML='<h3>'+selected+' · '+starsText(sum(logs))+'</h3>'+
+    (logs.length?'<ul class="list">'+logs.map(log=>'<li class="row"><span>'+html(log.icon)+' '+html(nameOf(log))+' · '+log.quantity+' '+html(unitOf(log.unit,log.quantity))+' · +'+log.stars+' ★'+(log.note?'<br><span class="muted">'+html(log.note)+'</span>':'')+'</span>'+
+      (parent?'<div><button data-edit-record="'+html(log.id)+'">'+t('编辑记录')+'</button> <button data-remove="'+html(log.id)+'">'+t('撤销记录')+'</button></div>':'')+'</li>').join('')+'</ul>':'<p class="muted">'+t('这天还没有记录。')+'</p>');
+  byId('details').querySelectorAll('[data-edit-record]').forEach(button=>button.onclick=()=>openRecordEditor(button.dataset.editRecord));
+  byId('details').querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{
+    if(confirm(t('撤销这条记录，并扣回这次获得的星星？')))commit({...state,logs:state.logs.filter(log=>log.id!==button.dataset.remove)},t('已撤销记录。'));
+  });
+}
+const recordEditor=byId('record-editor');
+const recordEditForm=byId('record-edit-form');
+let editingRecord=null;
+function openRecordEditor(id){
+  if(!parent)return;
+  const log=state.logs.find(item=>item.id===id);
+  if(!log)return;
+  editingRecord=id;
+  byId('record-edit-title').textContent=t('编辑')+' '+nameOf(log);
+  recordEditForm.elements.quantity.value=log.quantity;
+  recordEditForm.elements.date.max=today();
+  recordEditForm.elements.date.value=log.date;
+  recordEditForm.elements.note.value=log.note;
+  recordEditor.showModal();
+}
+byId('cancel-record-edit').onclick=()=>recordEditor.close();
+recordEditor.onclose=()=>{editingRecord=null;};
+recordEditForm.onsubmit=event=>{
+  event.preventDefault();
+  if(!parent||!editingRecord)return;
+  const data=new FormData(recordEditForm);
+  const date=String(data.get('date')),quantity=Number(data.get('quantity'));
+  if(date>today()||!Number.isInteger(quantity)||quantity<1||quantity>99999)return;
+  const note=String(data.get('note')).trim();
+  const logs=state.logs.map(log=>log.id===editingRecord?{...log,date,quantity,note}:log);
+  if(commit({...state,logs},t('已更新记录。'))){
+    selected=date;month=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);
+    recordEditor.close();
+    renderCalendar();
+  }
+};
+function renderEntry(panel){
+  const active=state.tasks.filter(task=>task.active);
+  const task=active.find(task=>task.id===currentTask)||active.find(task=>task.id===state.defaultTask)||active[0];
+  currentTask=task?.id??'';
+  const choices=grouped(active,item=>item.category).map(([category,items])=>
+    '<section class="activity-group" data-category-theme="'+html(category.id)+'"><h3>'+html(nameOf(category))+'</h3><div class="tasks">'+items.map(item=>
+      '<button data-task="'+html(item.id)+'" aria-pressed="'+(item===task)+'"><span class="task-icon" aria-hidden="true">'+html(item.icon)+'</span><span>'+html(nameOf(item))+'</span></button>'
+    ).join('')+'</div></section>').join('');
+  panel.innerHTML='<h2>'+t('我做到了！')+'</h2>'+
+    (task?choices+
+    '<form id="record"><div class="fields"><label>'+t('完成了多少')+' ('+html(t(task.unit))+')<input name="quantity" type="number" min="1" max="99999" required value="1"></label><label>'+t('记录日期')+'<input name="date" type="date" required value="'+today()+'" max="'+today()+'"></label><label>'+t('备注（选填）')+'<input class="wide" name="note" maxlength="160" placeholder="'+t('例如：今天练了什么')+'"></label></div><button class="primary">'+t('提交')+' · +'+task.stars+' ★</button></form>':
+    '<p>'+t('请爸爸妈妈先添加一个项目。')+'</p>');
+  panel.querySelectorAll('[data-task]').forEach(button=>button.onclick=()=>{currentTask=button.dataset.task;render();byId('entry').querySelector('[aria-pressed=true]').focus();});
+  if(!task)return;
+  byId('record').onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const date=String(data.get('date'));
+    const quantity=Number(data.get('quantity'));
+    if(date>today()||!Number.isInteger(quantity)||quantity<1||quantity>99999)return;
+    const log={id:uid(),date,quantity,taskId:task.id,name:task.name,nameEn:task.nameEn,icon:task.icon,unit:task.unit,stars:task.stars,note:String(data.get('note')).trim()};
+    selected=date;month=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);
+    commit({...state,logs:[...state.logs,log]},language==='en'?'You earned '+starsText(task.stars)+'!':'记好了！你获得了 '+starsText(task.stars)+'。');
+  };
+}
+const emoji='⭐ 🌟 ✨ 💫 🌈 ☀️ 🌙 ☁️ 🪐 🎈 🎁 🏆 🥇 ❤️ 💜 💕 🎀 🍀 🌸 🌻 🌉 🌷 🌹 🌱 🍄 🦋 🐝 🐞 🐱 🐶 🐰 🐻 🐼 🐨 🦊 🐯 🦁 🐸 🐢 🦄 🐥 🐧 🐬 🐳 🦉 🐿️ 🐙 🧸 🏠 🧹 🧺 🧽 🫧 🪴 🍎 🍓 🍉 🍊 🍇 🍒 🍰 🧁 🍪 🍦 🍿 🍳 🥗 📕 📗 📘 📙 📚 📖 ✏️ 📝 🔤 🖍️ 🎨 🖌️ ✂️ 🎭 🩰 💃 🤸‍♀️ 🤸 ⚔️ 🗡️ 🎵 🎶 🎤 🎹 🎻 🥁 🎸 ⚽ 🏀 🎾 🏸 🏊 🚲 🛼 🧩 🎲 ♟️ 🚀 🛸 🚗 🚂 🧱 🔬 🔭 💡 🤝 🫶 👧 👶 💌'.split(' ');
+let editingCategory='';
+function renderSettings(panel){
+  const task=state.tasks.find(item=>item.id===editing);
+  const category=state.categories.find(item=>item.id===editingCategory);
+  const tasks=grouped(state.tasks,item=>item.category).map(([group,items])=>
+    '<section class="activity-group"><h3>'+html(nameOf(group))+'</h3><ul class="list">'+items.map(item=>
+      '<li class="row"><span>'+html(item.icon)+' '+html(nameOf(item))+' · '+item.stars+' ★ '+t('每次')+
+      (item.active?'':' · '+t('已停用'))+'</span><div><button data-edit="'+html(item.id)+'">'+t('编辑')+
+      '</button> <button data-toggle="'+html(item.id)+'">'+t(item.active?'停用':'恢复')+'</button></div></li>'
+    ).join('')+'</ul></section>'
+  ).join('');
+  panel.innerHTML='<h2>'+t('设置')+' · '+profileName(profile)+'</h2>'+tasks+
+    '<form id="manage"><h3>'+t(task?'编辑项目':'添加项目')+'</h3><div class="fields">'+
+    '<label>'+t('中文名称')+'<input class="wide" name="name" maxlength="50" required value="'+html(task?.name??'')+'"></label>'+
+    '<label>'+t('英文名称（选填）')+'<input class="wide" name="nameEn" maxlength="50" value="'+html(task?.nameEn??translations[task?.name]??'')+'"></label>'+
+    '<label>'+t('类别')+'<select name="category">'+categoryOptions(task?.category??'other')+'</select></label>'+
+    '<label>'+t('数量单位')+'<input name="unit" maxlength="12" required placeholder="'+t('如：页、个、分钟')+'" value="'+html(task?.unit??'')+'"></label>'+
+    '<label>'+t('每次给几颗星')+'<input type="number" name="stars" required min="1" max="99" value="'+(task?.stars??1)+'"></label>'+
+    '<label>'+t('图标')+'<input name="icon" required maxlength="32" value="'+html(task?.icon??'⭐')+'" aria-describedby="icons-help"></label></div>'+
+    '<p id="icons-help" class="muted">'+t('从下面选一个，也可以用设备的 emoji 键盘输入。')+'</p><div class="icons">'+emoji.map(icon=>'<button type="button" data-icon="'+icon+'" aria-label="'+t('选择')+' '+icon+'">'+icon+'</button>').join(' ')+'</div>'+
+    '<p><button class="primary">'+t(task?'保存改动':'添加项目')+'</button> '+(task?'<button type="button" id="cancel">'+t('取消编辑')+'</button>':'')+'</p></form>'+
+    '<details class="settings-area" id="category-settings"'+(category?' open':'')+'><summary>'+t('类别设置')+'</summary>'+
+    '<div class="tasks">'+state.categories.map(item=>'<button data-category="'+html(item.id)+'" type="button">'+html(nameOf(item))+'</button>').join('')+'</div>'+
+    '<form id="category-form"><h3>'+t(category?'编辑类别':'新增类别')+'</h3><div class="fields">'+
+    '<label>'+t('中文名称')+'<input name="name" required maxlength="40" value="'+html(category?.name??'')+'"></label>'+
+    '<label>'+t('英文名称（选填）')+'<input name="nameEn" maxlength="40" value="'+html(category?.nameEn??translations[category?.name]??'')+'"></label></div>'+
+    '<button class="primary">'+t(category?'保存改动':'新增类别')+'</button> '+(category?'<button type="button" id="cancel-category">'+t('取消')+'</button>':'')+'</form></details>'+
+    '<details class="settings-area" id="default-settings"><summary>'+t('默认设置')+'</summary>'+
+    '<form id="preferences"><div class="fields"><label>'+t('默认语言')+'<select name="language"><option value="en">English</option><option value="zh">中文</option></select></label>'+
+    '<label>'+t('默认活动')+'<select name="task"><option value="">'+t('第一个可用项目')+'</option>'+
+      state.tasks.filter(item=>item.active).map(item=>'<option value="'+html(item.id)+'">'+html(nameOf(item))+'</option>').join('')+
+    '</select></label></div><button class="primary">'+t('保存改动')+'</button></form></details>';
+  panel.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>{
+    editing=button.dataset.edit;
+    render();
+    byId('manage').elements.name.focus();
+  });
+  panel.querySelectorAll('[data-toggle]').forEach(button=>button.onclick=()=>commit({
+    ...state,tasks:state.tasks.map(item=>item.id===button.dataset.toggle?{...item,active:!item.active}:item)
+  },t('已更新项目。')));
+  panel.querySelectorAll('[data-icon]').forEach(button=>button.onclick=()=>{
+    byId('manage').elements.icon.value=button.dataset.icon;
+    panel.querySelectorAll('[data-icon]').forEach(option=>option.setAttribute('aria-pressed',option===button));
+  });
+  panel.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{
+    editingCategory=button.dataset.category;
+    render();
+    byId('category-form').elements.name.focus();
+  });
+  if(task)byId('cancel').onclick=()=>{editing=null;render();};
+  if(category)byId('cancel-category').onclick=()=>{editingCategory='';render();byId('category-settings').open=true;};
+  byId('manage').onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const value=key=>String(data.get(key)).trim();
+    const name=value('name'),nameEn=value('nameEn'),unit=value('unit'),icon=value('icon');
+    if(!name||!unit||!icon){byId('notice').textContent=t('请填写名称、数量单位和图标。');return;}
+    const item={id:task?.id??uid(),name,nameEn,unit,icon,category:value('category'),stars:Number(data.get('stars')),active:task?.active??true};
+    editing=null;
+    commit({...state,tasks:task?state.tasks.map(old=>old.id===task.id?item:old):[...state.tasks,item]},t('已保存项目。'));
+  };
+  byId('category-form').onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const name=String(data.get('name')).trim();
+    if(!name)return;
+    const item={id:category?.id??uid(),name,nameEn:String(data.get('nameEn')).trim()};
+    const categories=category?state.categories.map(old=>old.id===category.id?item:old):[...state.categories,item];
+    editingCategory='';
+    if(commit({...state,categories},t('已保存类别。')))byId('category-settings').open=true;
+  };
+  const preferences=byId('preferences');
+  preferences.elements.language.value=defaultLanguage(profile,state);
+  preferences.elements.task.value=state.defaultTask??'';
+  preferences.onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    const nextLanguage=String(data.get('language'));
+    if(commit({...state,defaultLanguage:nextLanguage,defaultTask:String(data.get('task'))},t('已保存默认设置。'))){
+      language=nextLanguage;
+      delete languageChoices[profile];
+      currentTask='';
+      render();
+      byId('default-settings').open=true;
+      byId('notice').textContent=t('已保存默认设置。');
+    }
+  };
+}
+function render(){
+  document.documentElement.lang=language==='en'?'en':'zh-CN';
+  document.title=t('✦ 家庭星星日记').slice(2);
+  document.querySelectorAll('[data-i18n]').forEach(node=>{node.textContent=t(node.dataset.i18n);});
+  for(const id of Object.keys(profiles)){
+    byId(id).textContent=profileName(id);
+    byId(id).setAttribute('aria-pressed',id===profile);
+  }
+  byId('family-nav').setAttribute('aria-label',t('选择日记'));
+  byId('language').textContent=language==='en'?'中文':'EN';
+  byId('language').setAttribute('aria-label',language==='en'?'切换到中文':'Switch to English');
+  const settingsLabel=t(parent?'完成设置':'设置');
+  byId('edit-mode').setAttribute('aria-label',settingsLabel);
+  byId('edit-mode').setAttribute('aria-pressed',parent);
+  byId('edit-mode').title=settingsLabel;
+  byId('previous').setAttribute('aria-label',t('上个月'));
+  byId('next').setAttribute('aria-label',t('下个月'));
+  byId('profile-total').textContent=language==='en'?profileName(profile)+'’s total stars':profileName(profile)+'的累计星星';
+  const panel=byId('entry');
+  if(parent)renderSettings(panel);else renderEntry(panel);
+  panel.insertAdjacentHTML('beforeend','<p class="notice" role="status" id="notice"></p>');
+  renderFilter();
+  renderCalendar();
+}
+byId('language').onclick=()=>{
+  language=language==='en'?'zh':'en';
+  languageChoices[profile]=language;
+  render();
+};
+function switchProfile(id){
+  if(profile===id)return;
+  profile=id;state=loadProfile(id);
+  language=languageChoices[id]??defaultLanguage(id,state);
+  parent=false;currentTask='';editing=null;editingCategory='';calendarFilter='';
+  selected=today();month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  document.body.dataset.profile=id;
+  render();
+}
+for(const id of Object.keys(profiles))byId(id).onclick=()=>switchProfile(id);
+const unlock=byId('unlock');
+byId('edit-mode').onclick=()=>{
+  if(parent){parent=false;editing=null;editingCategory='';render();return;}
+  byId('unlock-form').reset();
+  byId('unlock-error').textContent='';
+  unlock.showModal();
+  byId('phrase').focus();
+};
+byId('cancel-unlock').onclick=()=>unlock.close();
+byId('unlock-form').onsubmit=event=>{
+  event.preventDefault();
+  if(byId('phrase').value.trim()!=='爸爸妈妈'){
+    byId('unlock-error').textContent=t('口令不对，请再试一次。');
+    byId('phrase').focus();
+    return;
+  }
+  unlock.close();
+  parent=true;
+  render();
+};
+function changeMonth(offset){
+  month=new Date(month.getFullYear(),month.getMonth()+offset,1);
+  selected=dateKey(month);renderCalendar();
+}
+byId('calendar-filter').onchange=event=>{calendarFilter=event.target.value;renderCalendar();};
+byId('previous').onclick=()=>changeMonth(-1);
+byId('next').onclick=()=>changeMonth(1);
+render();
+}
+</script>
+</body>
+</html>
