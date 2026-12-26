@@ -317,6 +317,17 @@ function addSocialDefaults(data){
     .map(item=>({...item,unit:'次',active:true,category:categoryId}));
   return {...data,categories,tasks:[...data.tasks,...added],socialRevision:1};
 }
+function addMomReading(data){
+  if(data.momReadingRevision===1)return data;
+  if(data.tasks.some(task=>task.id==='reading'||[task.name,task.nameEn].some(name=>/^(阅读|reading)$/i.test(name?.trim()??'')))){
+    return {...data,momReadingRevision:1};
+  }
+  const category=data.categories.find(item=>item.id==='reading'||/^(阅读|reading)$/i.test(item.name.trim()));
+  const categoryId=category?.id??'reading';
+  const categories=category?data.categories:[...data.categories,{id:categoryId,name:'阅读'}];
+  const tasks=[...data.tasks,{id:'reading',name:'阅读',nameEn:'Reading',icon:'📖',unit:'页',active:true,category:categoryId}];
+  return {...data,categories,tasks,momReadingRevision:1};
+}
 function defaultLanguage(id,data){
   return data.defaultLanguage??(id==='mia'?'en':'zh');
 }
@@ -327,7 +338,7 @@ function loadProfile(id){
   try { data=JSON.parse(localStorage.getItem(settings.key)); } catch {}
   if(!Array.isArray(data?.tasks)||!Array.isArray(data?.logs))data={tasks:settings.tasks,logs:[]};
   const categorized=withCategories(id==='mia'?upgradeMia(data):data,id);
-  const upgraded=id==='mia'?addSocialDefaults(localizeDanceNames(upgradeDanceMoves(categorized))):categorized;
+  const upgraded=id==='mia'?addSocialDefaults(localizeDanceNames(upgradeDanceMoves(categorized))):addMomReading(categorized);
   if(upgraded!==data){
     try { localStorage.setItem(settings.key,JSON.stringify(upgraded)); } catch {}
   }
@@ -414,12 +425,12 @@ function renderFilter(){
 function activityStars(logs){
   if(!logs.length)return '';
   const activities=activityList(logs);
-  const size=22+Math.min(16,Math.log2(Math.max(1,sum(logs)))*5);
+  const uniqueIcons=[...new Map(activities.map(item=>[item.icon,item])).values()];
   const icon=calendarFilter?'<span>'+html(activities[0].icon)+'</span>':'';
-  const marks=calendarFilter?'':'<span class="activity-icons" aria-hidden="true">'+activities.map(item=>
+  const marks=calendarFilter?'':'<span class="activity-icons" aria-hidden="true">'+uniqueIcons.map(item=>
     '<span title="'+html(nameOf(item))+'">'+html(item.icon)+'</span>'
   ).join('')+'</span>';
-  return '<span class="activity-star" style="--size:'+size+'px" aria-hidden="true">'+icon+'</span>'+
+  return '<span class="activity-star" style="--size:28px" aria-hidden="true">'+icon+'</span>'+
     marks;
 }
 function renderCalendar(){
