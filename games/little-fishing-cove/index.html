@@ -154,7 +154,7 @@
 .factory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#dceee5;border:1px solid #c4ded2;border-radius:18px;padding:16px;margin-bottom:12px}
 .factory-head h2{margin:0 0 4px;font-size:1.45rem}.factory-head p{margin:0;color:#52766d;font-size:.88rem}
 .factory-stock{display:flex;gap:6px;flex-wrap:wrap}.factory-stock span{background:#fff;border:1px solid #d4e1d5;border-radius:9px;padding:6px 8px;font-size:.8rem;font-weight:800;color:#2f6456}
-.factory-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.factory-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:12px}
 .factory-tabs button,.factory-sources button,.factory-destinations button,.factory-cars button{border:2px solid #cee0d3;background:#fff;color:#326454;border-radius:12px;padding:10px 8px;font-weight:850;min-height:43px}
 .factory-tabs button.active,.factory-sources button.active,.factory-cars button.active{border-color:#69a98e;background:#d8efe0;box-shadow:inset 0 0 0 1px #69a98e;color:#20574a}
 .factory-panel{border:1px solid #cfe0d4;border-radius:18px;background:#fff;padding:15px;min-width:0}
@@ -170,7 +170,7 @@
 .factory-cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.factory-cars button{font-size:.85rem}
 .factory-destinations{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px}.factory-destinations button:disabled{background:#f2f5ef;opacity:.65}
 .factory-stage-note{font-size:.78rem;color:#59786c}.factory-travel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;align-items:start}
-@media(max-width:670px){.factory-layout,.factory-travel-layout{grid-template-columns:1fr}.factory-sources{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-tabs button{font-size:.78rem;padding:8px 3px}.factory-panel{padding:10px}.factory-sources button{font-size:.8rem;padding:8px 5px}.factory-sources small{font-size:.7rem}.factory-head{padding:12px}.factory-head h2{font-size:1.25rem}.viewbar{gap:4px}.viewbar button{font-size:.78rem;padding:8px 4px}.rod-tab-name{font-size:.62rem}.factory-destinations button{font-size:.82rem}}
+@media(max-width:670px){.factory-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.factory-layout,.factory-travel-layout{grid-template-columns:1fr}.factory-sources{grid-template-columns:repeat(2,minmax(0,1fr))}.factory-tabs button{font-size:.78rem;padding:8px 3px}.factory-panel{padding:10px}.factory-sources button{font-size:.8rem;padding:8px 5px}.factory-sources small{font-size:.7rem}.factory-head{padding:12px}.factory-head h2{font-size:1.25rem}.viewbar{gap:4px}.viewbar button{font-size:.78rem;padding:8px 4px}.rod-tab-name{font-size:.62rem}.factory-destinations button{font-size:.82rem}}
 
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
@@ -254,11 +254,12 @@
  <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
 </section>
 <section id="factoryView" class="view-panel" hidden aria-label="Clam factory">
- <div class="factory-head"><div><h2>🐚 Little Cove Clam Factory</h2><p>Open clams, find pearls, and craft pretty shells.</p></div><div class="factory-stock" id="factoryStock" aria-label="Factory supplies"></div></div>
+ <div class="factory-head"><div><h2>🐚 Little Cove Clam Factory</h2><p>Open clams, craft pretty shells, and grow a coral garden.</p></div><div class="factory-stock" id="factoryStock" aria-label="Factory supplies"></div></div>
  <div class="factory-tabs" role="group" aria-label="Factory stations">
   <button type="button" data-station="open" class="active" aria-pressed="true">🦪 Open clams</button>
   <button type="button" data-station="craft" aria-pressed="false">🧴 Craft shells</button>
   <button type="button" data-station="frogs" aria-pressed="false">🐸 Frog pond</button>
+  <button type="button" data-station="coral" aria-pressed="false">🪸 Coral garden</button>
   <button type="button" data-station="travel" aria-pressed="false">🚗 Travel</button>
  </div>
  <div class="factory-panel" id="factoryOpen">
@@ -278,6 +279,12 @@
  <div class="factory-panel" id="factoryFrogs" hidden>
   <div class="factory-layout"><div><h3>Frog pond</h3><p>Give the frogs lily pads from your pearls or fishing treasures. Watch them hop onto their new pads!</p><p id="factoryFrogStock"></p></div>
    <div class="factory-stage"><canvas id="factoryFrogCanvas" width="520" height="275" aria-label="A pond with frogs and lily pads"></canvas><p id="factoryFrogStatus" class="factory-status" role="status"></p><div class="factory-action"><button type="button" id="factoryGivePad">🌿 Give a lily pad</button></div></div>
+  </div>
+ </div>
+ <div class="factory-panel" id="factoryCoral" hidden>
+  <div class="factory-layout"><div><h3>Coral garden</h3><p>Plant the coral you find in clams and fishing treasures. Watch your colorful reef grow!</p><p id="factoryCoralStock"></p><p id="factoryRainbowStock"></p></div>
+   <div class="factory-stage"><canvas id="factoryCoralCanvas" width="520" height="275" aria-label="Underwater garden with planted coral"></canvas><p id="factoryCoralStatus" class="factory-status" role="status"></p>
+    <div class="factory-action"><button type="button" id="factoryPlantCoral">🪸 Plant coral</button><button type="button" id="factoryPlantRainbow">🌈 Plant rainbow coral</button><button type="button" id="factoryTakeCoral" class="secondary-factory">Return coral to treasures</button><button type="button" id="factoryTakeRainbow" class="secondary-factory">Return rainbow coral to treasures</button></div></div>
   </div>
  </div>
  <div class="factory-panel" id="factoryTravel" hidden>
@@ -955,10 +962,11 @@ const WELCOME_CLAM_COUNT=3,WELCOME_CHEST_X=220;
 /* Each raw clam remembers its water. The bag's clam count is reserved for rod-ready shells. */
 const CLAM_COVERS=['lily','crystal','coral','moonflower','emerald',null,'sunstone','sapphire','star','ice','rainbowcoral',null];
 const CLAM_ORIGIN_LEGACY=WATERS.length;
-const FACTORY_STATIONS=['open','craft','frogs','travel'];
+const FACTORY_STATIONS=['open','craft','frogs','coral','travel'];
+const FACTORY_GEMS=new Set(['crystal','emerald','sunstone','sapphire','star','ice']);
 const FACTORY_CAR_COLORS=['#529ed3','#e78683','#e8bb58'];
 const nonnegativeInt=v=>Math.max(0,Math.min(1000000,Math.floor(Number(v)||0)));
-function emptyFactory(){return {version:1,raw:Array(WATERS.length+1).fill(0),pieces:0,pending:null,glueDrops:0,frogPads:0,car:0};}
+function emptyFactory(){return {version:1,raw:Array(WATERS.length+1).fill(0),pieces:0,pending:null,glueDrops:0,frogPads:0,coralGarden:{coral:0,rainbowcoral:0},car:0};}
 function restoreFactory(existing){
  const state=emptyFactory(),saved=existing.factory;
  if(saved?.version===1){
@@ -968,6 +976,7 @@ function restoreFactory(existing){
   if(p&&Number.isInteger(p.origin)&&p.origin>=0&&p.origin<=CLAM_ORIGIN_LEGACY)state.pending={origin:p.origin,cleaned:!CLAM_COVERS[p.origin]||p.cleaned===true};
   state.glueDrops=state.pieces>=2?Math.min(3,nonnegativeInt(saved.glueDrops)):0;
   state.frogPads=nonnegativeInt(saved.frogPads);
+  for(const key of Object.keys(state.coralGarden))state.coralGarden[key]=nonnegativeInt(saved.coralGarden?.[key]);
   state.car=Number.isInteger(saved.car)&&saved.car>=0&&saved.car<FACTORY_CAR_COLORS.length?saved.car:0;
  }else{
   // The previous version didn't remember individual clam origins. Preserve every
@@ -1848,7 +1857,7 @@ function switchView(next){
  window.scrollTo({top:0,behavior:'auto'});
 }
 $('assistantRodButton').addEventListener('click',()=>switchView('rods'));$('assistantPantryButton').addEventListener('click',()=>switchView('restaurant'));$('fishingTab').addEventListener('click',()=>switchView('fishing'));$('restaurantTab').addEventListener('click',()=>switchView('restaurant'));$('rodsTab').addEventListener('click',()=>switchView('rods'));
-let factoryStation='open',factoryOrigin=-1,factoryHits=0,factoryNote='',factoryCraftNote='',factoryFrogNote='',factoryTravelNote='',factoryDriving=false,factoryRideToken=0;
+let factoryStation='open',factoryOrigin=-1,factoryHits=0,factoryNote='',factoryCraftNote='',factoryFrogNote='',factoryCoralNote='',factoryTravelNote='',factoryDriving=false,factoryRideToken=0;
 function openFactory(fromWater=false){
  if(fromWater){factoryStation='open';factoryHits=0;factoryNote='';if(treasures.factory.raw[zone]>0)factoryOrigin=zone;}
  if(activeView==='factory')renderFactory();else switchView('factory');
@@ -1858,7 +1867,7 @@ function chooseFactoryStation(station){
  factoryStation=station;renderFactory();
 }
 function factoryStock(){
- const f=treasures.factory,values=[['🦪','Unopened clams',factoryRawTotal()],['🐚','Shell pieces',f.pieces],['🦪','Pearls',treasures.bag.pearl],['🐚','Rod-ready clams',treasures.bag.clam],['🌿','Lily pads',treasures.bag.lily]];
+ const f=treasures.factory,values=[['🦪','Unopened clams',factoryRawTotal()],['🐚','Shell pieces',f.pieces],['🦪','Pearls',treasures.bag.pearl],['🐚','Rod-ready clams',treasures.bag.clam],['🌿','Lily pads',treasures.bag.lily],['🪸','Coral planted',f.coralGarden.coral+f.coralGarden.rainbowcoral]];
  $('factoryStock').replaceChildren(...values.map(([icon,label,n])=>{const e=document.createElement('span');e.textContent=icon+' '+label+': '+n;return e}));
 }
 function ensureFactoryOrigin(){
@@ -1869,7 +1878,7 @@ function ensureFactoryOrigin(){
 function renderFactory(){
  factoryStock();document.querySelectorAll('[data-station]').forEach(b=>{const on=b.dataset.station===factoryStation;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
  for(const station of FACTORY_STATIONS)$('factory'+station[0].toUpperCase()+station.slice(1)).hidden=station!==factoryStation;
- if(factoryStation==='open')renderFactoryOpen();else if(factoryStation==='craft')renderFactoryCraft();else if(factoryStation==='frogs')renderFactoryFrogs();else renderFactoryTravel();
+ if(factoryStation==='open')renderFactoryOpen();else if(factoryStation==='craft')renderFactoryCraft();else if(factoryStation==='frogs')renderFactoryFrogs();else if(factoryStation==='coral')renderFactoryCoral();else renderFactoryTravel();
 }
 function renderFactoryOpen(){
  ensureFactoryOrigin();const f=treasures.factory,p=f.pending,source=factoryOrigin,raw=source>=0?f.raw[source]:0;
@@ -1884,18 +1893,19 @@ function renderFactoryOpen(){
  if(!origins.length){const e=document.createElement('p');e.textContent='No unopened clams. Visit new waters to find welcome chests.';$('factorySources').append(e)}
  const cover=p?originCover(p.origin):null;
  $('factoryCrackTitle').textContent=p?originName(p.origin)+' pearl':source>=0?originName(source)+' clam':'Clam opening station';
- const status=p?(p.cleaned?'A beautiful clean pearl! Collect it for your rod.':'A pearl is hiding under '+(cover.key==='lily'?'a lily pad':'a '+cover.name.toLowerCase()+' coating')+'!'):raw?(factoryHits?factoryHits+' of 3 cracks — keep tapping!':'Tap three times to open the clam.'):factoryNote||'Your workbench is ready for a new clam.';
+ const gemCover=!!(p&&!p.cleaned&&cover&&FACTORY_GEMS.has(cover.key));
+ const status=p?(p.cleaned?'A beautiful clean pearl! Save it for your rod.':gemCover?'A '+cover.name.toLowerCase()+' is hiding the pearl! Save the gem to uncover the pearl.':'A pearl is hiding under '+(cover.key==='lily'?'a lily pad':'a '+cover.name.toLowerCase()+' coating')+'!'):raw?(factoryHits?factoryHits+' of 3 cracks — keep tapping!':'Tap three times to open the clam.'):factoryNote||'Your workbench is ready for a new clam.';
  $('factoryCrackStatus').textContent=status;
- const action=$('factoryCrackAction');action.disabled=!p&&!raw;action.textContent=p?(p.cleaned?'Collect pearl':'Remove '+cover.name.toLowerCase()):(factoryHits?'Crack again ('+factoryHits+'/3)':'Crack clam');
+ const action=$('factoryCrackAction');action.disabled=!p&&!raw;action.textContent=p?(p.cleaned||gemCover?'Save for decorating my rod':'Remove '+cover.name.toLowerCase()):(factoryHits?'Crack again ('+factoryHits+'/3)':'Crack clam');
  $('factoryKeepAction').hidden=!!p;$('factoryKeepAction').disabled=!raw;
- $('factoryCrackNote').textContent=p?'The two shell pieces are saved in the crafting area.':factoryNote||'Each open clam reveals one pearl and two shell pieces.';
+ $('factoryCrackNote').textContent=p?(factoryNote||'The two shell pieces are saved in the crafting area.') :factoryNote||'Each open clam reveals one pearl and two shell pieces.';
  drawFactoryCrack();
 }
 function crackFactoryClam(){
  const f=treasures.factory,p=f.pending;
  if(p){
-  if(!p.cleaned){const cover=originCover(p.origin);if(cover)treasures.bag[cover.key]++;p.cleaned=true;factoryNote='Cover saved to your treasures!';}
-  else {treasures.bag.pearl++;f.pending=null;factoryNote='Pearl collected! Find your shell pieces in Craft shells.';}
+  if(!p.cleaned){const cover=originCover(p.origin);if(cover)treasures.bag[cover.key]++;p.cleaned=true;factoryNote=cover&&FACTORY_GEMS.has(cover.key)?cover.name+' saved for decorating your rod!':'Cover saved to your treasures!';}
+  else {treasures.bag.pearl++;f.pending=null;factoryNote='Pearl saved for decorating your rod! Find your shell pieces in Craft shells.';}
   saveTreasures();refreshTreasureStrip();renderFactory();return;
  }
  ensureFactoryOrigin();if(factoryOrigin<0||f.raw[factoryOrigin]<=0)return;
@@ -1936,6 +1946,33 @@ function giveFactoryPad(){
  const token=++frogHopToken,start=performance.now();
  function hop(t){if(token!==frogHopToken||activeView!=='factory'||factoryStation!=='frogs')return;const p=Math.min(1,(t-start)/720);drawFactoryFrogs(p);if(p<1)requestAnimationFrame(hop);}
  requestAnimationFrame(hop);
+}
+function renderFactoryCoral(){
+ const garden=treasures.factory.coralGarden,bag=treasures.bag;
+ $('factoryCoralStock').textContent=bag.coral+' coral available · '+garden.coral+' planted';
+ $('factoryRainbowStock').textContent=bag.rainbowcoral+' rainbow coral available · '+garden.rainbowcoral+' planted';
+ $('factoryCoralStatus').textContent=factoryCoralNote||(garden.coral+garden.rainbowcoral?'Your reef is growing beautifully!':'Your little reef is ready for its first coral.');
+ $('factoryPlantCoral').disabled=bag.coral<1;$('factoryPlantRainbow').disabled=bag.rainbowcoral<1;
+ $('factoryTakeCoral').hidden=garden.coral<1;$('factoryTakeRainbow').hidden=garden.rainbowcoral<1;
+ drawFactoryCoral();
+}
+let coralGrowToken=0;
+function plantFactoryCoral(key){
+ const garden=treasures.factory.coralGarden;
+ if(!Object.hasOwn(garden,key)||treasures.bag[key]<1)return;
+ treasures.bag[key]--;garden[key]++;factoryCoralNote=treasureByKey(key).name+' planted in your reef!';saveTreasures();refreshTreasureStrip();renderFactory();
+ const token=++coralGrowToken,start=performance.now();
+ function grow(t){
+  if(token!==coralGrowToken||activeView!=='factory'||factoryStation!=='coral')return;
+  const progress=Math.min(1,(t-start)/650);drawFactoryCoral(progress,key);if(progress<1)requestAnimationFrame(grow);
+ }
+ requestAnimationFrame(grow);
+}
+function takeFactoryCoral(key){
+ const garden=treasures.factory.coralGarden;
+ if(!Object.hasOwn(garden,key)||garden[key]<1)return;
+ coralGrowToken++;garden[key]--;treasures.bag[key]++;
+ factoryCoralNote=treasureByKey(key).name+' returned to your treasures for decorating your rod.';saveTreasures();refreshTreasureStrip();renderFactory();
 }
 function renderFactoryTravel(){
  document.querySelectorAll('[data-car]').forEach(b=>{const on=Number(b.dataset.car)===treasures.factory.car;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.disabled=factoryDriving});
@@ -2019,6 +2056,22 @@ function drawFactoryFrogs(hop=1){
  littleFrog(c,72,106,1.14);littleFrog(c,437,84,.95);
  if(pads){const [tx,ty]=points[(pads-1)%points.length],x=72+(tx-72)*hop,y=106+(ty-106)*hop-Math.sin(Math.PI*hop)*56;littleFrog(c,x,y-9,.9)}
 }
+function drawFactoryCoral(grow=1,growingKey=null){
+ const c=factoryCanvas('factoryCoralCanvas','#bcefe9','#277f9b'),garden=treasures.factory.coralGarden;
+ // Light rays, bubbles, rippling sand, pebbles and tiny reef fish.
+ c.fillStyle='#fff8';for(const x of [30,160,335])path(c,[[x,0],[x+34,0],[x+125,225],[x+50,225]],'#ffffff12');
+ for(let i=0;i<18;i++){const x=(i*79+27)%520,y=16+(i*47)%170;c.strokeStyle='#dbf9ee88';c.lineWidth=1.2;c.beginPath();c.arc(x,y,2+i%5,0,Math.PI*2);c.stroke();}
+ c.fillStyle='#f1d8a5';c.beginPath();c.moveTo(0,217);c.quadraticCurveTo(120,191,260,216);c.quadraticCurveTo(400,239,520,209);c.lineTo(520,275);c.lineTo(0,275);c.closePath();c.fill();
+ for(let i=0;i<24;i++){const x=(i*91+14)%520,y=239+(i*23)%34;ellipse(c,x,y,3+i%4,2,'#cbb68d');}
+ for(const [x,y,color] of [[80,62,'#ffce75'],[403,88,'#f7a8b8'],[317,47,'#b7f0eb']]){c.save();c.translate(x,y);ellipse(c,0,0,17,9,color);path(c,[[-12,0],[-25,-9],[-25,9]],color);ellipse(c,8,-2,2,2,'#34666b');c.restore();}
+ const total=garden.coral+garden.rainbowcoral,positions=[[77,220,40],[182,214,48],[289,230,47],[408,220,47],[474,239,34],[126,243,34],[233,250,34],[351,247,35]];
+ const count=Math.min(positions.length,total);
+ const rainbowCount=total<=positions.length?garden.rainbowcoral:Math.max(garden.rainbowcoral?1:0,Math.min(garden.coral?count-1:count,Math.round(count*garden.rainbowcoral/total)));
+ let types=Array.from({length:count},(_,i)=>i<rainbowCount?'rainbowcoral':'coral');
+ if(growingKey&&types.includes(growingKey)){types.splice(types.lastIndexOf(growingKey),1);types.push(growingKey);}
+ for(let i=0;i<count;i++){const [x,y,r]=positions[i],key=types[i],g=i===count-1&&key===growingKey?Math.max(.08,grow):1;ellipse(c,x,y+3,r*.65,6,'#8a826b44');paintTreasureShape(c,key,TREASURE_COLORS[key],x,y-r*.72*g,r*g);}
+ if(!total){for(const [x,y] of [[145,222],[260,225],[375,231]])ellipse(c,x,y,26,7,'#dfc394');}
+}
 function drawFactoryTravel(p=0){
  const c=factoryCanvas('factoryTravelCanvas','#cbe8ef','#d4e7ba');
  c.fillStyle='#91bfa0';c.beginPath();c.moveTo(0,128);c.quadraticCurveTo(140,25,280,128);c.quadraticCurveTo(415,62,520,135);c.lineTo(520,210);c.lineTo(0,210);c.fill();
@@ -2034,6 +2087,8 @@ $('factoryCrackAction').onclick=crackFactoryClam;$('factoryKeepAction').onclick=
 $('factoryCrackCanvas').onclick=crackFactoryClam;
 $('factoryGlueAction').onclick=addFactoryGlue;$('factoryJoinAction').onclick=joinFactoryShell;
 $('factoryDecorateAction').onclick=openWorkshop;$('factoryGivePad').onclick=giveFactoryPad;
+$('factoryPlantCoral').onclick=()=>plantFactoryCoral('coral');$('factoryPlantRainbow').onclick=()=>plantFactoryCoral('rainbowcoral');
+$('factoryTakeCoral').onclick=()=>takeFactoryCoral('coral');$('factoryTakeRainbow').onclick=()=>takeFactoryCoral('rainbowcoral');
 $('factoryTab').onclick=()=>switchView('factory');
 
 refreshRodLabels();
