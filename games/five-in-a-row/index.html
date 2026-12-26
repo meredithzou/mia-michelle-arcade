@@ -23,5 +23,5 @@ document.getElementById('undo').onclick=()=>{if(!history.length)return;let[x,y]=
 let celebrationTimer;
 function clearCelebration(){clearTimeout(celebrationTimer);document.getElementById('confetti').replaceChildren();document.getElementById('celebration').classList.remove('show')}
 function celebrate(){clearCelebration();document.getElementById('cheer').textContent='🎉 '+(winner===1?'Black':'White')+' wins!';document.getElementById('celebration').classList.add('show');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const colors=['#dfad41','#579b78','#e88078','#86b6d0','#b79bd0','#faf1d2'];const layer=document.getElementById('confetti');for(let i=0;i<110;i++){const piece=document.createElement('i');piece.style.cssText=`--x:${Math.random()*100}%;--color:${colors[i%colors.length]};--duration:${2.5+Math.random()*1.8}s;--delay:${Math.random()*.65}s;--drift:${Math.random()*240-120}px;--rotation:${Math.random()*1100-550}deg`;layer.append(piece)}celebrationTimer=setTimeout(()=>layer.replaceChildren(),5100)}
-</script><script src="../../shared/arcade-examples.js?v=2ed8b973f00e"></script>
+</script><script src="../../shared/arcade-examples.js?v=4f1946837b1c"></script>
 <script src="../../analytics/config.js?v=f0864bb809c7"></script><script src="../../analytics/analytics.js?v=51cd0bb429b4"></script></body></html>

@@ -228,7 +228,7 @@ const themes={mint:['#f5e6bd','#78a796'],berry:['#f9dfe5','#ac83ae'],ocean:['#e8
 document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{let [l,d]=themes[b.dataset.theme];document.documentElement.style.setProperty('--light',l);document.documentElement.style.setProperty('--dark',d);document.querySelectorAll('[data-theme]').forEach(t=>{t.classList.toggle('on',t===b);t.setAttribute('aria-pressed',t===b)})});
 $('show-moves').onchange=e=>{showMoves=e.target.checked;draw()};draw();
 </script>
-<script src="../../shared/arcade-examples.js?v=2ed8b973f00e"></script>
+<script src="../../shared/arcade-examples.js?v=4f1946837b1c"></script>
 <script src="../../analytics/config.js?v=f0864bb809c7"></script>
 <script src="../../analytics/analytics.js?v=51cd0bb429b4"></script>
 </body></html>
