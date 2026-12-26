@@ -25,18 +25,42 @@
       }
     })();
   </script>
+  <style>
+    #arcade-page-nav {
+      margin-left: auto;
+      justify-content: flex-end;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--holiday-edge, #ddd5e7);
+      border-radius: 13px;
+      background: var(--card);
+    }
+    #arcade-page-nav a {
+      padding: 8px clamp(6px, 1.2vw, 13px);
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      box-shadow: none;
+      font-size: clamp(12px, 1.5vw, 14px);
+      font-weight: 700;
+    }
+    #arcade-page-nav a[aria-current="page"],
+    #arcade-page-nav a:hover {
+      background: color-mix(in srgb, var(--text) 10%, var(--card));
+    }
+    #arcade-page-nav a:focus-visible {
+      outline-offset: -2px;
+    }
+  </style>
 </head>
 <body>
   <div class="wrap">
     <header class="starter-top-bar">
-      <nav class="area-nav" aria-label="Arcade pages">
+      <nav class="area-nav" id="arcade-page-nav" aria-label="Arcade pages">
         <a class="starter-home" href="index.html" aria-current="page">🏠 Main Arcade</a>
         <a class="area-link kids-link" href="kids-corner.html">🧸 Kids’ Corner</a>
-      </nav>
-      <nav class="starter-nav" aria-label="Starter areas">
-        <a class="starter-link beginner-link" href="beginner.html">🌱 Beginner</a>
-        <a class="starter-link warm-up-link" href="warm-up.html">⭐ Warm-Up</a>
-        <a class="starter-link relaxing-link" href="relaxing.html">☁️ Relaxing</a>
+        <a class="area-link" href="family-journal.html">📒 Family Journal</a>
       </nav>
     </header>
     <section class="hero">
