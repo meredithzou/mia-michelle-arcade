@@ -117,6 +117,32 @@
 .world-card:disabled small{color:#65756a}.world-note{margin:9px 1px 1px;font-size:.82rem;color:#4c7164;font-weight:650}
 @media(max-width:550px){.world-toggle{padding:9px 10px}.world-toggle small{font-size:.73rem}.world-toggle b{font-size:.73rem}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-card{gap:5px;padding:7px 6px}.world-card .world-icon{width:32px;height:32px;font-size:1.1rem}.world-card strong{font-size:.83rem}.world-card small{font-size:.7rem}.adventure-stats div{font-size:.69rem}.world-map{padding:8px}}
 .chest-copy .chest-reward{font-size:.82rem;font-weight:750;color:#715925;margin-top:4px}.world-card .world-reward{font-size:.73rem;color:#735c2f}.world-card:disabled .world-reward{color:#6c796b}.treasure-color-card.special{border-color:#d4c6a7}.treasure-color-card.special .treasure-choice{background:#fff7df}.treasure-color-card.special .treasure-choice:disabled{background:#fbf5e8}.treasure-special-heading{grid-column:1/-1;margin:6px 0 0;color:#705729;font-size:1rem;font-weight:850;padding:8px 0 1px}.treasure-choice span:first-of-type{overflow-wrap:anywhere}.slot-opacity{overflow-wrap:anywhere}
+
+/* Illustrated waters: previews use the very same landscape as the fishing board. */
+.world-map{background:linear-gradient(180deg,#e7f5f0 0%,#d5e9ee 100%);padding:13px}
+.adventure-stats{gap:7px;margin-bottom:13px}
+.adventure-stats div{background:#ffffffc9;border:1px solid #c9e5e1}
+.world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.world-card,.world-card:disabled{align-items:stretch;flex-direction:column;gap:0;padding:0;overflow:hidden;border:2px solid #c5dbd8;border-radius:14px;background:#fbfefb;color:#244f53;box-shadow:0 2px 5px #294b5310;text-align:left}
+.world-card:not(:disabled):hover{border-color:#52a5a3;box-shadow:0 3px 9px #236b6b24}
+.world-card.active{border-color:#237d78;background:#e8f8f1;box-shadow:0 0 0 2px #69b9a852}
+.world-art{position:relative;display:block;overflow:hidden;background:var(--water-color)}
+.world-art .world-scene{width:100%;height:auto;aspect-ratio:900/530;display:block;touch-action:auto}
+.world-card .world-icon,.world-card:disabled .world-icon{position:absolute;bottom:6px;left:6px;width:34px;height:34px;border:1px solid #fff9;box-shadow:0 1px 4px #21394235;background:#fffc;filter:none;font-size:1.2rem;pointer-events:none}
+.world-lock{position:absolute;top:7px;left:7px;display:inline-flex;align-items:center;gap:3px;border-radius:99px;background:#20394cbd;color:white;padding:4px 7px;font-size:.72rem;font-weight:750}
+.world-card .world-text{display:block;flex:1;padding:9px 10px 11px;min-width:0}
+.world-card strong{font-size:1rem;color:#254e56;line-height:1.2}
+.world-card small{font-size:.78rem;margin-top:4px;line-height:1.3}
+.world-card .world-reward{font-size:.73rem;line-height:1.3}
+.world-card:disabled .world-text{background:#f5fafb}
+.world-note{margin:12px 2px 2px;color:#285865}
+@media(max-width:550px){
+ .world-map{padding:8px}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .world-card .world-text{padding:7px 6px 9px}.world-card strong{font-size:.86rem}
+ .world-card small,.world-card .world-reward{font-size:.7rem}
+ .world-card .world-icon,.world-card:disabled .world-icon{width:28px;height:28px;font-size:1rem;bottom:4px;left:4px}
+ .world-lock{font-size:.63rem;padding:3px 5px;top:4px;left:4px}
+}
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -466,23 +492,138 @@ $('worldToggle').onclick=()=>setWorldMapOpen($('worldMap').hidden);
 $('helpBtn').onclick=()=>{$('help').hidden=!$('help').hidden;$('helpBtn').setAttribute('aria-expanded',String(!$('help').hidden))};
 $('collectionBtn').onclick=()=>{$('collection').hidden=!$('collection').hidden;$('collectionBtn').setAttribute('aria-expanded',String(!$('collection').hidden));if(!$('collection').hidden)$('collection').scrollIntoView({behavior:'smooth',block:'nearest'})};
 function updateBook(){let discovered=fishTypes.filter((f,i)=>catches[i]>0).length,total=fishTypes.reduce((a,f,i)=>a+(Number(catches[i])||0),0);$('total').textContent=total;$('unique').textContent=discovered;$('fishTotal').textContent=fishTypes.length;$('bookCount').textContent=discovered+' of '+fishTypes.length+' fish';$('fishGrid').innerHTML='';fishTypes.forEach((f,i)=>{let card=document.createElement('div');card.className='fish-card'+(catches[i]?'':' locked');let c=document.createElement('canvas');c.width=100;c.height=60;c.setAttribute('aria-hidden','true');let k=c.getContext('2d');if(catches[i])fish(k,f,55,30,1.1);else{fish(k,{color:'#bac8bd',fin:'#a9b7ae',pattern:'plain'},55,30,1.1);k.fillStyle='#fff';k.font='bold 24px system-ui';k.textAlign='center';k.fillText('?',55,38)}let name=document.createElement('strong');name.textContent=catches[i]?f.name:'Undiscovered';let count=document.createElement('span');count.textContent=catches[i]?(catches[i]+' caught'+(f.weight===1?' · Rare':'') ):WATERS[f.zone].name;if(catches[i]&&f.weight===1)count.className='rare';card.append(c,name,count);$('fishGrid').append(card)})}
-function tree(x,y,s,col){ctx.fillStyle='#8d715b';ctx.fillRect(x-4*s,y-18*s,8*s,25*s);ellipse(ctx,x,y-28*s,22*s,39*s,col);ellipse(ctx,x-10*s,y-24*s,15*s,24*s,col);ellipse(ctx,x+12*s,y-20*s,15*s,24*s,col)}
+function waterTree(c,x,y,s,col){c.fillStyle='#8d715b';c.fillRect(x-4*s,y-18*s,8*s,25*s);ellipse(c,x,y-28*s,22*s,39*s,col);ellipse(c,x-10*s,y-24*s,15*s,24*s,col);ellipse(c,x+12*s,y-20*s,15*s,24*s,col)}
+
+function drawOceanHorizon(c,index,t,th){
+ // Open water, with a distant little island instead of the usual lake hills.
+ c.fillStyle=th.far;c.beginPath();c.moveTo(0,194);c.lineTo(0,161);c.quadraticCurveTo(48,145,112,183);c.lineTo(175,194);c.fill();
+ c.fillStyle=th.near;c.beginPath();c.moveTo(690,194);c.quadraticCurveTo(757,154,808,178);c.quadraticCurveTo(858,163,900,182);c.lineTo(900,194);c.fill();
+ for(let k=0;k<6;k++){let y=177+k*3.8,x=200+k*70;c.strokeStyle='#f5ffff9a';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+32,y-3,x+70,y);c.stroke();}
+ if(index===7){
+  let x=460+Math.sin(t*.00045)*28,y=188;
+  path(c,[[x-23,y-2],[x+26,y-2],[x+15,y+6],[x-15,y+6]],'#557da0');
+  c.strokeStyle='#557da0';c.lineWidth=2;c.beginPath();c.moveTo(x,y-35);c.lineTo(x,y-1);c.stroke();
+  path(c,[[x-3,y-32],[x-3,y-6],[x-22,y-6]],'#fff8df');
+  path(c,[[x+3,y-27],[x+3,y-6],[x+19,y-6]],'#c8ecf6');
+ }
+}
+function drawPalm(c,x,y,scale,lean,col){
+ c.save();c.translate(x,y);c.scale(scale,scale);c.strokeStyle='#94775b';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(lean*.45,-36,lean,-68);c.stroke();
+ for(let j=0;j<5;j++){const a=-Math.PI+(j*.75);c.fillStyle=col;c.beginPath();c.moveTo(lean,-68);c.quadraticCurveTo(lean+Math.cos(a)*30,-68+Math.sin(a)*36-9,lean+Math.cos(a)*54,-68+Math.sin(a)*18+8);c.quadraticCurveTo(lean+Math.cos(a)*25,-68+Math.sin(a)*12,lean,-68);c.fill()}
+ c.restore();
+}
+function drawWaterSkyDetails(c,i,t,th){
+ c.save();
+ if(i===3||i===8){
+  for(let k=0;k<14;k++){const x=42+k*52,y=22+(k*29)%90;const r=i===8?3.4:2.3;path(c,[[x,y-r*2],[x+r*.65,y-r*.6],[x+r*2,y],[x+r*.65,y+r*.6],[x,y+r*2],[x-r*.65,y+r*.6],[x-r*2,y],[x-r*.65,y-r*.6]],'#fff5d5bd');}
+  if(i===8){c.strokeStyle='#f9eaff82';c.lineWidth=2;c.beginPath();c.moveTo(560,37);c.lineTo(515,66);c.stroke();ellipse(c,560,37,3,3,'#fff7de');}
+ }
+ if(i===4||i===9){
+  let peaks=i===9?[[0,178,103,62,209],[186,158,295,35,420],[385,172,535,76,640],[607,169,735,48,848],[785,180,866,91,940]]:[[0,163,108,90,242],[175,170,302,75,454],[435,175,530,102,650],[615,176,748,90,900]];
+  for(let [l,b,x,y,r] of peaks){path(c,[[l,b],[x,y],[r,b]],i===9?'#accbdc':'#94bea2');path(c,[[x,y],[r,b],[x+12,b]],i===9?'#91b3ce':'#72a88d');if(i===9)path(c,[[x,y],[x-(x-l)*.38,b-(b-y)*.62],[x-7,y+(b-y)*.28],[x+12,y+(b-y)*.38],[x+(r-x)*.31,y+(b-y)*.31]],'#f5fcff');}
+ }
+ if(i===5||i===6){
+  c.fillStyle=i===5?'#f0d6bc':'#e9b88f';c.beginPath();c.moveTo(670,194);c.quadraticCurveTo(730,169,790,177);c.quadraticCurveTo(854,171,900,184);c.lineTo(900,194);c.fill();
+  drawPalm(c,830,185,.7,-14,i===5?'#7cab92':'#728e87');drawPalm(c,882,190,.95,-16,i===5?'#8ab6a1':'#6d8e87');
+  if(i===6)drawPalm(c,710,190,.56,16,'#819b8a');
+ }
+ if(i===10){
+  const cols=['#ee999baa','#f6bb8bbb','#fff1a7aa','#b6dfb5bb','#a0d9f0bb','#c0b0edbb'];
+  for(let k=0;k<cols.length;k++){c.strokeStyle=cols[k];c.lineWidth=7;c.beginPath();c.arc(660,169,102-k*7,Math.PI,2*Math.PI);c.stroke()}
+ }
+ c.restore();
+}
+function drawCoral(c,x,y,h,col,accent){
+ c.save();c.translate(x,y);c.scale(h/70,h/70);c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.lineWidth=9;
+ c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-4,-30,0,-66);c.moveTo(-1,-18);c.quadraticCurveTo(-25,-28,-29,-53);c.moveTo(-17,-32);c.lineTo(-42,-42);c.moveTo(-1,-34);c.quadraticCurveTo(22,-39,25,-62);c.moveTo(17,-44);c.lineTo(39,-51);c.moveTo(2,-49);c.lineTo(-11,-77);c.stroke();
+ for(const [px,py] of [[0,-66],[-29,-53],[-42,-42],[25,-62],[39,-51],[-11,-77]])ellipse(c,px,py,4.6,4.6,accent);
+ c.restore();
+}
+function drawShell(c,x,y,size,col){
+ c.save();c.translate(x,y);c.scale(size,size);c.lineJoin='round';c.beginPath();c.moveTo(0,6);c.bezierCurveTo(-24,-4,-23,-21,-10,-21);c.bezierCurveTo(-7,-31,5,-30,10,-24);c.bezierCurveTo(24,-25,29,-6,0,6);c.fillStyle=col;c.fill();
+ c.strokeStyle='#ffffff83';c.lineWidth=1.7;
+ for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(k*4,-10,k*8,-21+Math.abs(k)*3);c.stroke();}
+ ellipse(c,0,4,13,3,'#b18a8c66');c.restore();
+}
+function drawStar(c,x,y,r,col){
+ const pts=Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,v=k%2?r*.45:r;return [x+Math.cos(a)*v,y+Math.sin(a)*v]});
+ path(c,pts,col,'#ffffff35',1.6);ellipse(c,x,y,r*.17,r*.17,'#ffffff55');
+}
+function drawCrystal(c,x,y,h,col){
+ let w=h*.33;path(c,[[x-w,y],[x-w*.86,y-h*.68],[x,y-h],[x+w*.78,y-h*.69],[x+w,y]],col,'#ffffff66',1.5);path(c,[[x,y-h],[x+w*.78,y-h*.69],[x+w,y],[x,y]],'#ffffff41');path(c,[[x,y-h],[x-w*.86,y-h*.68],[x,y]],'#ffffff38');
+}
+function drawWaterSeabed(c,i,t,th){
+ c.save();
+ if(i===3||i===8){
+  for(let k=0;k<6;k++){
+   const x=100+k*139,y=502-(k%2)*4,h=18+(k*13)%36;
+   c.strokeStyle=i===3?'#89a8bc':'#a49dd2';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y-h/2,x-5,y-h);c.stroke();
+   ellipse(c,x-5,y-h,15,13,i===3?'#f9eefc27':'#fff9ca24');
+   for(let j=0;j<5;j++){const a=j*Math.PI*2/5;ellipse(c,x-5+Math.cos(a)*7,y-h+Math.sin(a)*5,6,4.5,i===3?'#f3daf4':'#e5dbff');}
+   ellipse(c,x-5,y-h,3,3,'#fff4c2');
+  }
+ }
+ if(i===4||i===9){
+  const cols=i===9?['#9edcf0','#e0f5fb','#a1bfdc']:['#70cbb1','#a8edcc','#4baca0'];
+  for(const [x,y,h] of [[90,507,75],[133,512,39],[285,509,52],[575,511,68],[618,511,40],[869,508,61]]){
+   drawCrystal(c,x,y,h,cols[Math.floor(x/100)%3]);drawCrystal(c,x+18,y+2,h*.54,cols[Math.floor(x/100+1)%3]);
+  }
+  if(i===9){for(const [x,y,r] of [[340,199,30],[635,200,48],[865,201,26]]){path(c,[[x-r,y],[x-r*.55,y-r*.45],[x+r*.38,y-r*.53],[x+r,y]],'#e9f8ff','#c2e8f6',1);path(c,[[x-r,y],[x+r,y],[x+r*.55,y+r*.35],[x-r*.38,y+r*.25]],'#b4e2f0a2')}}
+ }
+ if(i===5||i===6){
+  for(let k=0;k<7;k++){const x=40+k*133,y=507-(k%2)*11;drawShell(c,x,y,.7+(k%3)*.18,i===5?(k%2?'#f9dce1':'#fff0d7'):(k%2?'#efaa9d':'#ffe1aa'));if(k%2===0)drawStar(c,x+43,y+1,10,i===5?'#dc8cb5':'#efab6f');}
+  if(i===5){for(const [x,y] of [[188,490],[604,494]]){ellipse(c,x,y,22,11,'#d3b5d8');ellipse(c,x,y-3,19,9,'#f4dadd');ellipse(c,x,y-7,7,7,'#fffcf1')}}
+ }
+ if(i===7||i===10){
+  // Deep ocean rock terraces and swaying kelp. All artwork remains behind the fish.
+  for(const [x,y,rx,ry] of [[0,492,90,40],[77,508,82,28],[900,484,100,43],[836,512,63,24],[410,515,68,23]]){
+   ellipse(c,x,y,rx,ry,i===7?'#42678c':'#8f85af');ellipse(c,x-9,y-ry*.36,rx*.67,ry*.4,i===7?'#7297b0':'#b0a0c6');
+  }
+  for(let k=0;k<6;k++){
+   const x=[24,114,245,650,818,884][k],h=[103,79,55,88,73,124][k],wave=Math.sin(t*.0014+k)*11;
+   c.beginPath();c.moveTo(x,514);c.bezierCurveTo(x-28,514-h*.38,x+24+wave,514-h*.63,x+wave,514-h);c.bezierCurveTo(x-2+wave,514-h*.55,x-12,514-h*.35,x+9,514);c.fillStyle=i===7?'#3e8b978d':'#52a7a39a';c.fill();
+  }
+  const reefCols=i===7?[['#a4abe4','#c2c9f4'],['#689bbf','#a0c8ed'],['#ba93b9','#e3b8d0']]:[['#f28fa9','#ffc9cf'],['#f5b37f','#ffe2a6'],['#b89add','#e5cbf5'],['#6fc7b5','#b7efdb'],['#8fb8ec','#cce1ff']];
+  for(let k=0;k<8;k++){const x=[48,156,232,330,485,610,791,875][k],pair=reefCols[k%reefCols.length];drawCoral(c,x,510-(k%2)*8,46+(k*19)%62,pair[0],pair[1]);}
+  for(let k=0;k<4;k++){const x=195+k*171;drawStar(c,x,515-(k%2)*9,9+(k%2)*4,i===7?'#e5ba93':reefCols[(k+1)%reefCols.length][0]);}
+  for(let k=0;k<5;k++){let x=58+k*188,y=360-((t*.016+k*37)%85);c.strokeStyle='#d7faff65';c.lineWidth=1.7;c.beginPath();c.arc(x,y,4+k%3,0,Math.PI*2);c.stroke();}
+ }
+ c.restore();
+}
+function makeWaterPreview(index){
+ const scene=document.createElement('canvas');scene.width=450;scene.height=265;scene.className='world-scene';scene.setAttribute('aria-hidden','true');
+ const c=scene.getContext('2d');c.save();c.scale(.5,.5);drawWaterBackdrop(c,index,1700);
+ // Little fish in the preview suggest this is a fishing spot without revealing fish-book entries.
+ const palette=[{color:'#f5d589',fin:'#e9a77b',pattern:'plain'},{color:'#c2e5e6',fin:'#78b2c6',pattern:'stripe'}];
+ fish(c,palette[0],286,305,1.15,1);fish(c,palette[1],548,389,.98,-1);fish(c,palette[0],725,271,.73,-1);fish(c,palette[1],126,381,.7,1);
+ c.restore();return scene;
+}
+
+function drawWaterBackdrop(c,index,t){
+let th=themes[index],g=c.createLinearGradient(0,0,0,220);g.addColorStop(0,th.skyTop);g.addColorStop(1,th.sky);c.fillStyle=g;c.fillRect(0,0,W,H);if(index===6){ellipse(c,715,109,70,70,'#ffd79345');ellipse(c,715,109,51,51,'#ffdf93');}
+else if(index===3){c.fillStyle='#f8ebff27';ellipse(c,740,63,46,46,'#f8ebff30');c.fillStyle=th.sun;c.beginPath();c.moveTo(747,30);c.bezierCurveTo(711,24,694,58,713,84);c.bezierCurveTo(727,102,753,100,766,78);c.bezierCurveTo(745,87,723,68,728,48);c.bezierCurveTo(731,38,739,33,747,30);c.fill();}
+else{ellipse(c,740,63,35,35,th.sun);ellipse(c,740,63,47,47,'#fff7cf39');}
+for(let i=0;i<4;i++){let x=140+i*216+(t*.005%35),y=48+(i%2)*30;ellipse(c,x,y,40,12,'#ffffffa0');ellipse(c,x-16,y-8,24,12,'#ffffffa0');ellipse(c,x+20,y-5,28,13,'#ffffffa0')}
+if(WATERS[index].kind!=='ocean'){
+c.fillStyle=th.far;c.beginPath();c.moveTo(0,185);c.lineTo(0,152);for(let i=0;i<=900;i+=75)c.lineTo(i,100+Math.sin(i*.015+index)*27+Math.cos(i*.008)*14);c.lineTo(900,190);c.closePath();c.fill();
+c.fillStyle=th.near;c.beginPath();c.moveTo(0,185);for(let i=0;i<=900;i+=45)c.lineTo(i,149+Math.sin(i*.015+1)*19+Math.cos(i*.01)*8);c.lineTo(900,210);c.lineTo(0,210);c.closePath();c.fill();
+if(WATERS[index].kind!=='ocean')for(let i=0;i<13;i++)waterTree(c,25+i*76,178+Math.sin(i*1.7)*7,.45+(i%3)*.12, i%2?th.near:th.land);
+}else{drawOceanHorizon(c,index,t,th);}
+if(index>=3)drawWaterSkyDetails(c,index,t,th);
+let water=c.createLinearGradient(0,194,0,H);water.addColorStop(0,th.water);water.addColorStop(1,th.deep);c.fillStyle=water;c.fillRect(0,194,W,H-194);
+c.fillStyle='#ecf9e32f';for(let i=0;i<8;i++){let x=200+i*120;path(c,[[x,196],[x+27,196],[x+110,495],[x+46,495]],'#ffffff0d')}
+for(let i=0;i<19;i++){let x=((i*91+t*.012)%960)-30,y=204+(i%8)*37;c.strokeStyle='#e4ffed55';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+17,y-4,x+40,y);c.stroke()}
+c.fillStyle=th.sand;c.beginPath();c.moveTo(0,H);c.lineTo(0,506);for(let i=0;i<=900;i+=30)c.lineTo(i,508+Math.sin(i*.02)*8+Math.cos(i*.011)*4);c.lineTo(900,H);c.closePath();c.fill();
+for(let i=0;i<24;i++){let x=20+i*39,y=510+Math.sin(i)*6;ellipse(c,x,y,8+i%4*3,4+i%3, i%2?'#ffffff33':'#315d6740')}
+for(let i=0;i<11;i++){let x=18+i*89+(i%2)*10,base=510,ht=26+(i*17)%56;for(let j=-1;j<=1;j++){c.strokeStyle=th.plant;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x+j*4,base);c.quadraticCurveTo(x+j*16+Math.sin(t*.002+i)*7,base-ht*.63,x+j*13+Math.sin(t*.002+i)*13,base-ht);c.stroke();}}
+if(['bay','ocean'].includes(WATERS[index].kind)){for(let i=0;i<5;i++){let x=65+i*185,y=510;c.strokeStyle=i%2?'#e696a3':'#f1b57c';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x,y-41);c.moveTo(x,y-23);c.lineTo(x-20,y-52);c.moveTo(x,y-14);c.lineTo(x+20,y-39);c.stroke()}}
+if(WATERS[index].kind==='pond'){for(let i=0;i<4;i++){let x=640+i*65,y=207+(i%2)*12;ellipse(c,x,y,23,7,'#4f9f6b');path(c,[[x,y],[x+25,y-5],[x+24,y+4]],th.water);if(i%2===0){ellipse(c,x,y-5,7,5,'#f6a9c1');ellipse(c,x-6,y-5,6,4,'#ffcede');ellipse(c,x+6,y-5,6,4,'#ffcede');ellipse(c,x,y-5,3,3,'#f5d36b')}}}
+if(index===3||index===8){for(let i=0;i<18;i++){const sx=35+i*49,sy=18+(i*31)%82;ellipse(c,sx,sy,1.5+(i%3)*.6,1.5+(i%3)*.6,'#fff9d2');}}
+if(index>=3&&WATERS[index].kind==='lake'){for(let i=0;i<6;i++){let x=55+i*149,y=505,h=18+(i*11)%35;path(c,[[x-12,y],[x-9,y-h*.75],[x+1,y-h],[x+12,y-h*.65],[x+14,y]],index===9?'#d1f4fb':'#92debf',th.plant,1.5);path(c,[[x+1,y-h],[x+1,y],[x+12,y-h*.65]],'#ffffff50');}}
+if(index>=3)drawWaterSeabed(c,index,t,th);
+}
 function drawScene(t){
-let difficulty=levelSettings(),th=themes[zone],g=ctx.createLinearGradient(0,0,0,220);g.addColorStop(0,th.skyTop);g.addColorStop(1,th.sky);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ellipse(ctx,740,63,35,35,th.sun);ellipse(ctx,740,63,47,47,'#fff7cf39');
-for(let i=0;i<4;i++){let x=140+i*216+(t*.005%35),y=48+(i%2)*30;ellipse(ctx,x,y,40,12,'#ffffffa0');ellipse(ctx,x-16,y-8,24,12,'#ffffffa0');ellipse(ctx,x+20,y-5,28,13,'#ffffffa0')}
-ctx.fillStyle=th.far;ctx.beginPath();ctx.moveTo(0,185);ctx.lineTo(0,152);for(let i=0;i<=900;i+=75)ctx.lineTo(i,100+Math.sin(i*.015+zone)*27+Math.cos(i*.008)*14);ctx.lineTo(900,190);ctx.closePath();ctx.fill();
-ctx.fillStyle=th.near;ctx.beginPath();ctx.moveTo(0,185);for(let i=0;i<=900;i+=45)ctx.lineTo(i,149+Math.sin(i*.015+1)*19+Math.cos(i*.01)*8);ctx.lineTo(900,210);ctx.lineTo(0,210);ctx.closePath();ctx.fill();
-if(WATERS[zone].kind!=='ocean')for(let i=0;i<13;i++)tree(25+i*76,178+Math.sin(i*1.7)*7,.45+(i%3)*.12, i%2?th.near:th.land);
-let water=ctx.createLinearGradient(0,194,0,H);water.addColorStop(0,th.water);water.addColorStop(1,th.deep);ctx.fillStyle=water;ctx.fillRect(0,194,W,H-194);
-ctx.fillStyle='#ecf9e32f';for(let i=0;i<8;i++){let x=200+i*120;path(ctx,[[x,196],[x+27,196],[x+110,495],[x+46,495]],'#ffffff0d')}
-for(let i=0;i<19;i++){let x=((i*91+t*.012)%960)-30,y=204+(i%8)*37;ctx.strokeStyle='#e4ffed55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+17,y-4,x+40,y);ctx.stroke()}
-ctx.fillStyle=th.sand;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,506);for(let i=0;i<=900;i+=30)ctx.lineTo(i,508+Math.sin(i*.02)*8+Math.cos(i*.011)*4);ctx.lineTo(900,H);ctx.closePath();ctx.fill();
-for(let i=0;i<24;i++){let x=20+i*39,y=510+Math.sin(i)*6;ellipse(ctx,x,y,8+i%4*3,4+i%3, i%2?'#ffffff33':'#315d6740')}
-for(let i=0;i<11;i++){let x=18+i*89+(i%2)*10,base=510,ht=26+(i*17)%56;for(let j=-1;j<=1;j++){ctx.strokeStyle=th.plant;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+j*4,base);ctx.quadraticCurveTo(x+j*16+Math.sin(t*.002+i)*7,base-ht*.63,x+j*13+Math.sin(t*.002+i)*13,base-ht);ctx.stroke();}}
-if(['bay','ocean'].includes(WATERS[zone].kind)){for(let i=0;i<5;i++){let x=65+i*185,y=510;ctx.strokeStyle=i%2?'#e696a3':'#f1b57c';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-41);ctx.moveTo(x,y-23);ctx.lineTo(x-20,y-52);ctx.moveTo(x,y-14);ctx.lineTo(x+20,y-39);ctx.stroke()}}
-if(WATERS[zone].kind==='pond'){for(let i=0;i<4;i++){let x=640+i*65,y=207+(i%2)*12;ellipse(ctx,x,y,23,7,'#4f9f6b');path(ctx,[[x,y],[x+25,y-5],[x+24,y+4]],th.water);if(i%2===0){ellipse(ctx,x,y-5,7,5,'#f6a9c1');ellipse(ctx,x-6,y-5,6,4,'#ffcede');ellipse(ctx,x+6,y-5,6,4,'#ffcede');ellipse(ctx,x,y-5,3,3,'#f5d36b')}}}
-if(zone===3||zone===8){for(let i=0;i<18;i++){const sx=35+i*49,sy=18+(i*31)%82;ellipse(ctx,sx,sy,1.5+(i%3)*.6,1.5+(i%3)*.6,'#fff9d2');}}
-if(zone>=3&&WATERS[zone].kind==='lake'){for(let i=0;i<6;i++){let x=55+i*149,y=505,h=18+(i*11)%35;path(ctx,[[x-12,y],[x-9,y-h*.75],[x+1,y-h],[x+12,y-h*.65],[x+14,y]],zone===9?'#d1f4fb':'#92debf',th.plant,1.5);path(ctx,[[x+1,y-h],[x+1,y],[x+12,y-h*.65]],'#ffffff50');}}
+let difficulty=levelSettings();drawWaterBackdrop(ctx,zone,t);
 let active=phase==='waiting'||phase==='bite'||phase==='reel';
 for(let f of pool){
  if(f===dragged){/* pointer controls this fish */}
@@ -772,7 +913,11 @@ function refreshAdventure(){
  if(mapChestCount!==found){
   mapChestCount=found;$('worldGrid').replaceChildren(...WATERS.slice(3).map((w,j)=>{
    const i=j+3,open=waterUnlocked(i),b=document.createElement('button');b.type='button';b.dataset.zone=String(i);b.className='world-card';b.disabled=!open;b.style.setProperty('--water-color',w.color);
-   const icon=document.createElement('span');icon.className='world-icon';icon.textContent=open?w.icon:'🔒';const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.chestGift);reward.textContent=gift.icon+' Chest bonus: '+gift.plural;copy.append(name,detail,reward);b.append(icon,copy);b.onclick=()=>selectZone(i);return b;
+   const art=document.createElement('span');art.className='world-art';
+   const icon=document.createElement('span');icon.className='world-icon';icon.textContent=w.icon;icon.setAttribute('aria-hidden','true');
+   art.append(makeWaterPreview(i),icon);
+   if(!open){const lock=document.createElement('span');lock.className='world-lock';lock.textContent='🔒 Locked';lock.setAttribute('aria-hidden','true');art.append(lock);}
+   const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.chestGift);reward.textContent=gift.icon+' Chest bonus: '+gift.plural;copy.append(name,detail,reward);b.append(art,copy);b.onclick=()=>selectZone(i);return b;
   }));
  }
  updateWaterSelection();
