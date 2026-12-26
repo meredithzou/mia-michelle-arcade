@@ -68,6 +68,12 @@
 .sea-chest-target{position:absolute;left:85%;bottom:1%;transform:translateX(-50%);width:clamp(83px,18%,160px);height:23%;background:transparent;display:flex;justify-content:center;align-items:flex-start;padding:4px 1px;cursor:pointer;touch-action:manipulation;border-radius:12px;color:#674a21;font-weight:900}
 .sea-chest-target span{font-size:clamp(.66rem,1.7vw,.86rem);background:#fff2bfed;border:1px solid #edc574;padding:4px 7px;border-radius:10px;box-shadow:0 2px 5px #163a3a34;white-space:normal;line-height:1.1}
 .sea-chest-target[hidden],.chest-info[hidden]{display:none}
+.welcome-chest-target{left:24.5%;height:20%;width:clamp(80px,17%,145px);color:#215e61}
+.welcome-chest-target span{background:#d9ffefee;border-color:#8ad8be;color:#215c56}
+.welcome-chest-info{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:10px 12px;background:#e0f5eb;border:1px solid #a9d9c5;border-radius:13px;color:#285c55;font-size:.88rem}
+.welcome-chest-info[hidden]{display:none}.welcome-chest-info .chest-copy{flex:1;min-width:165px}.welcome-chest-info strong{display:block;color:#23594f}.welcome-chest-info .chest-copy span{display:block;margin-top:3px;font-size:.8rem}
+.welcome-chest-info button{background:#277f70;color:#fff;border:1px solid #206f65;border-radius:10px;padding:9px 11px;min-height:42px;font-size:.83rem;font-weight:850}
+@media(max-width:550px){.sea-chest-target.welcome-chest-target{height:26%}.welcome-chest-info{padding:8px;font-size:.83rem}.welcome-chest-info button{font-size:.78rem;padding:7px 9px}}
 .chest-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;background:#fff4d6;border:1px solid #e8ce8a;border-radius:13px;padding:9px 12px;color:#765326;font-size:.88rem;font-weight:750;flex-wrap:wrap}
 .chest-info strong{color:#65471f}.chest-info .chest-copy{flex:1;min-width:165px}.chest-info .chest-copy span{display:block;margin-top:3px}
 .chest-info button{background:#ffe39c;border:1px solid #d9b65d;border-radius:10px;color:#6a481b;padding:9px 10px;min-height:42px;font-size:.83rem;font-weight:900}
@@ -163,7 +169,8 @@
   <p class="world-note">Catch fish to serve customers. Every 10 customers earns a stronger rod. Every 5 chests unlocks another fishing place!</p>
  </div>
 </section>
-<div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button></div>
+<div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="welcomeChestTarget" class="sea-chest-target welcome-chest-target" aria-label="Open welcome chest with three clams" hidden><span>🐚 Welcome chest</span></button><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button></div>
+<div class="welcome-chest-info" id="welcomeChestInfo" hidden><div class="chest-copy"><strong id="welcomeChestHeading"></strong><span id="welcomeChestStatus" role="status"></span></div><button type="button" id="welcomeChestAction">Open welcome chest</button></div>
 <div class="chest-info" id="chestInfo"><div class="chest-copy"><strong id="chestHeading">Treasure chest</strong><span id="chestStatus" role="status"></span><span id="chestReward" class="chest-reward"></span></div><button type="button" id="chestAction">Try lifting chest</button></div>
 <div class="controls"><button class="secondary" id="helpBtn">❔ How to play</button><button class="primary" id="action">🎣 Cast line</button><button class="secondary" id="collectionBtn">📖 Fish book</button></div>
 <div class="friend-controls" id="friendControls" hidden><strong>Player 1 · Move bait</strong><button type="button" data-steer="-1,0" aria-label="Move bait left">◀</button><button type="button" data-steer="0,-1" aria-label="Move bait up">▲</button><button type="button" data-steer="0,1" aria-label="Move bait down">▼</button><button type="button" data-steer="1,0" aria-label="Move bait right">▶</button></div><div class="meter-wrap" id="meterWrap" hidden aria-label="Reeling progress"><div class="meter" id="meter"></div></div>
@@ -480,11 +487,11 @@ function switchMode(next){
  $('computerInfo').hidden=mode!=='computer';$('humanHelp').hidden=mode!=='human';$('computerHelp').hidden=mode!=='computer';$('aiFishHelp').hidden=mode!=='aiFish';$('friendHelp').hidden=mode!=='friend';$('friendBar').hidden=mode!=='friend';$('friendControls').hidden=mode!=='friend';document.querySelector('main').classList.toggle('with-friend',mode==='friend');canvas.style.cursor=mode==='computer'?'grab':'crosshair';canvas.setAttribute('aria-label',mode==='computer'?'Drag fish toward your assistant’s golden circle. Its catches go to your restaurant.':mode==='aiFish'?'Computer-controlled fish. Tap or drag the bait to catch a fish.':mode==='friend'?'Two-player fishing. Player 1 moves the bait. Player 2 drags fish.':'Animated fishing scene. Tap the water to aim your line.');refreshDifficulty();refreshAssistantUI();setPhase('idle');
 }
 $('humanMode').onclick=()=>switchMode('human');$('computerMode').onclick=()=>switchMode('computer');$('aiFishMode').onclick=()=>switchMode('aiFish');$('friendMode').onclick=()=>switchMode('friend');
-function selectZone(index){
+function selectZone(index,collectLeaving=true){
  if(!Number.isInteger(index)||!WATERS[index]||!waterUnlocked(index))return;
- if(index!==zone){chestPull=null;stopSteer();zone=index;clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
+ if(index!==zone){if(collectLeaving)claimWelcomeClams(zone,false);welcomeJustClaimed=-1;chestPull=null;stopSteer();zone=index;clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
  try{localStorage.setItem('littleFishingCove-water-v1',String(zone))}catch{}
- updateWaterSelection();refreshAdventure();
+ updateWaterSelection();refreshAdventure();refreshWelcomeChestUI();
 }
 document.querySelectorAll('[data-zone]').forEach(b=>b.addEventListener('click',()=>selectZone(Number(b.dataset.zone))));
 $('worldToggle').onclick=()=>setWorldMapOpen($('worldMap').hidden);
@@ -681,6 +688,7 @@ if(active){let yy=phase==='bite'?225+Math.sin(t*.023)*7:phase==='reel'?228-progr
 else if(!chestPull){ctx.strokeStyle='#ffffffd0';ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.beginPath();if(deepMode())ctx.arc(aim,aimDepth,catchRadius(),0,Math.PI*2);else ctx.ellipse(aim,228,28,9,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=mode==='friend'?'#f8c768':'#fffef1';ctx.beginPath();ctx.arc(aim,deepMode()?aimDepth:228,mode==='friend'?11:4,0,Math.PI*2);ctx.fill()}
 if(splash>0){let x=active?bobber.x:aim,y=active?bobber.y:228;ctx.strokeStyle='rgba(255,255,255,'+splash+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,20+(1-splash)*35,5+(1-splash)*9,0,0,7);ctx.stroke();splash=Math.max(0,splash-.026)}
  if(!chestInFront)drawTreasureChest(ctx,t);
+ drawWelcomeChest(ctx,t);
 }
 function animate(t){
  if(activeView!=='fishing'){requestAnimationFrame(animate);return;}
@@ -860,6 +868,7 @@ const TREASURES=[
  {key:'lily',name:'Lily pad',plural:'Lily pads',icon:'🌿',location:'Lily Pond'},
  {key:'crystal',name:'Crystal',plural:'Crystals',icon:'💎',location:'Crystal Lake'},
  {key:'coral',name:'Coral',plural:'Coral',icon:'🪸',location:'Coral Bay'},
+ {key:'clam',name:'Clam',plural:'Clams',icon:'🐚',location:'Welcome chests',welcome:true},
  {key:'moonflower',name:'Moonflower',plural:'Moonflowers',icon:'🌸',location:'Moonflower Pond',zone:3},
  {key:'emerald',name:'Emerald',plural:'Emeralds',icon:'💚',location:'Emerald Lake',zone:4},
  {key:'pearl',name:'Pearl',plural:'Pearls',icon:'🦪',location:'Pearl Bay',zone:5},
@@ -869,7 +878,7 @@ const TREASURES=[
  {key:'ice',name:'Ice crystal',plural:'Ice crystals',icon:'❄️',location:'Glacier Lake',zone:9},
  {key:'rainbowcoral',name:'Rainbow coral',plural:'Rainbow coral',icon:'🌈',location:'Rainbow Reef',zone:10}
 ],TREASURE_SLOT_COUNT=5,TREASURE_KEY='littleFishingCove-treasures-v1';
-const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae'};
+const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',clam:'#e9ad8d',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae'};
 const PALETTE=[['Green','#65b96f'],['Blue','#75d2ec'],['Pink','#f28eae'],['Purple','#a58ae6'],['Yellow','#f1c650'],['Orange','#ee944f'],['Red','#e66a6a'],['White','#f5f2e8'],['Teal','#36b5ad'],['Midnight','#5266a2'],['Mint','#9ce3bd'],['Coral pink','#f28e85']];
 const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const normalizePercent=(value,fallback)=>Number.isFinite(Number(value))&&value!==null&&value!==undefined?Math.max(0,Math.min(100,Math.round(Number(value)))):fallback;
@@ -888,7 +897,7 @@ let customOpen=null,lastRemoval=null;
 
 const treasureDefaults=value=>Object.fromEntries(TREASURES.map(t=>[t.key,value]));
 let treasuresMigrationNeeded=false;
-let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
+let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),welcomeClamsClaimed:WATERS.map(()=>false),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
 try{
  const existing=JSON.parse(localStorage.getItem(TREASURE_KEY)||'null');
  if(existing&&typeof existing==='object'){
@@ -896,6 +905,7 @@ try{
   treasures.chests=WATERS.map((w,i)=>Math.max(ROD_COLLECTION_SIZE*3-1+w.depth,Math.floor(Number(existing.chests?.[i])||0)));
   // Older saves tracked the next rod needed, not the exact number of collected chests.
   treasures.chestCounts=WATERS.map((_,i)=>existing.chestCounts?.[i]!==undefined?Math.max(0,Math.floor(Number(existing.chestCounts[i])||0)):i<3&&Number(existing.chests?.[i])>=ROD_COLLECTION_SIZE*3?1:0);
+  treasures.welcomeClamsClaimed=WATERS.map((_,i)=>existing.welcomeClamsClaimed?.[i]===true);
   treasures.misses=WATERS.map((_,i)=>Math.min(3,Math.max(0,Math.floor(Number(existing.misses?.[i])||0))));
   const found=treasures.chestCounts.reduce((a,b)=>a+b,0);
   if(existing.unlockCredit!==undefined)treasures.unlockCredit=Math.max(0,Math.floor(Number(existing.unlockCredit)||0));
@@ -929,6 +939,28 @@ function waterUnlocked(i){return !!WATERS[i]&&unlockProgress()>=WATERS[i].chests
 function nextWater(){return WATERS.find(w=>w.chests>unlockProgress())}
 function waterTarget(w){return Math.max(0,w.chests-treasures.unlockCredit)}
 function treasureByKey(key){return TREASURES.find(t=>t.key===key)}
+const WELCOME_CLAM_COUNT=3,WELCOME_CHEST_X=220;
+let welcomeJustClaimed=-1;
+function welcomeChestAvailable(i=zone){return waterUnlocked(i)&&!treasures.welcomeClamsClaimed[i];}
+function claimWelcomeClams(i=zone,announce=true){
+ if(!welcomeChestAvailable(i))return false;
+ treasures.welcomeClamsClaimed[i]=true;
+ treasures.bag.clam+=WELCOME_CLAM_COUNT;
+ saveTreasures();refreshTreasureStrip();
+ if(announce&&i===zone){welcomeJustClaimed=i;refreshWelcomeChestUI();}
+ return true;
+}
+function refreshWelcomeChestUI(){
+ const available=welcomeChestAvailable(),justClaimed=welcomeJustClaimed===zone;
+ $('welcomeChestTarget').hidden=!available;
+ $('welcomeChestInfo').hidden=!available&&!justClaimed;
+ if(!available&&!justClaimed)return;
+ $('welcomeChestHeading').textContent=available?'🐚 Welcome chest at '+WATERS[zone].name:'🐚 You found '+WELCOME_CLAM_COUNT+' clams!';
+ $('welcomeChestStatus').textContent=available?'One-time gift: '+WELCOME_CLAM_COUNT+' clams for your fishing rod. Open it now, or they’ll be saved when you leave.':'Your clams are ready to decorate any fishing rod.';
+ $('welcomeChestAction').textContent=available?'Open welcome chest':'Decorate my rod';
+}
+$('welcomeChestTarget').onclick=()=>claimWelcomeClams();
+$('welcomeChestAction').onclick=()=>{if(welcomeChestAvailable())claimWelcomeClams();else if(welcomeJustClaimed===zone)openWorkshop();};
 function chestRewards(i=zone){
  const reward={lily:5,crystal:5,coral:5},bonus=WATERS[i].chestGift;
  reward[bonus]=(reward[bonus]||0)+5;
@@ -965,6 +997,7 @@ function refreshAdventure(){
 }
 
 function refreshChestUI(){
+ refreshWelcomeChestUI();
  const available=chestAvailable(),rod=rodFor(activeRodIndex()),strong=canLiftChest(),next=chestRequiredIndex(),needed=rodFor(next),location=WATERS[zone].name;
  $('chestTarget').hidden=!available||!!chestPull;
  $('chestTarget').classList.toggle('ready',strong);$('chestTarget').classList.toggle('locked',!strong);
@@ -1009,6 +1042,19 @@ function reelChest(){
  if(mode==='computer'){computerDue=performance.now()+4500;$('assistantDelivery').textContent='✓ Treasure chest delivered! 20 decorations collected.'}
  $('hint').textContent='You found a treasure chest!';$('instruction').textContent=newPlaces.length?'New place unlocked! Tap its name on the adventure map.':'Use your treasures to decorate any rod, or lift more chests to discover new waters.';
  catchTimer=setTimeout(()=>{$('catchPopup').hidden=true},4400);
+}
+function drawWelcomeChest(c,t){
+ if(!welcomeChestAvailable())return;
+ const x=WELCOME_CHEST_X,y=CHEST_BOTTOM;
+ c.save();ellipse(c,x,y+2,37,6,'#224b5d55');c.translate(x,y);c.scale(.78,.78);c.lineJoin='round';
+ c.fillStyle='#2c877c';c.strokeStyle='#215951';c.lineWidth=3;c.beginPath();c.roundRect(-40,-37,80,37,6);c.fill();c.stroke();
+ c.fillStyle='#69cbb3';c.beginPath();c.roundRect(-43,-55,86,25,[13,13,4,4]);c.fill();c.stroke();
+ c.strokeStyle='#f8db88';c.lineWidth=6;for(const band of [-29,29]){c.beginPath();c.moveTo(band,-51);c.lineTo(band,-5);c.stroke();}
+ c.strokeStyle='#f8db88';c.lineWidth=2.5;c.beginPath();c.moveTo(-38,-30);c.lineTo(38,-30);c.stroke();
+ paintTreasureShape(c,'clam',TREASURE_COLORS.clam,0,-22,11);
+ c.globalAlpha=.65+.25*Math.sin(t*.004);
+ for(const [sx,sy] of [[-48,-58],[49,-49],[15,-72]]){path(c,[[sx,sy-6],[sx+2,sy-2],[sx+6,sy],[sx+2,sy+2],[sx,sy+6],[sx-2,sy+2],[sx-6,sy],[sx-2,sy-2]],'#fff5c9');}
+ c.restore();
 }
 function drawTreasureChest(c,t){
  if(!chestAvailable()&&!chestPull)return;
@@ -1069,6 +1115,16 @@ function paintTreasureShape(c,key,color,x,y,r){
  }else if(key==='crystal'){
   path(c,[[-11,-4],[-5,-12],[6,-12],[12,-4],[0,12]],color,outline,1.6);
   path(c,[[-11,-4],[12,-4],[0,12]],mid,outline,.8);path(c,[[-5,-12],[6,-12],[3,-4],[-3,-4]],light,color,.7);path(c,[[-3,-4],[3,-4],[0,12]],shadeColor(color,.35),color,.7);
+ }else if(key==='clam'){
+  // Scalloped shell with a rounded hinge and radial ridges.
+  const shell=c.createLinearGradient(0,-12,0,11);shell.addColorStop(0,light);shell.addColorStop(.55,color);shell.addColorStop(1,mid);
+  c.beginPath();c.moveTo(0,11);c.bezierCurveTo(-4,10,-13,3,-12,-3);
+  c.quadraticCurveTo(-14,-9,-8,-10);c.quadraticCurveTo(-6,-14,-2,-11);
+  c.quadraticCurveTo(0,-15,3,-11);c.quadraticCurveTo(8,-13,10,-8);
+  c.quadraticCurveTo(15,-6,12,0);c.bezierCurveTo(10,5,4,10,0,11);c.closePath();
+  c.fillStyle=shell;c.fill();c.strokeStyle=outline;c.lineWidth=1.6;c.stroke();
+  for(const [dx,dy] of [[-9,-7],[-4,-10],[1,-11],[6,-9],[10,-5]]){c.beginPath();c.moveTo(0,9);c.quadraticCurveTo(dx*.5,2,dx,dy);c.strokeStyle=light;c.lineWidth=1.6;c.stroke();}
+  ellipse(c,0,9,3.5,1.9,outline);
  }else if(key==='moonflower'){
   for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.ellipse(0,-6.3,4.7,6.3,0,0,Math.PI*2);c.fillStyle=i%2?light:color;c.fill();c.strokeStyle=outline;c.lineWidth=.8;c.stroke();c.restore();}
   ellipse(c,0,0,3.5,3.5,mid);ellipse(c,-.7,-.8,1.7,1.7,'#fff2cd');
@@ -1205,9 +1261,9 @@ function renderWorkshop(message){
  $('rodSpaceStatus').classList.toggle('full',emptyCount===0);
  const displayTreasures=TREASURES.filter(t=>t.zone===undefined||waterUnlocked(t.zone)||treasures.bag[t.key]>0||slots.some(d=>d?.key===t.key));
  $('treasureChoices').replaceChildren(...displayTreasures.map(t=>{
-  const card=document.createElement('div');card.className='treasure-color-card'+(t.zone!==undefined?' special':'');card.dataset.treasureCard=t.key;
+  const card=document.createElement('div');card.className='treasure-color-card'+(t.zone!==undefined||t.welcome?' special':'');card.dataset.treasureCard=t.key;
   const b=document.createElement('button');b.type='button';b.className='treasure-choice';b.disabled=treasures.bag[t.key]<=0||emptyCount===0;b.setAttribute('aria-label','Add '+t.name+' ('+treasures.bag[t.key]+' available)');
-  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
+  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.welcome?'Visit new waters':t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.welcome?'One-time welcome chests':t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
   b.onclick=()=>changeDecoration(t.key);
   const palette=document.createElement('div');palette.className='color-palette';palette.setAttribute('role','group');palette.setAttribute('aria-label',t.name+' color palette');
   for(const [label,color] of PALETTE){const swatch=document.createElement('button');swatch.type='button';swatch.className='color-swatch'+(treasures.colors[t.key]===color?' selected':'');swatch.style.setProperty('--swatch',color);swatch.textContent=treasures.colors[t.key]===color?'✓':'';swatch.setAttribute('aria-label',label+' '+t.name);swatch.setAttribute('aria-pressed',String(treasures.colors[t.key]===color));swatch.onclick=()=>setTreasureColor(t.key,color);palette.append(swatch)}
@@ -1239,7 +1295,7 @@ function changeDecoration(key){
  if(!treasure)return;
  const spot=!slots[selectedDecorSlot]?selectedDecorSlot:slots.indexOf(null);
  if(spot<0){renderWorkshop('Your rod is full! Remove a decoration before adding another.');return}
- if(treasures.bag[key]<1){renderWorkshop((treasure.zone!==undefined?'Lift a treasure chest at ':'Catch more fish at ')+treasure.location+' to find another '+treasure.name.toLowerCase()+'.');return}
+ if(treasures.bag[key]<1){renderWorkshop(treasure.welcome?'Open a welcome chest at a new fishing place to collect clams.':(treasure.zone!==undefined?'Lift a treasure chest at ':'Catch more fish at ')+treasure.location+' to find another '+treasure.name.toLowerCase()+'.');return}
  treasures.bag[key]--;lastRemoval=null;slots[spot]={key,color:treasures.colors[key],opacity:treasures.opacities[key],transparency:treasures.transparencies[key]};treasures.rods[equippedRod]=slots;customOpen=null;saveTreasures();refreshTreasureStrip();
  const empty=slots.indexOf(null);selectedDecorSlot=empty!==-1?empty:spot;
  renderRodGallery();renderWorkshop('✨ '+treasure.name+' added to spot '+(spot+1)+'! Your other decorations stay in place.');
@@ -1703,7 +1759,7 @@ function switchView(next){
 $('assistantRodButton').addEventListener('click',()=>switchView('rods'));$('assistantPantryButton').addEventListener('click',()=>switchView('restaurant'));$('fishingTab').addEventListener('click',()=>switchView('fishing'));$('restaurantTab').addEventListener('click',()=>switchView('restaurant'));$('rodsTab').addEventListener('click',()=>switchView('rods'));
 refreshRodLabels();
 updateBook();refreshDifficulty();refreshAssistantUI();refreshTreasureStrip();updateUI();refreshAdventure();
-try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater);if(savedWater>=3)setWorldMapOpen(true);}}catch{}
+try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater,false);if(savedWater>=3)setWorldMapOpen(true);}}catch{}
 requestAnimationFrame(animate);
 </script>
 <script src="../../shared/arcade-examples.js?v=27183b24b0e2" defer></script>
