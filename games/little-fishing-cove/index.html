@@ -353,7 +353,7 @@
  <div class="restaurant-footer">A make-believe café for all your colorful game fish.</div>
 </section>
 <section id="rodsView" class="view-panel" hidden aria-label="Fishing rod collection">
- <div class="rod-page-head"><div><h2>My fishing rods</h2><p>Serve 10 customers to earn a stronger rod. Earn the second rod in Collection 2 to lift your first treasure chests!</p></div><span class="rod-count" id="rodCount">1 unlocked</span></div>
+ <div class="rod-page-head"><div><h2>My fishing rods</h2><p>Serve 10 customers to earn a stronger rod. Earn the first rod in Collection 2 to lift your first treasure chests!</p></div><span class="rod-count" id="rodCount">1 unlocked</span></div>
  <div class="rod-loadout"><div class="rod-loadout-item"><div class="loadout-text"><strong>🎣 Your fishing rod</strong><b id="myRodName">Bamboo Rod</b><small id="myRodPower">4 reel taps</small></div><button type="button" class="decorate-button" id="rodDecorateButton" aria-expanded="false" aria-controls="rodWorkshop">✨ Decorate my fishing rod</button></div><div class="rod-loadout-item"><div class="loadout-text"><strong>🤖 Assistant's fishing rod</strong><b id="computerRodName">Bamboo Rod</b><small id="computerRodPower">4 reel taps</small></div><button id="shareRodButton" type="button">Use my rod</button></div></div>
  <section class="rod-workshop" id="rodWorkshop" hidden aria-label="Decorate my fishing rod">
   <div class="workshop-head"><div><h3>Decorate my fishing rod</h3><p>Choose a color, color opacity, and transparency. Tap any decoration on the rod to change it.</p></div><button id="closeWorkshop" type="button">Done</button></div>
@@ -361,7 +361,7 @@
   <div class="treasure-choices" id="treasureChoices" aria-label="Your treasures"></div>
   <div class="workshop-foot"><p class="workshop-status" id="workshopStatus" role="status">Catch fish to find treasures.</p></div>
  </section>
- <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Golden Champion Rod</strong><span id="chestGoalProgress"></span></div>
+ <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Cotton Candy Rod</strong><span id="chestGoalProgress"></span></div>
  <div class="rod-page-progress"><strong id="rodPageProgressText">Next rod</strong><div class="rod-progress-track" id="rodPageProgress" role="progressbar" aria-label="Customers until the next rod" aria-valuemin="0" aria-valuemax="10"><div id="rodPageProgressFill"></div></div></div>
  <div class="rod-gallery" id="rodGallery"></div>
  <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
@@ -1367,7 +1367,7 @@ try{
  }
 }catch{}
 if(!cafe.dishes.length)cafe.dishes=Array(customer().mains.length).fill(null);
-const ROD_COLLECTION_SIZE=8,CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE+2,CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_GATE_VERSION=2;
+const ROD_COLLECTION_SIZE=8,CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE+1,CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_GATE_VERSION=3;
 const RODS=[
  {name:'Bamboo Rod',colors:['#9f754b','#e5b872'],accent:'#72513d',reelStep:25},
  {name:'Coral Rod',colors:['#e66768','#ffb4a5'],accent:'#f8d5ce',reelStep:34},
@@ -1532,7 +1532,7 @@ function originCover(i){const key=coverKeyForOrigin(i);return key?treasureByKey(
 function restoreChestGate(existing,i,count,initialized){
  const saved=Math.floor(Number(existing.chests?.[i])||0);
  if(existing.chestGateVersion!==CHEST_GATE_VERSION&&count===0){
-  if(i<STARTING_WATER_COUNT||!initialized||existing.chestGateVersion!==1)return CHEST_REQUIRED_INDEX;
+  if(i<STARTING_WATER_COUNT||!initialized||![1,2].includes(existing.chestGateVersion))return CHEST_REQUIRED_INDEX;
  }
  return Math.max(CHEST_REQUIRED_INDEX,saved);
 }
@@ -2166,7 +2166,7 @@ $('shareRodButton').addEventListener('click',()=>{
 function renderRodGallery(){
  const unlocked=unlockedRodIndex(),n=cafe.served%10,next=rodFor(unlocked+1);
  refreshRodLabels();if(!$('rodWorkshop').hidden)renderWorkshop();$('rodCount').textContent=(unlocked+1)+' unlocked';
- $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 2, Rod 2 · Power '+CHEST_MIN_STRENGTH;
+ $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection '+(Math.floor(CHEST_REQUIRED_INDEX/ROD_COLLECTION_SIZE)+1)+', Rod '+(CHEST_REQUIRED_INDEX%ROD_COLLECTION_SIZE+1)+' · Power '+CHEST_MIN_STRENGTH;
  $('chestGoalProgress').textContent=cafe.served>=CHEST_REQUIRED_CUSTOMERS?'✓ Chest-lifting rod unlocked!':cafe.served+' / '+CHEST_REQUIRED_CUSTOMERS+' customers served toward treasure chests';
  $('chestRodGoal').classList.toggle('earned',cafe.served>=CHEST_REQUIRED_CUSTOMERS);
 
