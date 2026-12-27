@@ -259,7 +259,7 @@
 <p class="instruction" id="instruction">Catch fish and discover more fishing places!</p>
 <div class="treasure-strip"><div class="treasure-summary"><strong id="zoneTreasureHint">Find lily pads at Lily Pond!</strong><div id="fishingTreasures" class="treasure-counts" aria-label="Your available treasures"></div></div></div>
 <button type="button" class="jelly-release" id="releaseJelly" hidden>Let the jellyfish go</button>
-<p class="jelly-warning">🪼 Aim away from jellyfish. After a jellyfish bite, your next 3 fish are safe. Each glowing dock line is one life.</p>
+<p class="jelly-warning">🪼 Jellyfish rarely bite. After one bites, your next 8 fish catches are safe. Each glowing dock line is one life.</p>
 <div class="helpbox" id="help" hidden><div id="humanHelp"><strong>How to fish</strong><p>1. Tap the water to aim, then tap <b>Cast line</b>.</p><p>2. Wait for a fish to bite. Tap <b>Hook fish!</b> within 10 seconds, before it swims away.</p><p>3. Tap <b>Reel in</b> until your fish is caught. Find it in your fish book!</p></div><div id="computerHelp" hidden><strong>Fish with your assistant!</strong><p>Your robot assistant casts, hooks, and reels automatically. Every fish it catches is yours to cook and serve.</p><p>Drag a fish into the golden circle by the hook, then let go. You can also move fish away from the hook. Use Pause if you want to move fish without the assistant fishing.</p><p>Tap Pantry to see your fish in the restaurant.</p></div><div id="aiFishHelp" hidden><strong>Catch the computer’s fish!</strong><p>1. Tap a fish or a spot in the water, then cast your line.</p><p>2. The computer makes fish dart and change direction. After casting, tap or drag the bait around to follow the fish.</p><p>3. When a fish bites, press <b>Hook fish!</b> within 10 seconds, then <b>Reel in</b>.</p></div><div id="friendHelp" hidden><strong>Two players, one screen</strong><p><b>Player 1:</b> Move the yellow bait by dragging its circle or using the arrow buttons. Cast, hook a fish within 10 seconds, and reel it in.</p><p><b>Player 2:</b> Touch and drag the swimming fish. If a fish is about to be hooked, drag it away quickly to score an escape!</p><p>You can both play at the same time. Switch jobs any time by simply trading places.</p></div></div>
 <section class="collection" id="collection" hidden><div class="collection-head"><h2>My fish book</h2><small id="bookCount">0 fish discovered</small></div><div class="fish-grid" id="fishGrid"></div></section>
 <div class="footer">Take your time fishing — when a fish bites, you have 10 seconds to hook it.</div>
@@ -472,12 +472,14 @@ document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',
 const BITE_WINDOW=10000,ESCAPE_DURATION=1450;const FRIEND_RADIUS=45;let friendCaught=0,friendEscapes=0,steerTimer=null;let aimDepth=330,linePointer=null;let mode='human',computerPaused=false,computerTotal=Math.max(0,Math.floor(Number(catches.assistantDelivered)||0)),computerDue=0,assistantTarget=null,dragged=null,dragPointer=null,dragMoved=false,dragStart=null,recastAt=0;
 let chestPull=null;
 const MAX_LIVES=6,JELLY_ID=-1,LIVES_KEY='littleFishingCove-lives-v1';
-const JELLY_GRACE_CATCHES=3,JELLY_NEAR_CHANCE=.08,JELLY_GRACE_KEY='littleFishingCove-jellyGrace-v1';
-let jellyGrace=JELLY_GRACE_CATCHES,aimedJelly=null;
+const JELLY_GRACE_CATCHES=8,JELLY_CAST_CHANCE=.05,JELLY_GRACE_KEY='littleFishingCove-jellyGrace-v2';
+let jellyGrace=JELLY_GRACE_CATCHES,aimedJelly=null,jellyCastAllowed=false;
 try{const saved=localStorage.getItem(JELLY_GRACE_KEY);if(saved!==null&&/^\d+$/.test(saved))jellyGrace=Math.min(JELLY_GRACE_CATCHES,Number(saved));}catch{}
 function saveJellyGrace(){try{localStorage.setItem(JELLY_GRACE_KEY,String(jellyGrace));}catch{}}
-function startJellyGrace(){jellyGrace=JELLY_GRACE_CATCHES;saveJellyGrace();}
+function startJellyGrace(){jellyGrace=JELLY_GRACE_CATCHES;jellyCastAllowed=false;saveJellyGrace();}
 function useJellyGrace(){if(jellyGrace>0){jellyGrace--;saveJellyGrace();}}
+// Exactly one chance per human-controlled cast, including intentional jellyfish taps.
+function rollJellyCast(roll=Math.random){jellyCastAllowed=jellyGrace===0&&roll()<JELLY_CAST_CHANCE;return jellyCastAllowed;}
 let lives=MAX_LIVES;
 try{const saved=localStorage.getItem(LIVES_KEY);if(saved!==null&&/^\d+$/.test(saved))lives=Math.min(MAX_LIVES,Math.max(0,Number(saved)));}catch{}
 function saveLives(){try{localStorage.setItem(LIVES_KEY,String(lives));}catch{}}
@@ -585,7 +587,7 @@ function drawJellyfish(c,f,t){
  ellipse(c,-9,-16,8,4,'#ffffff99');ellipse(c,-5,-2,2.1,2.5,'#664774');ellipse(c,6,-2,2.1,2.5,'#664774');
  c.fillStyle='#ffe3a1';c.strokeStyle='#9d5256';c.lineWidth=1.4;c.beginPath();c.arc(21,-21,9,0,Math.PI*2);c.fill();c.stroke();c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#8d4046';c.fillText('!',21,-16.5);c.restore();
 }
-function makePool(){aimedJelly=null;let ids=fishTypes.map((f,i)=>f.zone===zone?i:null).filter(x=>x!==null);pool=Array.from({length:10},(_,i)=>({id:ids[i%4],x:55+Math.random()*790,y:254+Math.random()*220,vx:(Math.random()>.5?1:-1)*(.36+Math.random()*.55),size: .72+Math.random()*.43,seed:Math.random()*10,steer:Math.random()*6.28,heldUntil:0,goalX:100+Math.random()*700,goalY:260+Math.random()*205,goalAt:0,dodgeAt:0,dodgeUntil:0}));
+function makePool(){aimedJelly=null;jellyCastAllowed=false;let ids=fishTypes.map((f,i)=>f.zone===zone?i:null).filter(x=>x!==null);pool=Array.from({length:10},(_,i)=>({id:ids[i%4],x:55+Math.random()*790,y:254+Math.random()*220,vx:(Math.random()>.5?1:-1)*(.36+Math.random()*.55),size: .72+Math.random()*.43,seed:Math.random()*10,steer:Math.random()*6.28,heldUntil:0,goalX:100+Math.random()*700,goalY:260+Math.random()*205,goalAt:0,dodgeAt:0,dodgeUntil:0}));
  for(let i=0;i<2;i++)pool.push({id:JELLY_ID,x:i?690:390,y:i?403:300,vx:i?-.28:.32,size:1.02,seed:i*3+1,heldUntil:0,goalX:450,goalY:335,goalAt:0,dodgeAt:0,dodgeUntil:0});
 }
 makePool();
@@ -633,14 +635,12 @@ if(mode==='computer'){let msgs={idle:'Your assistant is getting ready…',waitin
  if(lives===0){$('action').disabled=true;$('action').textContent='Out of lives';$('action').classList.remove('bite');$('hint').textContent='All six lives are gone!';$('instruction').textContent='Try and play again for six fresh lives.';$('meterWrap').hidden=true;$('biteClock').hidden=true;}
  refreshChestUI();
 }
-function chooseHumanJelly(now,roll=Math.random){
- // Touching a jellyfish itself can target it. Sharing its horizontal position is
- // not enough: an accidental nearby bite is rare, and never repeats right away.
- if(jellyGrace>0)return null;
+function chooseHumanJelly(now){
+ // Even a direct tap cannot bypass the rare-per-cast roll or safe-catch streak.
+ if(jellyGrace>0||!jellyCastAllowed)return null;
  const eligible=pool.filter(f=>f.id===JELLY_ID&&now>=(f.escapeUntil||0));
  if(aimedJelly&&eligible.includes(aimedJelly)&&Math.abs(aimedJelly.x-aim)<65)return aimedJelly;
- const nearby=eligible.filter(f=>Math.abs(f.x-aim)<=22).sort((a,b)=>Math.abs(a.x-aim)-Math.abs(b.x-aim))[0];
- return nearby&&roll()<JELLY_NEAR_CHANCE?nearby:null;
+ return eligible.filter(f=>Math.abs(f.x-aim)<=22).sort((a,b)=>Math.abs(a.x-aim)-Math.abs(b.x-aim))[0]||null;
 }
 function findDeepBite(now){
  const candidates=pool.filter(f=>now>=(f.escapeUntil||0)).map(f=>({f,d:Math.hypot(f.x-aim,f.y-aimDepth)})).sort((a,b)=>a.d-b.d);
@@ -648,15 +648,15 @@ function findDeepBite(now){
  // a much smaller radius and be outside the protected interval.
  const fish=candidates.find(c=>c.f.id!==JELLY_ID&&c.d<=catchRadius());
  if(fish)return fish.f;
- if(jellyGrace>0)return null;
+ if(jellyGrace>0||!jellyCastAllowed)return null;
  return candidates.find(c=>c.f.id===JELLY_ID&&c.d<=24)?.f||null;
 }
-function cast(){if(!readyToCast())return;clearTimeout(catchTimer);$('catchPopup').hidden=true;bobber={x:aim,y:228};if(deepMode()){hooked=null;waitingFish=null;waitUntil=performance.now()+450;}else{const now=performance.now(),jelly=chooseHumanJelly(now);
+function cast(){if(!readyToCast())return;rollJellyCast();clearTimeout(catchTimer);$('catchPopup').hidden=true;bobber={x:aim,y:228};if(deepMode()){hooked=null;waitingFish=null;waitUntil=performance.now()+450;}else{const now=performance.now(),jelly=chooseHumanJelly(now);
  if(jelly){hooked=JELLY_ID;waitingFish=jelly;}
  else{hooked=chooseFish();waitingFish=pool.find(f=>f.id===hooked&&now>=(f.escapeUntil||0))||pool.find(f=>f.id===hooked)||pool[0];}
  waitUntil=now+2200+Math.random()*1700;}aimedJelly=null;splash=1;progress=0;setPhase('waiting')}
 function computerCast(){
- if(lives===0)return;clearTimeout(catchTimer);$('catchPopup').hidden=true;
+ if(lives===0)return;jellyCastAllowed=false;clearTimeout(catchTimer);$('catchPopup').hidden=true;
  let choices=pool.filter(f=>f.id!==JELLY_ID&&f.x>210&&f.x<820&&f!==dragged);
  let target=choices.sort((a,b)=>a.y-b.y)[0]||pool.find(f=>f.id!==JELLY_ID&&f!==dragged)||pool[0];
  assistantTarget=target;
@@ -764,7 +764,7 @@ canvas.addEventListener('pointermove',e=>{if(deepMode()&&e.pointerId===linePoint
 function endDrag(e){if(e.pointerId===linePointer){linePointer=null;return;}if(!dragged||e.pointerId!==dragPointer)return;if(dragMoved)moveFish(dragged,coords(e));dragged.heldUntil=performance.now()+1700;dragged=null;dragPointer=null;canvas.style.cursor=mode==='computer'?'grab':'crosshair';}
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 function switchMode(next){
- if(mode===next)return;aimedJelly=null;chestPull=null;stopSteer();if(dragged)dragged.heldUntil=0;mode=next;linePointer=null;aim=580;aimDepth=330;computerPaused=false;dragged=null;dragPointer=null;waitingFish=null;hooked=null;progress=0;clearTimeout(catchTimer);$('catchPopup').hidden=true;
+ if(mode===next)return;aimedJelly=null;jellyCastAllowed=false;chestPull=null;stopSteer();if(dragged)dragged.heldUntil=0;mode=next;linePointer=null;aim=580;aimDepth=330;computerPaused=false;dragged=null;dragPointer=null;waitingFish=null;hooked=null;progress=0;clearTimeout(catchTimer);$('catchPopup').hidden=true;
  $('humanMode').classList.toggle('active',mode==='human');$('computerMode').classList.toggle('active',mode==='computer');$('aiFishMode').classList.toggle('active',mode==='aiFish');$('friendMode').classList.toggle('active',mode==='friend');$('humanMode').setAttribute('aria-pressed',String(mode==='human'));$('computerMode').setAttribute('aria-pressed',String(mode==='computer'));$('aiFishMode').setAttribute('aria-pressed',String(mode==='aiFish'));$('friendMode').setAttribute('aria-pressed',String(mode==='friend'));
  $('computerInfo').hidden=mode!=='computer';$('humanHelp').hidden=mode!=='human';$('computerHelp').hidden=mode!=='computer';$('aiFishHelp').hidden=mode!=='aiFish';$('friendHelp').hidden=mode!=='friend';$('friendBar').hidden=mode!=='friend';$('friendControls').hidden=mode!=='friend';document.querySelector('main').classList.toggle('with-friend',mode==='friend');canvas.style.cursor=mode==='computer'?'grab':'crosshair';canvas.setAttribute('aria-label',mode==='computer'?'Drag fish toward your assistant’s golden circle. Its catches go to your restaurant.':mode==='aiFish'?'Computer-controlled fish. Tap or drag the bait to catch a fish.':mode==='friend'?'Two-player fishing. Player 1 moves the bait. Player 2 drags fish.':'Animated fishing scene. Tap the water to aim your line.');refreshDifficulty();refreshAssistantUI();setPhase('idle');
 }
