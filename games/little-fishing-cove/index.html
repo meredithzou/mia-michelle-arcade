@@ -243,9 +243,10 @@
 .sushi-step{border:2px solid #d0e3d6;background:#e7f2e6;border-radius:10px;min-height:48px;padding:7px 5px;font-weight:850;font-size:.81rem;color:#285b4d;line-height:1.2}
 .sushi-status{font-size:.79rem;color:#4a7062;margin:7px 0 0;line-height:1.35}
 .sushi-status.good{color:#307348;font-weight:800}
-.sushi-board{border-radius:23px;aspect-ratio:1.5;background:#fffaf0;border-color:#ddc8a6}
-.meal-preview .plate-inner canvas.sushi-sprite{width:min(185px,78%);max-width:100%;height:auto;min-width:90px}
-.batch-fish canvas.sushi-sprite{min-width:0!important;width:100%!important;max-width:128px;height:auto}
+.sushi-board{border-radius:23px;aspect-ratio:1.5;background:linear-gradient(145deg,#65c3cc,#3196ad);border-color:#258497;box-shadow:0 5px 0 #1b687b,0 7px 14px #24645b38;color:#103e49}
+.sushi-board .plate-empty{color:#103e49}
+.meal-preview .plate-inner canvas.sushi-sprite{width:min(230px,96%);max-width:100%;height:auto;min-width:90px;aspect-ratio:210/140}
+.batch-fish canvas.sushi-sprite{min-width:0!important;width:100%!important;max-width:128px;height:auto;aspect-ratio:210/140;background:linear-gradient(145deg,#65c3cc,#3196ad);border:2px solid #258497;border-radius:9px}
 @media(max-width:500px){.recipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.recipe-grid button{font-size:.71rem;padding:6px 2px;min-height:56px}.recipe-grid button span{font-size:1.28rem}.sushi-builder{padding:8px}.sushi-type{font-size:.7rem}.sushi-step{font-size:.75rem}}
 
 </style>
@@ -2296,15 +2297,15 @@ function sushiSprite(item,rice=true,topping=true){
  const c=document.createElement('canvas');c.width=210;c.height=140;c.className='sushi-sprite';c.setAttribute('aria-hidden','true');const k=c.getContext('2d');
  const type=item.sushiType||'onigiri',f=fishTypes[item.fish],tint=f?.name==='Salmon'?'#f18f73':f?.color||'#f2a28f';
  const rounded=(x,y,w,h,r,col)=>{k.fillStyle=col;k.beginPath();k.roundRect(x,y,w,h,r);k.fill()};
- const riceGrains=(x,y,w,h)=>{for(let i=0;i<33;i++){const xx=x+5+(i*19)%Math.max(1,w-10),yy=y+4+(i*11)%Math.max(1,h-8);ellipse(k,xx,yy,2.4,1.1,i%3?'#e4dfcc':'#fffef7');}};
+ const riceGrains=(x,y,w,h)=>{for(let i=0;i<33;i++){const xx=x+5+(i*19)%Math.max(1,w-10),yy=y+4+(i*11)%Math.max(1,h-8);ellipse(k,xx,yy,2.7,1.35,i%3?'#d6cbb1':'#fff');}};
  const slice=(x,y,w,h)=>{rounded(x,y,w,h,9,tint);k.save();k.beginPath();k.roundRect(x,y,w,h,9);k.clip();k.strokeStyle='#fff3dcaa';k.lineWidth=3;for(let j=-h;j<w+h;j+=13){k.beginPath();k.moveTo(x+j,y);k.quadraticCurveTo(x+j+8,y+h/2,x+j+h,y+h);k.stroke();}k.restore();};
  if(rice){
   if(type==='roll'){
-   for(const [x,y] of [[65,76],[108,76],[85,51]]){ellipse(k,x,y+9,22,19,'#23594d');ellipse(k,x,y,22,19,'#366f5a');ellipse(k,x,y,17,14,'#fff4db');ellipse(k,x,y,12,10,'#eae0c9');if(topping)ellipse(k,x-3,y-1,7,6,tint);if(topping)ellipse(k,x+5,y+3,3,5,'#8bb470');}
+   for(const [x,y] of [[65,76],[108,76],[85,51]]){ellipse(k,x,y+9,22,19,'#23594d');ellipse(k,x,y,22,19,'#366f5a');ellipse(k,x,y,17,14,'#fffdf4');ellipse(k,x,y,12,10,'#e4dac3');for(let j=0;j<9;j++){const a=j*Math.PI*2/9;ellipse(k,x+Math.cos(a)*14,y+Math.sin(a)*11,1.8,1,'#d2c6aa');}if(topping)ellipse(k,x-3,y-1,7,6,tint);if(topping)ellipse(k,x+5,y+3,3,5,'#8bb470');}
   }else if(type==='nigiri'){
-   ellipse(k,94,87,61,13,'#c7c0ae55');rounded(35,55,118,35,16,'#eee8d6');rounded(37,51,114,30,15,'#fffdf2');riceGrains(40,55,108,23);if(topping)slice(27,32,133,28);
+   ellipse(k,94,87,61,13,'#164b5b55');rounded(35,55,118,35,16,'#9e947b');rounded(37,52,114,35,15,'#e6dbc4');rounded(36,49,116,32,16,'#a89e87');rounded(38,51,112,28,14,'#fffdf4');k.save();k.beginPath();k.roundRect(38,51,112,28,14);k.clip();riceGrains(40,54,108,23);k.restore();if(topping)slice(27,32,133,28);
   }else{
-   ellipse(k,92,98,58,10,'#c7c0ae55');k.fillStyle='#fffdf2';k.beginPath();k.moveTo(35,83);k.quadraticCurveTo(30,78,47,60);k.lineTo(73,31);k.quadraticCurveTo(92,8,109,29);k.lineTo(146,72);k.quadraticCurveTo(162,94,136,98);k.lineTo(53,98);k.quadraticCurveTo(31,97,35,83);k.fill();k.save();k.clip();riceGrains(38,28,113,68);k.restore();rounded(74,71,40,27,4,'#345d4a');if(topping){k.save();k.translate(92,33);k.rotate(-.06);slice(-57,-9,114,28);k.restore();}
+   ellipse(k,92,98,58,10,'#164b5b55');k.fillStyle='#fffdf4';k.beginPath();k.moveTo(35,83);k.quadraticCurveTo(30,78,47,60);k.lineTo(73,31);k.quadraticCurveTo(92,8,109,29);k.lineTo(146,72);k.quadraticCurveTo(162,94,136,98);k.lineTo(53,98);k.quadraticCurveTo(31,97,35,83);k.closePath();k.fill();k.lineWidth=2.3;k.strokeStyle='#a99d80';k.stroke();k.save();k.clip();riceGrains(38,28,113,68);k.restore();rounded(74,71,40,27,4,'#345d4a');if(topping){k.save();k.translate(92,33);k.rotate(-.06);slice(-57,-9,114,28);k.restore();}
   }
  }else if(topping)slice(38,45,114,33);
  const list=dishSauces(item);for(let i=0;i<list.length;i++){
