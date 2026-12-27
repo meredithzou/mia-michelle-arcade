@@ -203,6 +203,7 @@
 .fisher-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .fisher-outfit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fisher-choice{background:#fff;color:#41695c;border:2px solid #d3e5d6;min-height:46px;border-radius:11px;padding:6px 4px;font-weight:800;font-size:.86rem;line-height:1.16}
+.fisher-choice[hidden]{display:none}
 .fisher-choice[aria-pressed=true]{background:#dff1d9;color:#285746;border-color:#509669;box-shadow:0 2px 0 #b1d8ae}
 .fisher-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .fisher-color-card{background:#fff;border:1px solid #d3e5d6;border-radius:12px;padding:8px;min-width:0}
@@ -290,6 +291,7 @@
   <div class="fisher-preview-card"><canvas id="fisherPreview" width="360" height="240" aria-label="Live preview of your fisher sitting on the dock"></canvas><strong id="fisherPreviewName">Boy · T-shirt</strong></div>
   <div class="fisher-options" id="fisherLookPanel">
    <fieldset><legend>Choose your fisher</legend><div class="fisher-choice-grid"><button type="button" class="fisher-choice" data-fisher-gender="boy" aria-pressed="true">Boy</button><button type="button" class="fisher-choice" data-fisher-gender="girl" aria-pressed="false">Girl</button></div></fieldset>
+   <fieldset><legend>Hairstyle</legend><div class="fisher-choice-grid" id="fisherHairStyles"></div></fieldset>
    <fieldset><legend>Choose an outfit</legend><div class="fisher-choice-grid fisher-outfit-grid" id="fisherOutfits"></div></fieldset>
    <fieldset><legend>Choose your clothing colors</legend><div class="fisher-colors" id="fisherColors"></div></fieldset>
    <button type="button" id="fisherReset" class="fisher-reset">Reset look</button>
@@ -940,7 +942,8 @@ if(index>=3)drawWaterSeabed(c,artIndex,t,th);
 const FISHER_KEY='littleFishingCove-fisher-v1';
 const FISHER_OUTFITS={tee:'T-shirt',vest:'Fishing vest',hoodie:'Hoodie',raincoat:'Raincoat',overalls:'Overalls',dress:'Dress'};
 const CHAIR_PATTERNS={plain:'Plain',stripes:'Stripes',dots:'Polka dots',stars:'Stars',hearts:'Hearts',plaid:'Checks',waves:'Waves',flowers:'Flowers'};
-const FISHER_DEFAULT={gender:'boy',outfit:'tee',top:'#f4bd5c',bottom:'#226e75',hat:'#f4c66a',shoes:'#684d3c',seat:'dock',chairColor:'#bf8d62',chairInk:'#fff2d7',chairPattern:'plain'};
+const FISHER_HAIR={girl:{'straight-long':'Long straight hair','curly-long':'Long curly hair','straight-short':'Short straight hair','curly-short':'Short curly hair'},boy:{'straight-short':'Straight hair','curly-short':'Curly hair'}};
+const FISHER_DEFAULT={gender:'boy',girlHair:'straight-long',boyHair:'straight-short',outfit:'tee',top:'#f4bd5c',bottom:'#226e75',hat:'#f4c66a',shoes:'#684d3c',seat:'dock',chairColor:'#bf8d62',chairInk:'#fff2d7',chairPattern:'plain'};
 const FISHER_COLORS=[['Sunshine','#f4bd5c'],['Coral','#ed7992'],['Ocean','#3886c7'],['Mint','#6ebd92'],['Lavender','#a78bd4'],['Red','#bc514b'],['Cream','#fff2d7'],['Chocolate','#684d3c']];
 const FISHER_PARTS={top:'Top',bottom:'Pants / skirt',hat:'Hat',shoes:'Shoes'};
 const CHAIR_PARTS={chairColor:'Chair color',chairInk:'Pattern color'};
@@ -949,6 +952,10 @@ let fisherTab='look';
 function normalizeFisher(raw){
  const v={...FISHER_DEFAULT};
  if(raw?.gender==='boy'||raw?.gender==='girl')v.gender=raw.gender;
+ for(const gender of ['boy','girl']){
+  const part=gender+'Hair';
+  if(Object.hasOwn(FISHER_HAIR[gender],raw?.[part]))v[part]=raw[part];
+ }
  if(Object.hasOwn(FISHER_OUTFITS,raw?.outfit))v.outfit=raw.outfit;
  if(raw?.seat==='chair'||raw?.seat==='dock')v.seat=raw.seat;
  if(Object.hasOwn(CHAIR_PATTERNS,raw?.chairPattern))v.chairPattern=raw.chairPattern;
@@ -957,6 +964,8 @@ function normalizeFisher(raw){
 }
 let fisherLook={...FISHER_DEFAULT};
 try{fisherLook=normalizeFisher(JSON.parse(localStorage.getItem(FISHER_KEY)||'{}'))}catch{}
+function fisherHair(look=fisherLook){return look[look.gender+'Hair']}
+function fisherHairName(look=fisherLook){return FISHER_HAIR[look.gender][fisherHair(look)]}
 function saveFisher(){try{localStorage.setItem(FISHER_KEY,JSON.stringify(fisherLook))}catch{}}
 function shadeFisher(color,amount){
  const n=parseInt(color.slice(1),16),mix=v=>Math.max(0,Math.min(255,Math.round(amount>0?v+(255-v)*amount:v*(1+amount))));
@@ -978,6 +987,54 @@ function drawChairFabric(c,x,y,w,h,r,base,ink,pattern){
   }
  }
  c.restore();
+}
+// Hair is drawn in two layers so longer locks fall behind the shoulders and
+// the visible fringe sits beneath the fisher's hat. The same drawing is used in the preview and on the dock.
+function drawFisherHair(c,look,hair,layer){
+ const style=fisherHair(look),long=style.endsWith('-long'),curly=style.startsWith('curly'),girl=look.gender==='girl';
+ const dark=shadeFisher(hair,-.18),light=shadeFisher(hair,.23);
+ const shape=(fill,draw)=>{c.beginPath();draw();c.closePath();c.fillStyle=fill;c.fill()};
+ const strand=(color,width,draw)=>{c.beginPath();draw();c.strokeStyle=color;c.lineWidth=width;c.stroke()};
+ const curl=(x,y,rx,ry)=>{
+  ellipse(c,x,y,rx,ry,hair);
+  c.beginPath();c.ellipse(x-1,y-1,rx*.54,ry*.55,-.18,3.6,5.8);c.strokeStyle=light;c.lineWidth=1.5;c.stroke();
+ };
+ if(layer==='back'){
+  if(long&&!curly){
+   // A smooth silhouette with a gently rounded hem at the lower back.
+   shape(dark,()=>{c.moveTo(-25,-101);c.bezierCurveTo(-37,-89,-33,-59,-37,-43);c.quadraticCurveTo(-24,-36,-9,-43);c.bezierCurveTo(-15,-53,-11,-84,-16,-101)});
+   shape(hair,()=>{c.moveTo(-27,-98);c.bezierCurveTo(-33,-83,-28,-58,-32,-44);c.quadraticCurveTo(-25,-40,-18,-44);c.bezierCurveTo(-20,-63,-20,-83,-19,-98)});
+   strand(light,2.1,()=>{c.moveTo(-26,-89);c.bezierCurveTo(-29,-74,-24,-59,-27,-46)});
+  }else if(long){
+   shape(dark,()=>{c.moveTo(-26,-104);c.bezierCurveTo(-37,-91,-38,-61,-37,-44);c.quadraticCurveTo(-24,-35,-10,-44);c.lineTo(-12,-99)});
+   for(const [x,y,rx,ry] of [[-29,-97,9,10],[-32,-84,9,10],[-30,-71,10,10],[-33,-58,9,10],[-31,-46,9,9],[-21,-43,8,8],[-18,-55,8,9],[-19,-68,8,9]])curl(x,y,rx,ry);
+  }else if(girl&&!curly){
+   // A neat short bob reaches the chin, not the shoulders.
+   shape(dark,()=>{c.moveTo(-26,-102);c.bezierCurveTo(-33,-92,-32,-78,-31,-69);c.quadraticCurveTo(-21,-65,-9,-70);c.lineTo(-13,-102)});
+   shape(hair,()=>{c.moveTo(-26,-99);c.bezierCurveTo(-30,-89,-28,-77,-28,-71);c.quadraticCurveTo(-23,-69,-20,-72);c.lineTo(-17,-99)});
+   strand(light,1.8,()=>{c.moveTo(-26,-90);c.quadraticCurveTo(-27,-81,-25,-74)});
+  }else if(girl){
+   for(const [x,y,rx,ry] of [[-27,-101,9,9],[-30,-91,9,9],[-30,-78,8,9],[-26,-70,8,7],[-17,-70,7,7]])curl(x,y,rx,ry);
+  }else if(curly){
+   for(const [x,y,rx,ry] of [[-27,-101,8,8],[-29,-91,8,8],[-25,-83,6,7]])curl(x,y,rx,ry);
+  }
+  return;
+ }
+ if(curly){
+  for(const [x,y,rx,ry] of [[-23,-98,8,8],[-26,-89,7,8],[-12,-98,7,6],[0,-98,7,6],[9,-97,6,5]])curl(x,y,rx,ry);
+  if(long)for(const [x,y,rx,ry] of [[-23,-78,6,7],[-20,-68,6,8],[-23,-58,6,7],[-20,-49,5,7]])curl(x,y,rx,ry);
+  else if(girl){curl(-23,-79,6,7);curl(-20,-71,6,6)}
+ }else{
+  // Smooth side-swept fringe and a visibly straight side section.
+  shape(hair,()=>{c.moveTo(-27,-99);c.quadraticCurveTo(-17,-112,9,-103);c.lineTo(13,-96);c.quadraticCurveTo(-6,-91,-17,-97);c.quadraticCurveTo(-17,-86,-22,-81);c.lineTo(-27,-84)});
+  strand(light,1.6,()=>{c.moveTo(-21,-98);c.quadraticCurveTo(-8,-102,5,-98)});
+  if(long){
+   shape(hair,()=>{c.moveTo(-23,-91);c.quadraticCurveTo(-18,-82,-20,-68);c.bezierCurveTo(-18,-61,-14,-51,-17,-45);c.quadraticCurveTo(-21,-43,-26,-47);c.bezierCurveTo(-23,-62,-27,-78,-25,-89)});
+   strand(light,1.7,()=>{c.moveTo(-23,-80);c.quadraticCurveTo(-22,-65,-20,-49)});
+  }else if(girl){
+   shape(hair,()=>{c.moveTo(-23,-92);c.quadraticCurveTo(-18,-83,-19,-70);c.quadraticCurveTo(-23,-67,-27,-71);c.lineTo(-27,-90)});
+  }
+ }
 }
 // The short chair and the dock share the same feet baseline and rod grip.
 const DOCK_TOP=180;
@@ -1019,10 +1076,7 @@ function drawSeatedAngler(c,x,y,robot,look=fisherLook){
   round(29,-9,20,9,4,shoes);round(32,-8,14,2.5,1.2,shadeFisher(shoes,.23));
   c.save();c.translate(0,offset);
   // The back of the fisher rests at the seat; the thighs stay horizontal.
-  if(look.gender==='girl'){
-   // A ponytail sits behind the head and is visible beneath the hat.
-   ellipse(c,-24,-86,10,19,hair);limb([[-23,-89],[-29,-74],[-25,-67]],hair,9);ellipse(c,-27,-86,4,5,hat);
-  }
+  drawFisherHair(c,look,hair,'back');
   if(look.outfit==='hoodie')round(-29,-79,28,26,12,shadeFisher(top,-.19));
   if(look.outfit==='raincoat')round(-29,-80,30,30,13,shadeFisher(top,-.15));
   round(-24,-73,43,43,11,top);
@@ -1048,8 +1102,9 @@ function drawSeatedAngler(c,x,y,robot,look=fisherLook){
   limb([[9,-61+offset],[21,(-61+offset-44)/2]],top,13);
   if(look.outfit==='hoodie'||look.outfit==='raincoat')limb([[20,(-61+offset-44)/2],[32,-44],[46,-59]],top,12);
   ellipse(c,53,-64,5.5,5.5,skin);c.restore();
-  ellipse(c,-4,-87,22,23,skin);ellipse(c,-7,-100,24,12,hair);
-  if(look.gender==='girl'){ellipse(c,-22,-86,5.5,9,hair);ellipse(c,9,-81,4,2.5,'#df9c88');}
+  ellipse(c,-4,-87,22,23,skin);
+  drawFisherHair(c,look,hair,'front');
+  if(look.gender==='girl')ellipse(c,9,-81,4,2.5,'#df9c88');
   ellipse(c,-4,-100,28,8,shadeFisher(hat,.2));ellipse(c,-9,-110,19,13,hat);
   ellipse(c,11,-87,2.4,3.4,'#503e34');c.strokeStyle='#744d39';c.lineWidth=1.5;c.beginPath();c.arc(11,-80,4,.2,2.5);c.stroke();
   c.restore();
@@ -1066,10 +1121,17 @@ function drawFisherPreview(){
  drawSeatedAngler(c,76,132,robot,fisherLook);
  drawRod(c,rodFor(index),129,68,205,38,.75,rodDecorations(index),-1,0);
  c.restore();
- $('fisherPreviewName').textContent=fisherTab==='seat'?(robot?'Robot':fisherLook.gender==='girl'?'Girl':'Boy')+' · '+(fisherLook.seat==='dock'?'On the dock':CHAIR_PATTERNS[fisherLook.chairPattern]+' chair'):(fisherLook.gender==='girl'?'Girl':'Boy')+' · '+FISHER_OUTFITS[fisherLook.outfit];
+ $('fisherPreviewName').textContent=fisherTab==='seat'?(robot?'Robot':fisherLook.gender==='girl'?'Girl':'Boy')+' · '+(fisherLook.seat==='dock'?'On the dock':CHAIR_PATTERNS[fisherLook.chairPattern]+' chair'):(fisherLook.gender==='girl'?'Girl':'Boy')+' · '+FISHER_OUTFITS[fisherLook.outfit]+' · '+fisherHairName();
 }
 function refreshFisherWardrobe(){
  document.querySelectorAll('[data-fisher-gender]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherGender===fisherLook.gender)));
+ // Keep both characters' hairstyle choices saved independently. Only show the
+ // styles available for the selected character.
+ document.querySelectorAll('[data-fisher-hair]').forEach(b=>{
+  const shown=b.dataset.hairGender===fisherLook.gender;
+  b.hidden=!shown;
+  b.setAttribute('aria-pressed',String(shown&&b.dataset.fisherHair===fisherHair()));
+ });
  document.querySelectorAll('[data-fisher-outfit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherOutfit===fisherLook.outfit)));
  document.querySelectorAll('[data-fisher-color]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.fisherColor===fisherLook[b.dataset.fisherPart]));b.textContent=b.dataset.fisherColor===fisherLook[b.dataset.fisherPart]?'✓':'';});
  for(const part of Object.keys(FISHER_ALL_PARTS))$('fisherColor-'+part).value=fisherLook[part];
@@ -1090,6 +1152,11 @@ function initFisherWardrobe(){
  for(const [id,name] of Object.entries(FISHER_OUTFITS)){
   const b=document.createElement('button');b.type='button';b.className='fisher-choice';b.dataset.fisherOutfit=id;b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>changeFisher('outfit',id);$('fisherOutfits').append(b);
  }
+ for(const [gender,styles] of Object.entries(FISHER_HAIR)){
+  for(const [id,name] of Object.entries(styles)){
+   const b=document.createElement('button');b.type='button';b.className='fisher-choice';b.dataset.fisherHair=id;b.dataset.hairGender=gender;b.textContent=name;b.setAttribute('aria-pressed','false');b.hidden=gender!==fisherLook.gender;b.onclick=()=>changeFisher(gender+'Hair',id);$('fisherHairStyles').append(b);
+  }
+ }
  document.querySelectorAll('[data-fisher-gender]').forEach(b=>b.onclick=()=>changeFisher('gender',b.dataset.fisherGender));
  document.querySelectorAll('[data-fisher-tab]').forEach(b=>b.onclick=()=>{fisherTab=b.dataset.fisherTab;refreshFisherWardrobe()});
  document.querySelectorAll('[data-fisher-seat]').forEach(b=>b.onclick=()=>changeFisher('seat',b.dataset.fisherSeat));
@@ -1106,7 +1173,7 @@ function initFisherWardrobe(){
  }
  $('customizeFisher').onclick=()=>{refreshFisherWardrobe();wardrobePausedAt=performance.now();dialog.showModal();};
  $('fisherDone').onclick=()=>dialog.close();
- $('fisherReset').onclick=()=>{const {gender,outfit,top,bottom,hat,shoes}=FISHER_DEFAULT;fisherLook={...fisherLook,gender,outfit,top,bottom,hat,shoes};saveFisher();refreshFisherWardrobe()};
+ $('fisherReset').onclick=()=>{const {gender,girlHair,boyHair,outfit,top,bottom,hat,shoes}=FISHER_DEFAULT;fisherLook={...fisherLook,gender,girlHair,boyHair,outfit,top,bottom,hat,shoes};saveFisher();refreshFisherWardrobe()};
  $('chairReset').onclick=()=>{const {chairColor,chairInk,chairPattern}=FISHER_DEFAULT;fisherLook={...fisherLook,chairColor,chairInk,chairPattern};saveFisher();refreshFisherWardrobe()};
  dialog.addEventListener('close',()=>{
   if(wardrobePausedAt===null)return;
