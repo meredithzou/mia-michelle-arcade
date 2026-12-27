@@ -264,6 +264,7 @@ const translations={
   '星星日历':'Star calendar','查看项目':'Show activity','总星星':'All stars',
   '家庭版 · 记录保存在当前浏览器':'Family edition · Entries are saved in this browser',
   '上个月':'Previous month','下个月':'Next month','累计星星':'Total stars',
+  '导出 CSV':'Export CSV','活动':'Activity','获得星星':'Stars earned',
   '社交':'Social','我跟别人打了招呼':'I said hello to someone','我跟别人说了再见':'I said goodbye to someone',
   '阅读':'Reading','舞蹈':'Dance','家务与帮忙':'Chores & helping','其他':'Other',
   '音乐':'Music','我做到了！':'I did it!','选择项目':'Choose an activity',
@@ -389,6 +390,30 @@ function summarizeLogs(logs){
     if(stars>0)rewarded.add(day);
     return {...log,stars,dailyQuantity,hasEarlierQuantity:previous>0};
   });
+}
+function csvCell(value){
+  const raw=String(value??'');
+  // Keep spreadsheet apps from interpreting notes and activity names as formulas.
+  const safe=typeof value==='string'&&(/^\s*[=+@-]/.test(raw)||/^[\t\r\n]/.test(raw))?"'"+raw:raw;
+  return '"'+safe.replaceAll('"','""')+'"';
+}
+function journalCsv(logs){
+  const header=['日期','活动','数量','数量单位','获得星星','备注'].map(t);
+  const rows=summarizeLogs(logs).sort((a,b)=>a.date.localeCompare(b.date)).map(log=>
+    [log.date,nameOf(log),log.quantity,unitOf(log.unit,log.quantity),log.stars,log.note]
+  );
+  return '\ufeff'+[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function exportJournal(){
+  const csv=new Blob([journalCsv(state.logs)],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(csv);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='star-journal-'+profile+'-'+today()+'.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function recordCredit(log){
   if(log.stars>0)return ' · +'+log.stars+' ★';
@@ -544,7 +569,7 @@ function renderSettings(panel){
       '</button> <button data-toggle="'+html(item.id)+'">'+t(item.active?'停用':'恢复')+'</button></div></li>'
     ).join('')+'</ul></section>'
   ).join('');
-  panel.innerHTML='<h2>'+t('设置')+' · '+profileName(profile)+'</h2>'+tasks+
+  panel.innerHTML='<div class="row"><h2>'+t('设置')+' · '+profileName(profile)+'</h2><button type="button" id="export-journal">'+t('导出 CSV')+'</button></div>'+tasks+
     '<form id="manage"><h3>'+t(task?'编辑项目':'添加项目')+'</h3><div class="fields">'+
     '<label>'+t('中文名称')+'<input class="wide" name="name" maxlength="50" required value="'+html(task?.name??'')+'"></label>'+
     '<label>'+t('英文名称（选填）')+'<input class="wide" name="nameEn" maxlength="50" value="'+html(task?.nameEn??translations[task?.name]??'')+'"></label>'+
@@ -565,6 +590,7 @@ function renderSettings(panel){
     '<label>'+t('默认活动')+'<select name="task"><option value="">'+t('第一个可用项目')+'</option>'+
       state.tasks.filter(item=>item.active).map(item=>'<option value="'+html(item.id)+'">'+html(nameOf(item))+'</option>').join('')+
     '</select></label></div><button class="primary">'+t('保存改动')+'</button></form></details>';
+  byId('export-journal').onclick=exportJournal;
   panel.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>{
     editing=button.dataset.edit;
     render();
