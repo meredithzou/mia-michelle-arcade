@@ -216,6 +216,18 @@
 @media(max-width:550px){#customizeFisher{grid-column:1/-1;min-height:42px;padding:6px 9px!important}#fisherDialog{padding:12px;max-height:92dvh}.fisher-dialog-heading{top:-12px}.fisher-layout{grid-template-columns:1fr;gap:9px}.fisher-preview-card{position:sticky;top:48px;z-index:1}.fisher-preview-card canvas{max-height:135px;object-fit:contain}.fisher-choice{min-height:44px;font-size:.8rem}.fisher-color-card{padding:6px}.fisher-swatches{gap:3px}.fisher-swatch{height:32px}}
 
 @media(max-width:550px) and (max-height:550px){.fisher-preview-card{position:static}}
+
+.fisher-custom-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
+.fisher-custom-tabs .fisher-choice{font-size:.94rem}
+.fisher-options[hidden],.chair-design[hidden]{display:none}
+.chair-design{display:grid;gap:13px}
+.chair-pattern-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.chair-pattern-choice{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;padding:7px 3px}
+.chair-pattern-choice canvas{width:100%;max-width:92px;height:35px;border-radius:6px;object-fit:cover;border:1px solid #2d4f4430}
+.chair-mode-note{font-size:.86rem;color:#507266;line-height:1.4;margin:0}
+.chair-sample{display:none}
+@media(max-width:550px){.chair-pattern-choice{min-height:65px}.fisher-custom-tabs .fisher-choice{font-size:.83rem}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -254,13 +266,23 @@
 
 <dialog id="fisherDialog" aria-labelledby="fisherDialogTitle">
  <div class="fisher-dialog-heading"><h2 id="fisherDialogTitle">Customize my fisher</h2><button type="button" class="fisher-done" id="fisherDone">Done</button></div>
+ <div class="fisher-custom-tabs" role="group" aria-label="What to customize"><button type="button" class="fisher-choice" data-fisher-tab="look" aria-pressed="true">👕 My fisher</button><button type="button" class="fisher-choice" data-fisher-tab="seat" aria-pressed="false">🪑 Seat &amp; chair</button></div>
  <div class="fisher-layout">
   <div class="fisher-preview-card"><canvas id="fisherPreview" width="360" height="240" aria-label="Live preview of your fisher sitting on the dock"></canvas><strong id="fisherPreviewName">Boy · T-shirt</strong></div>
-  <div class="fisher-options">
+  <div class="fisher-options" id="fisherLookPanel">
    <fieldset><legend>Choose your fisher</legend><div class="fisher-choice-grid"><button type="button" class="fisher-choice" data-fisher-gender="boy" aria-pressed="true">Boy</button><button type="button" class="fisher-choice" data-fisher-gender="girl" aria-pressed="false">Girl</button></div></fieldset>
    <fieldset><legend>Choose an outfit</legend><div class="fisher-choice-grid fisher-outfit-grid" id="fisherOutfits"></div></fieldset>
    <fieldset><legend>Choose your clothing colors</legend><div class="fisher-colors" id="fisherColors"></div></fieldset>
    <button type="button" id="fisherReset" class="fisher-reset">Reset look</button>
+  </div>
+  <div class="fisher-options" id="fisherSeatPanel" hidden>
+   <fieldset><legend>Where do you want to sit?</legend><div class="fisher-choice-grid"><button type="button" class="fisher-choice" data-fisher-seat="dock" aria-pressed="true">Sit on the dock</button><button type="button" class="fisher-choice" data-fisher-seat="chair" aria-pressed="false">Sit on a chair</button></div></fieldset>
+   <p class="chair-mode-note">Your fisher and your robot both use this seat.</p>
+   <div class="chair-design" id="chairDesign" hidden>
+    <fieldset><legend>Chair pattern</legend><div id="chairPatternGrid" class="chair-pattern-grid"></div></fieldset>
+    <fieldset><legend>Chair colors</legend><div id="chairColors" class="fisher-colors"></div></fieldset>
+    <button type="button" class="fisher-reset" id="chairReset">Reset chair design</button>
+   </div>
   </div>
  </div>
  <p class="fisher-save-note">Your look is saved automatically.</p>
@@ -892,14 +914,20 @@ if(index>=3)drawWaterSeabed(c,artIndex,t,th);
 // A saved wardrobe changes only the player's appearance, not fishing progress.
 const FISHER_KEY='littleFishingCove-fisher-v1';
 const FISHER_OUTFITS={tee:'T-shirt',vest:'Fishing vest',hoodie:'Hoodie',raincoat:'Raincoat',overalls:'Overalls',dress:'Dress'};
-const FISHER_DEFAULT={gender:'boy',outfit:'tee',top:'#f4bd5c',bottom:'#226e75',hat:'#f4c66a',shoes:'#684d3c'};
+const CHAIR_PATTERNS={plain:'Plain',stripes:'Stripes',dots:'Polka dots',stars:'Stars',hearts:'Hearts',plaid:'Checks',waves:'Waves',flowers:'Flowers'};
+const FISHER_DEFAULT={gender:'boy',outfit:'tee',top:'#f4bd5c',bottom:'#226e75',hat:'#f4c66a',shoes:'#684d3c',seat:'dock',chairColor:'#bf8d62',chairInk:'#fff2d7',chairPattern:'plain'};
 const FISHER_COLORS=[['Sunshine','#f4bd5c'],['Coral','#ed7992'],['Ocean','#3886c7'],['Mint','#6ebd92'],['Lavender','#a78bd4'],['Red','#bc514b'],['Cream','#fff2d7'],['Chocolate','#684d3c']];
 const FISHER_PARTS={top:'Top',bottom:'Pants / skirt',hat:'Hat',shoes:'Shoes'};
+const CHAIR_PARTS={chairColor:'Chair color',chairInk:'Pattern color'};
+const FISHER_ALL_PARTS={...FISHER_PARTS,...CHAIR_PARTS};
+let fisherTab='look';
 function normalizeFisher(raw){
  const v={...FISHER_DEFAULT};
  if(raw?.gender==='boy'||raw?.gender==='girl')v.gender=raw.gender;
  if(Object.hasOwn(FISHER_OUTFITS,raw?.outfit))v.outfit=raw.outfit;
- for(const part of Object.keys(FISHER_PARTS))if(typeof raw?.[part]==='string'&&/^#[0-9a-f]{6}$/i.test(raw[part]))v[part]=raw[part].toLowerCase();
+ if(raw?.seat==='chair'||raw?.seat==='dock')v.seat=raw.seat;
+ if(Object.hasOwn(CHAIR_PATTERNS,raw?.chairPattern))v.chairPattern=raw.chairPattern;
+ for(const part of Object.keys(FISHER_ALL_PARTS))if(typeof raw?.[part]==='string'&&/^#[0-9a-f]{6}$/i.test(raw[part]))v[part]=raw[part].toLowerCase();
  return v;
 }
 let fisherLook={...FISHER_DEFAULT};
@@ -909,38 +937,62 @@ function shadeFisher(color,amount){
  const n=parseInt(color.slice(1),16),mix=v=>Math.max(0,Math.min(255,Math.round(amount>0?v+(255-v)*amount:v*(1+amount))));
  return '#'+[mix(n>>16),mix((n>>8)&255),mix(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
-// The bench is anchored to the dock, with the same 90-degree sitting pose in both modes.
+// The same fabric pattern is drawn on both the live chair and the chooser samples.
+function drawChairFabric(c,x,y,w,h,r,base,ink,pattern){
+ c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();c.fillStyle=base;c.fillRect(x,y,w,h);
+ c.fillStyle=ink;c.strokeStyle=ink;c.lineWidth=2;
+ if(pattern==='stripes'){for(let k=-h;k<w+h;k+=11){c.beginPath();c.moveTo(x+k,y);c.lineTo(x+k+h,y+h);c.lineWidth=4;c.stroke();}}
+ else if(pattern==='dots'){for(let yy=y+4;yy<y+h+8;yy+=10)for(let xx=x+4;xx<x+w+8;xx+=10)ellipse(c,xx+(Math.round((yy-y)/10)%2)*4,yy,2.5,2.5,ink);}
+ else if(pattern==='plaid'){c.globalAlpha=.75;for(let xx=x+3;xx<x+w;xx+=11)c.fillRect(xx,y,4,h);for(let yy=y+3;yy<y+h;yy+=11)c.fillRect(x,yy,w,4);c.globalAlpha=1;}
+ else if(pattern==='waves'){c.lineWidth=2.4;for(let yy=y+4;yy<y+h+8;yy+=9){c.beginPath();for(let xx=x;xx<=x+w;xx++){const v=yy+Math.sin((xx-x)*.48)*2.6;if(xx===x)c.moveTo(xx,v);else c.lineTo(xx,v);}c.stroke();}}
+ else if(['stars','hearts','flowers'].includes(pattern)){
+  for(let yy=y+6;yy<y+h+7;yy+=14)for(let xx=x+6;xx<x+w+7;xx+=14){
+   if(pattern==='stars'){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?2.1:5.3,kx=xx+Math.cos(a)*rr,ky=yy+Math.sin(a)*rr;if(i===0)c.moveTo(kx,ky);else c.lineTo(kx,ky)}c.closePath();c.fill();}
+   else if(pattern==='hearts'){c.beginPath();c.moveTo(xx,yy+4);c.bezierCurveTo(xx-10,yy-3,xx-3,yy-8,xx,yy-3);c.bezierCurveTo(xx+3,yy-8,xx+10,yy-3,xx,yy+4);c.fill();}
+   else {for(let k=0;k<5;k++){const a=k*2*Math.PI/5;ellipse(c,xx+Math.cos(a)*3,yy+Math.sin(a)*3,2.5,2.5,ink);}ellipse(c,xx,yy,1.8,1.8,shadeFisher(base,-.27));}
+  }
+ }
+ c.restore();
+}
+// The short chair and the dock share the same feet baseline and rod grip.
 const DOCK_TOP=180;
 function drawSeatedAngler(c,x,y,robot,look=fisherLook){
  c.save();c.translate(x,y);c.lineCap='round';c.lineJoin='round';
  const round=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
  const limb=(pts,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(...pts[0]);for(const pt of pts.slice(1))c.lineTo(...pt);c.stroke()};
  const top=look.top,bottom=look.bottom,hat=look.hat,shoes=look.shoes;
- // A wooden seat with a tilted backrest and legs all the way down to the dock.
- ellipse(c,10,-.3,48,3.8,'#59483542');
- round(-31,-67,7,42,3,'#8b6244');round(-36,-68,17,39,5,'#bf8d62');
- round(-29,-26,8,26,2,'#865c42');round(15,-26,8,26,2,'#865c42');
- round(-33,-30,64,8,3,'#bf8d62');round(-32,-30,61,3,1.5,'#e5ba8b');
- ellipse(c,-1,-30,21,2.5,'#654a3b66');
+ const chair=look.seat==='chair',height=chair?18:0,offset=30-height;
+ const hip=-height-7,knee=chair?-24:-15;
+ ellipse(c,7,-.3,43,3.6,'#59483542');
+ if(chair){
+  const frame=shadeFisher(look.chairColor,-.30);
+  round(-35,-height-43,8,43,3,frame);
+  round(-34,-height+2,7,height-2,2,frame);round(14,-height+2,7,height-2,2,frame);
+  drawChairFabric(c,-42,-height-42,24,41,6,look.chairColor,look.chairInk,look.chairPattern);
+  drawChairFabric(c,-40,-height,66,7,3,look.chairColor,look.chairInk,look.chairPattern);
+  ellipse(c,-1,-height,21,2.1,'#654a3b44');
+ }
  if(robot){
-  // Thighs extend forward from the seat, with knees bent and soles flat.
-  limb([[-1,-36],[29,-36],[29,-6]],'#5c8d96',12);round(23,-10,22,10,3,'#477c86');
-  limb([[6,-36],[42,-36],[42,-6]],'#9dc8cd',14);
-  ellipse(c,42,-36,6,6,'#477c86');ellipse(c,42,-36,2.5,2.5,'#dbf8ef');
-  round(36,-10,25,10,4,'#32717b');round(39,-9,18,3,1.5,'#d6ebee');
+  limb([[-1,hip],[20,knee],[25,-6]],'#5c8d96',11);round(19,-9,17,9,3,'#477c86');
+  limb([[6,hip],[30,knee],[34,-6]],'#9dc8cd',13);
+  ellipse(c,30,knee,5,5,'#477c86');ellipse(c,30,knee,2,2,'#dbf8ef');
+  round(29,-9,20,9,4,'#32717b');round(32,-8,14,2.5,1.2,'#d6ebee');
+  c.save();c.translate(0,offset);
   round(-24,-74,43,44,10,'#c8e3e5');round(-22,-37,39,7,3,'#86b3ba');
   round(-15,-64,25,16,5,'#32767c');ellipse(c,-4,-56,4,4,'#aaf4c6');
-  limb([[12,-61],[32,-49],[53,-64]],'#86b8c1',11);ellipse(c,32,-49,5.5,5.5,'#477c86');ellipse(c,53,-64,6,6,'#c8e4e6');
+  c.save();c.translate(0,-offset);limb([[12,-61+offset],[32,-44],[53,-64]],'#86b8c1',11);ellipse(c,32,-44,5.5,5.5,'#477c86');ellipse(c,53,-64,6,6,'#c8e4e6');c.restore();
   round(-10,-82,13,12,4,'#80aeb5');round(-29,-109,51,35,9,'#c8e4e6');round(-21,-100,36,15,5,'#275b68');
   ellipse(c,-12,-93,4,4,'#b1ffdc');ellipse(c,6,-93,4,4,'#b1ffdc');
   limb([[-4,-109],[-4,-118]],'#528c91',3);ellipse(c,-4,-120,5,5,'#f9c55e');
+  c.restore();
  }else{
   const skin='#e9b786',hair='#925f42',dress=look.outfit==='dress';
   const pants=dress?skin:bottom;
-  limb([[0,-36],[29,-36],[29,-6]],shadeFisher(pants,-.18),12);
-  round(23,-10,22,10,4,shadeFisher(shoes,-.12));
-  limb([[6,-36],[42,-36],[42,-6]],pants,14);
-  round(36,-10,25,10,4,shoes);round(39,-9,18,2.7,1.3,shadeFisher(shoes,.23));
+  limb([[0,hip],[20,knee],[25,-6]],shadeFisher(pants,-.18),11);
+  round(19,-9,17,9,4,shadeFisher(shoes,-.12));
+  limb([[6,hip],[30,knee],[34,-6]],pants,13);
+  round(29,-9,20,9,4,shoes);round(32,-8,14,2.5,1.2,shadeFisher(shoes,.23));
+  c.save();c.translate(0,offset);
   // The back of the fisher rests at the seat; the thighs stay horizontal.
   if(look.gender==='girl'){
    // A ponytail sits behind the head and is visible beneath the hat.
@@ -960,20 +1012,22 @@ function drawSeatedAngler(c,x,y,robot,look=fisherLook){
   }else if(look.outfit==='overalls'){
    round(-14,-62,30,31,6,bottom);limb([[-13,-70],[-9,-56]],bottom,6);limb([[9,-70],[7,-56]],bottom,6);ellipse(c,-9,-56,2.3,2.3,'#efca80');ellipse(c,7,-56,2.3,2.3,'#efca80');round(-7,-50,15,9,3,shadeFisher(bottom,.22));
   }else if(dress){
-   path(c,[[-22,-48],[15,-48],[44,-41],[49,-28],[-21,-30]],bottom);limb([[-16,-43],[18,-43],[38,-37]],shadeFisher(bottom,.3),2);limb([[-16,-50],[14,-50]],shadeFisher(top,-.2),2);
+   path(c,[[-22,-48],[15,-48],[28,-42],[36,-29],[-21,-30]],bottom);limb([[-16,-43],[18,-43],[28,-37]],shadeFisher(bottom,.3),2);limb([[-16,-50],[14,-50]],shadeFisher(top,-.2),2);
   }else{
    // T-shirt seam and a small collar.
    limb([[-9,-72],[-3,-68],[4,-72]],shadeFisher(top,-.19),2);
   }
   // Arm rests naturally in front of the torso, holding the same grip as before.
-  limb([[10,-61],[32,-49],[53,-64]],skin,10);
-  limb([[9,-61],[22,-54]],top,13);
-  if(look.outfit==='hoodie'||look.outfit==='raincoat')limb([[20,-55],[32,-49],[46,-59]],top,12);
-  ellipse(c,53,-64,5.5,5.5,skin);
+  c.save();c.translate(0,-offset);
+  limb([[10,-61+offset],[32,-44],[53,-64]],skin,10);
+  limb([[9,-61+offset],[21,(-61+offset-44)/2]],top,13);
+  if(look.outfit==='hoodie'||look.outfit==='raincoat')limb([[20,(-61+offset-44)/2],[32,-44],[46,-59]],top,12);
+  ellipse(c,53,-64,5.5,5.5,skin);c.restore();
   ellipse(c,-4,-87,22,23,skin);ellipse(c,-7,-100,24,12,hair);
   if(look.gender==='girl'){ellipse(c,-22,-86,5.5,9,hair);ellipse(c,9,-81,4,2.5,'#df9c88');}
   ellipse(c,-4,-100,28,8,shadeFisher(hat,.2));ellipse(c,-9,-110,19,13,hat);
   ellipse(c,11,-87,2.4,3.4,'#503e34');c.strokeStyle='#744d39';c.lineWidth=1.5;c.beginPath();c.arc(11,-80,4,.2,2.5);c.stroke();
+  c.restore();
  }
  c.restore();
 }
@@ -983,16 +1037,26 @@ function drawFisherPreview(){
  ellipse(c,305,38,24,24,'#fff1b4');c.fillStyle='#a4c8b0';c.beginPath();c.moveTo(0,180);c.quadraticCurveTo(90,90,183,176);c.quadraticCurveTo(276,104,360,158);c.lineTo(360,240);c.lineTo(0,240);c.closePath();c.fill();
  c.save();c.translate(14,3);c.scale(1.6,1.6);
  c.fillStyle='#c49667';c.fillRect(0,132,165,11);c.fillStyle='#ad7952';c.fillRect(0,140,165,5);
- drawSeatedAngler(c,76,132,false,fisherLook);
- drawRod(c,rodFor(equippedRod),129,68,205,38,.75,rodDecorations(equippedRod),-1,0);
+ const robot=fisherTab==='seat'&&mode==='computer',index=robot?assistantRodIndex():equippedRod;
+ drawSeatedAngler(c,76,132,robot,fisherLook);
+ drawRod(c,rodFor(index),129,68,205,38,.75,rodDecorations(index),-1,0);
  c.restore();
- $('fisherPreviewName').textContent=(fisherLook.gender==='girl'?'Girl':'Boy')+' · '+FISHER_OUTFITS[fisherLook.outfit];
+ $('fisherPreviewName').textContent=fisherTab==='seat'?(robot?'Robot':fisherLook.gender==='girl'?'Girl':'Boy')+' · '+(fisherLook.seat==='dock'?'On the dock':CHAIR_PATTERNS[fisherLook.chairPattern]+' chair'):(fisherLook.gender==='girl'?'Girl':'Boy')+' · '+FISHER_OUTFITS[fisherLook.outfit];
 }
 function refreshFisherWardrobe(){
  document.querySelectorAll('[data-fisher-gender]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherGender===fisherLook.gender)));
  document.querySelectorAll('[data-fisher-outfit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherOutfit===fisherLook.outfit)));
  document.querySelectorAll('[data-fisher-color]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.fisherColor===fisherLook[b.dataset.fisherPart]));b.textContent=b.dataset.fisherColor===fisherLook[b.dataset.fisherPart]?'✓':'';});
- for(const part of Object.keys(FISHER_PARTS))$('fisherColor-'+part).value=fisherLook[part];
+ for(const part of Object.keys(FISHER_ALL_PARTS))$('fisherColor-'+part).value=fisherLook[part];
+ document.querySelectorAll('[data-fisher-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherTab===fisherTab)));
+ document.querySelectorAll('[data-fisher-seat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fisherSeat===fisherLook.seat)));
+ $('fisherLookPanel').hidden=fisherTab!=='look';$('fisherSeatPanel').hidden=fisherTab!=='seat';
+ $('chairDesign').hidden=fisherLook.seat!=='chair';
+ document.querySelectorAll('[data-chair-pattern]').forEach(b=>{
+  b.setAttribute('aria-pressed',String(b.dataset.chairPattern===fisherLook.chairPattern));
+  const canvas=b.querySelector('canvas'),c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);
+  drawChairFabric(c,0,0,canvas.width,canvas.height,4,fisherLook.chairColor,fisherLook.chairInk,b.dataset.chairPattern);
+ });
  drawFisherPreview();
 }
 function changeFisher(prop,value){fisherLook=normalizeFisher({...fisherLook,[prop]:value});saveFisher();refreshFisherWardrobe();}
@@ -1002,16 +1066,23 @@ function initFisherWardrobe(){
   const b=document.createElement('button');b.type='button';b.className='fisher-choice';b.dataset.fisherOutfit=id;b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>changeFisher('outfit',id);$('fisherOutfits').append(b);
  }
  document.querySelectorAll('[data-fisher-gender]').forEach(b=>b.onclick=()=>changeFisher('gender',b.dataset.fisherGender));
- for(const [part,label] of Object.entries(FISHER_PARTS)){
+ document.querySelectorAll('[data-fisher-tab]').forEach(b=>b.onclick=()=>{fisherTab=b.dataset.fisherTab;refreshFisherWardrobe()});
+ document.querySelectorAll('[data-fisher-seat]').forEach(b=>b.onclick=()=>changeFisher('seat',b.dataset.fisherSeat));
+ for(const [id,name] of Object.entries(CHAIR_PATTERNS)){
+  const b=document.createElement('button');b.type='button';b.dataset.chairPattern=id;b.className='fisher-choice chair-pattern-choice';b.setAttribute('aria-pressed','false');
+  const canvas=document.createElement('canvas');canvas.width=80;canvas.height=35;canvas.setAttribute('aria-hidden','true');b.append(canvas,document.createTextNode(name));b.onclick=()=>changeFisher('chairPattern',id);$('chairPatternGrid').append(b);
+ }
+ for(const [part,label] of Object.entries(FISHER_ALL_PARTS)){
   const card=document.createElement('div');card.className='fisher-color-card';
   const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='color';input.id='fisherColor-'+part;input.setAttribute('aria-label','Custom '+label.toLowerCase()+' color');input.oninput=()=>changeFisher(part,input.value);l.append(input);card.append(l);
   const swatches=document.createElement('div');swatches.className='fisher-swatches';
   for(const [colorName,color] of FISHER_COLORS){const b=document.createElement('button');b.type='button';b.className='fisher-swatch';b.dataset.fisherPart=part;b.dataset.fisherColor=color;b.title=label+': '+colorName;b.setAttribute('aria-label',label+': '+colorName);b.setAttribute('aria-pressed','false');b.style.setProperty('--fisher-swatch',color);b.onclick=()=>changeFisher(part,color);swatches.append(b);}
-  card.append(swatches);$('fisherColors').append(card);
+  card.append(swatches);$(Object.hasOwn(CHAIR_PARTS,part)?'chairColors':'fisherColors').append(card);
  }
  $('customizeFisher').onclick=()=>{refreshFisherWardrobe();wardrobePausedAt=performance.now();dialog.showModal();};
  $('fisherDone').onclick=()=>dialog.close();
- $('fisherReset').onclick=()=>{fisherLook={...FISHER_DEFAULT};saveFisher();refreshFisherWardrobe()};
+ $('fisherReset').onclick=()=>{const {gender,outfit,top,bottom,hat,shoes}=FISHER_DEFAULT;fisherLook={...fisherLook,gender,outfit,top,bottom,hat,shoes};saveFisher();refreshFisherWardrobe()};
+ $('chairReset').onclick=()=>{const {chairColor,chairInk,chairPattern}=FISHER_DEFAULT;fisherLook={...fisherLook,chairColor,chairInk,chairPattern};saveFisher();refreshFisherWardrobe()};
  dialog.addEventListener('close',()=>{
   if(wardrobePausedAt===null)return;
   const delta=performance.now()-wardrobePausedAt;wardrobePausedAt=null;
