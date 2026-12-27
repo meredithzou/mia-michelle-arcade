@@ -326,7 +326,7 @@
  <div class="restaurant-footer">A make-believe café for all your colorful game fish.</div>
 </section>
 <section id="rodsView" class="view-panel" hidden aria-label="Fishing rod collection">
- <div class="rod-page-head"><div><h2>My fishing rods</h2><p>Serve 10 customers to earn a stronger rod. Complete the third collection to lift treasure chests!</p></div><span class="rod-count" id="rodCount">1 unlocked</span></div>
+ <div class="rod-page-head"><div><h2>My fishing rods</h2><p>Serve 10 customers to earn a stronger rod. Earn the second rod in Collection 2 to lift your first treasure chests!</p></div><span class="rod-count" id="rodCount">1 unlocked</span></div>
  <div class="rod-loadout"><div class="rod-loadout-item"><div class="loadout-text"><strong>🎣 Your fishing rod</strong><b id="myRodName">Bamboo Rod</b><small id="myRodPower">4 reel taps</small></div><button type="button" class="decorate-button" id="rodDecorateButton" aria-expanded="false" aria-controls="rodWorkshop">✨ Decorate my fishing rod</button></div><div class="rod-loadout-item"><div class="loadout-text"><strong>🤖 Assistant's fishing rod</strong><b id="computerRodName">Bamboo Rod</b><small id="computerRodPower">4 reel taps</small></div><button id="shareRodButton" type="button">Use my rod</button></div></div>
  <section class="rod-workshop" id="rodWorkshop" hidden aria-label="Decorate my fishing rod">
   <div class="workshop-head"><div><h3>Decorate my fishing rod</h3><p>Choose a color, color opacity, and transparency. Tap any decoration on the rod to change it.</p></div><button id="closeWorkshop" type="button">Done</button></div>
@@ -334,7 +334,7 @@
   <div class="treasure-choices" id="treasureChoices" aria-label="Your treasures"></div>
   <div class="workshop-foot"><p class="workshop-status" id="workshopStatus" role="status">Catch fish to find treasures.</p></div>
  </section>
- <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Dragonfire Rod</strong><span id="chestGoalProgress"></span></div>
+ <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Golden Champion Rod</strong><span id="chestGoalProgress"></span></div>
  <div class="rod-page-progress"><strong id="rodPageProgressText">Next rod</strong><div class="rod-progress-track" id="rodPageProgress" role="progressbar" aria-label="Customers until the next rod" aria-valuemin="0" aria-valuemax="10"><div id="rodPageProgressFill"></div></div></div>
  <div class="rod-gallery" id="rodGallery"></div>
  <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
@@ -1250,7 +1250,7 @@ try{
  }
 }catch{}
 if(!cafe.dishes.length)cafe.dishes=Array(customer().mains.length).fill(null);
-const ROD_COLLECTION_SIZE=8,CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE*2,CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1;
+const ROD_COLLECTION_SIZE=8,CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE+2,CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_GATE_VERSION=2;
 const RODS=[
  {name:'Bamboo Rod',colors:['#9f754b','#e5b872'],accent:'#72513d',reelStep:25},
  {name:'Coral Rod',colors:['#e66768','#ffb4a5'],accent:'#f8d5ce',reelStep:34},
@@ -1412,22 +1412,26 @@ function originName(i){return WATERS[clamOriginWater(i)]?.name||'Earlier clams';
 function originIcon(i){return WATERS[clamOriginWater(i)]?.icon||'🐚';}
 function originCover(i){const key=coverKeyForOrigin(i);return key?treasureByKey(key):null;}
 
+function restoreChestGate(existing,i,count,initialized){
+ const saved=Math.floor(Number(existing.chests?.[i])||0);
+ if(existing.chestGateVersion!==CHEST_GATE_VERSION&&count===0){
+  if(i<STARTING_WATER_COUNT||!initialized||existing.chestGateVersion!==1)return CHEST_REQUIRED_INDEX;
+ }
+ return Math.max(CHEST_REQUIRED_INDEX,saved);
+}
 let treasuresMigrationNeeded=false;
-let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(()=>CHEST_REQUIRED_INDEX),chestCounts:WATERS.map(()=>0),chestGateVersion:1,chestGateInitialized:WATERS.map((_,i)=>i<3),welcomeClamsClaimed:WATERS.map(()=>false),factory:emptyFactory(),unlockCredit:savedWaterProgress.credit,waterProgressVersion:1,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
+let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(()=>CHEST_REQUIRED_INDEX),chestCounts:WATERS.map(()=>0),chestGateVersion:CHEST_GATE_VERSION,chestGateInitialized:WATERS.map((_,i)=>i<3),welcomeClamsClaimed:WATERS.map(()=>false),factory:emptyFactory(),unlockCredit:savedWaterProgress.credit,waterProgressVersion:1,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
 try{
  const existing=savedTreasureData;
  if(existing&&typeof existing==='object'){
   for(const t of TREASURES){treasures.bag[t.key]=Math.max(0,Math.floor(Number(existing.bag?.[t.key])||0));if(validColor(existing.colors?.[t.key]))treasures.colors[t.key]=existing.colors[t.key].toLowerCase();treasures.opacities[t.key]=normalizeOpacity(existing.opacities?.[t.key]);treasures.transparencies[t.key]=normalizeTransparency(existing.transparencies?.[t.key]);}
   // Older saves tracked the next rod needed, not the exact number of collected chests.
   treasures.chestCounts=WATERS.map((_,i)=>savedCountAt(existing,i));
-  // Lower the first starting-water chest goal to Stage 2, without touching
-  // completed chests or already-set next-rod requirements.
-  treasures.chestGateInitialized=WATERS.map((_,i)=>i<3||existing.chestGateInitialized?.[i]===true||treasures.chestCounts[i]>0);
-  treasures.chests=WATERS.map((_,i)=>{
-   if(existing.chestGateVersion!==1&&treasures.chestCounts[i]===0)return CHEST_REQUIRED_INDEX;
-   return Math.max(CHEST_REQUIRED_INDEX,Math.floor(Number(existing.chests?.[i])||0));
-  });
-  if(existing.chestGateVersion!==1)treasuresMigrationNeeded=true;
+  // Lower uncollected starter chests and unvisited waters, without touching
+  // completed chests or the fixed next-rod goals already set in advanced waters.
+  treasures.chestGateInitialized=WATERS.map((_,i)=>i<STARTING_WATER_COUNT||existing.chestGateInitialized?.[i]===true||treasures.chestCounts[i]>0);
+  treasures.chests=WATERS.map((_,i)=>restoreChestGate(existing,i,treasures.chestCounts[i],treasures.chestGateInitialized[i]));
+  if(existing.chestGateVersion!==CHEST_GATE_VERSION)treasuresMigrationNeeded=true;
   treasures.welcomeClamsClaimed=WATERS.map((_,i)=>existing.welcomeClamsClaimed?.[i]===true);
   treasures.misses=WATERS.map((_,i)=>Math.min(3,Math.max(0,Math.floor(Number(existing.misses?.[i])||0))));
   if(existing.waterProgressVersion!==1)treasuresMigrationNeeded=true;
@@ -2045,7 +2049,7 @@ $('shareRodButton').addEventListener('click',()=>{
 function renderRodGallery(){
  const unlocked=unlockedRodIndex(),n=cafe.served%10,next=rodFor(unlocked+1);
  refreshRodLabels();if(!$('rodWorkshop').hidden)renderWorkshop();$('rodCount').textContent=(unlocked+1)+' unlocked';
- $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 2 · Power '+CHEST_MIN_STRENGTH;
+ $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 2, Rod 2 · Power '+CHEST_MIN_STRENGTH;
  $('chestGoalProgress').textContent=cafe.served>=CHEST_REQUIRED_CUSTOMERS?'✓ Chest-lifting rod unlocked!':cafe.served+' / '+CHEST_REQUIRED_CUSTOMERS+' customers served toward treasure chests';
  $('chestRodGoal').classList.toggle('earned',cafe.served>=CHEST_REQUIRED_CUSTOMERS);
 
