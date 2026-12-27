@@ -1015,12 +1015,15 @@ function drawFisherHair(c,look,hair,layer){
    strand(light,1.8,()=>{c.moveTo(-26,-90);c.quadraticCurveTo(-27,-81,-25,-74)});
   }else if(girl){
    for(const [x,y,rx,ry] of [[-27,-101,9,9],[-30,-91,9,9],[-30,-78,8,9],[-26,-70,8,7],[-17,-70,7,7]])curl(x,y,rx,ry);
-  }else if(curly){
-   for(const [x,y,rx,ry] of [[-27,-101,8,8],[-29,-91,8,8],[-25,-83,6,7]])curl(x,y,rx,ry);
   }
   return;
  }
- if(curly){
+ if(curly&&!girl){
+  // A cropped curl cut follows the scalp, with tiny curls across the forehead
+  // and a short tapered side; nothing is gathered or extends behind the head.
+  shape(hair,()=>{c.moveTo(-25,-95);c.quadraticCurveTo(-23,-106,-5,-107);c.quadraticCurveTo(11,-106,17,-97);c.lineTo(15,-92);c.quadraticCurveTo(2,-94,-12,-92);c.lineTo(-18,-83);c.quadraticCurveTo(-22,-80,-24,-84);c.quadraticCurveTo(-26,-88,-25,-95)});
+  for(const [x,y,rx,ry] of [[-21,-95,4.5,5],[-15,-95,4.4,4.9],[-8,-95,4.5,4.8],[-1,-95,4.5,4.7],[6,-95,4.3,4.5],[12,-95,4,4.3],[-22,-89,3.4,3.5],[-19,-86,2.7,3]])curl(x,y,rx,ry);
+ }else if(curly){
   for(const [x,y,rx,ry] of [[-23,-98,8,8],[-26,-89,7,8],[-12,-98,7,6],[0,-98,7,6],[9,-97,6,5]])curl(x,y,rx,ry);
   if(long)for(const [x,y,rx,ry] of [[-23,-78,6,7],[-20,-68,6,8],[-23,-58,6,7],[-20,-49,5,7]])curl(x,y,rx,ry);
   else if(girl){curl(-23,-79,6,7);curl(-20,-71,6,6)}
@@ -1105,7 +1108,9 @@ function drawSeatedAngler(c,x,y,robot,look=fisherLook){
   ellipse(c,-4,-87,22,23,skin);
   drawFisherHair(c,look,hair,'front');
   if(look.gender==='girl')ellipse(c,9,-81,4,2.5,'#df9c88');
-  ellipse(c,-4,-100,28,8,shadeFisher(hat,.2));ellipse(c,-9,-110,19,13,hat);
+  // Lift the brim slightly for the short curly cut so the little curls are visible.
+  const hatLift=look.gender==='boy'&&fisherHair(look)==='curly-short'?4:0;
+  ellipse(c,-4,-100-hatLift,28,8,shadeFisher(hat,.2));ellipse(c,-9,-110-hatLift,19,13,hat);
   ellipse(c,11,-87,2.4,3.4,'#503e34');c.strokeStyle='#744d39';c.lineWidth=1.5;c.beginPath();c.arc(11,-80,4,.2,2.5);c.stroke();
   c.restore();
  }
