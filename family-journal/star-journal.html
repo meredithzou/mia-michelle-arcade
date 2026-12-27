@@ -264,6 +264,11 @@ const translations={
   '星星日历':'Star calendar','查看项目':'Show activity','总星星':'All stars',
   '家庭版 · 记录保存在当前浏览器':'Family edition · Entries are saved in this browser',
   '上个月':'Previous month','下个月':'Next month','累计星星':'Total stars',
+  '备份与恢复':'Backup & restore','导出备份':'Export backup','载入备份':'Load backup',
+  '请选择此日记导出的 JSON 备份文件。':'Choose a JSON backup exported from this journal.',
+  '这个备份属于另一份日记，请切换到对应成员后再载入。':'This backup belongs to another journal. Switch profiles to load it.',
+  '无法读取备份文件。':'Could not read the backup file.',
+  '已恢复备份。':'Backup restored.',
   '导出 CSV':'Export CSV','活动':'Activity','获得星星':'Stars earned',
   '社交':'Social','我跟别人打了招呼':'I said hello to someone','我跟别人说了再见':'I said goodbye to someone',
   '阅读':'Reading','舞蹈':'Dance','家务与帮忙':'Chores & helping','其他':'Other',
@@ -404,16 +409,84 @@ function journalCsv(logs){
   );
   return '\ufeff'+[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
-function exportJournal(){
-  const csv=new Blob([journalCsv(state.logs)],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(csv);
+function downloadJournal(contents,type,extension){
+  const url=URL.createObjectURL(new Blob([contents],{type}));
   const link=document.createElement('a');
   link.href=url;
-  link.download='star-journal-'+profile+'-'+today()+'.csv';
+  link.download='star-journal-'+profile+'-'+today()+'.'+extension;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportJournal(){
+  downloadJournal(journalCsv(state.logs),'text/csv;charset=utf-8','csv');
+}
+function exportBackup(){
+  const backup={format:'family-star-journal',version:1,profile,data:state};
+  downloadJournal(JSON.stringify(backup,null,2),'application/json','json');
+}
+function validBackupData(data){
+  if(!Array.isArray(data?.categories)||!Array.isArray(data.tasks)||!Array.isArray(data.logs))return false;
+  const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,64}$/i.test(id);
+  const text=value=>typeof value==='string'&&value.trim().length>0;
+  const optional=value=>value===undefined||typeof value==='string';
+  const validItems=(items,validate)=>items.every(item=>item&&validId(item.id)&&validate(item))&&
+    new Set(items.map(item=>item.id)).size===items.length;
+  const validDate=value=>{
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value;
+  };
+  const categories=new Set(data.categories.filter(Boolean).map(item=>item.id));
+  const count=(value,max)=>Number.isInteger(value)&&value>=0&&value<=max;
+  return categories.has('other')&&
+    validItems(data.categories,item=>text(item.name)&&optional(item.nameEn))&&
+    validItems(data.tasks,item=>text(item.name)&&text(item.icon)&&text(item.unit)&&optional(item.nameEn)&&
+      typeof item.active==='boolean'&&categories.has(item.category)&&(item.stars===undefined||count(item.stars,99)))&&
+    validItems(data.logs,item=>validDate(item.date)&&text(item.name)&&text(item.icon)&&text(item.unit)&&
+      optional(item.nameEn)&&optional(item.note)&&(item.taskId===undefined||validId(item.taskId))&&
+      (item.dailyReward===undefined||typeof item.dailyReward==='boolean')&&
+      (item.dailyReward?item.stars===undefined||count(item.stars,1):count(item.stars,99))&&
+      count(item.quantity,99999)&&item.quantity>0)&&
+    (data.defaultLanguage===undefined||['en','zh'].includes(data.defaultLanguage))&&
+    (data.defaultTask===undefined||data.defaultTask===''||validId(data.defaultTask));
+}
+async function loadBackup(event){
+  const input=event.currentTarget;
+  const file=input.files[0];
+  input.value='';
+  if(!file)return;
+  const target=profile;
+  let backup;
+  try {
+    backup=JSON.parse(await file.text());
+  } catch {
+    if(input.isConnected)byId('notice').textContent=t('无法读取备份文件。');
+    return;
+  }
+  if(!input.isConnected||!parent||profile!==target)return;
+  if(backup?.format!=='family-star-journal'||backup.version!==1||!validBackupData(backup.data)){
+    byId('notice').textContent=t('请选择此日记导出的 JSON 备份文件。');
+    return;
+  }
+  if(backup.profile!==target){
+    byId('notice').textContent=t('这个备份属于另一份日记，请切换到对应成员后再载入。');
+    return;
+  }
+  const label=profileName(target);
+  const message=language==='en'
+    ? 'Load this backup? It will replace all saved records, activities, categories, and settings for '+label+' in this browser.'
+    : '确定载入备份吗？这会覆盖当前浏览器里'+label+'的全部记录、活动、类别和设置。';
+  if(!confirm(message))return;
+  if(commit(backup.data,t('已恢复备份。'))){
+    delete languageChoices[target];
+    language=defaultLanguage(target,state);
+    currentTask='';editing=null;editingCategory='';calendarFilter='';
+    render();
+    byId('backup-settings').open=true;
+    byId('notice').textContent=t('已恢复备份。');
+  }
 }
 function recordCredit(log){
   if(log.stars>0)return ' · +'+log.stars+' ★';
@@ -585,12 +658,19 @@ function renderSettings(panel){
     '<label>'+t('中文名称')+'<input name="name" required maxlength="40" value="'+html(category?.name??'')+'"></label>'+
     '<label>'+t('英文名称（选填）')+'<input name="nameEn" maxlength="40" value="'+html(category?.nameEn??translations[category?.name]??'')+'"></label></div>'+
     '<button class="primary">'+t(category?'保存改动':'新增类别')+'</button> '+(category?'<button type="button" id="cancel-category">'+t('取消')+'</button>':'')+'</form></details>'+
+    '<details class="settings-area" id="backup-settings"><summary>'+t('备份与恢复')+'</summary>'+
+    '<div class="tasks"><button type="button" id="export-backup">'+t('导出备份')+'</button>'+
+    '<button type="button" id="load-backup">'+t('载入备份')+'</button></div>'+
+    '<input type="file" id="backup-file" accept=".json,application/json" hidden></details>'+
     '<details class="settings-area" id="default-settings"><summary>'+t('默认设置')+'</summary>'+
     '<form id="preferences"><div class="fields"><label>'+t('默认语言')+'<select name="language"><option value="en">English</option><option value="zh">中文</option></select></label>'+
     '<label>'+t('默认活动')+'<select name="task"><option value="">'+t('第一个可用项目')+'</option>'+
       state.tasks.filter(item=>item.active).map(item=>'<option value="'+html(item.id)+'">'+html(nameOf(item))+'</option>').join('')+
     '</select></label></div><button class="primary">'+t('保存改动')+'</button></form></details>';
   byId('export-journal').onclick=exportJournal;
+  byId('export-backup').onclick=exportBackup;
+  byId('load-backup').onclick=()=>byId('backup-file').click();
+  byId('backup-file').onchange=loadBackup;
   panel.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>{
     editing=button.dataset.edit;
     render();
