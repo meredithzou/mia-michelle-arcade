@@ -509,7 +509,7 @@ function renderEntry(panel){
     ).join('')+'</div></section>').join('');
   panel.innerHTML='<h2>'+t('我做到了！')+'</h2>'+
     (task?choices+
-    '<form id="record"><div class="fields"><label>'+t('完成了多少')+' ('+html(t(task.unit))+')<input name="quantity" type="number" min="1" max="99999" required value="1"></label><label>'+t('记录日期')+'<input name="date" type="date" required value="'+today()+'" max="'+today()+'"></label><label>'+t('备注（选填）')+'<input class="wide" name="note" maxlength="160" placeholder="'+t('例如：今天练了什么')+'"></label></div><button class="primary" type="submit">'+t('提交')+'</button></form>':
+    '<form id="record"><div class="fields"><label>'+t('完成了多少')+' ('+html(t(task.unit))+')<input name="quantity" type="number" min="1" max="99999" required></label><label>'+t('记录日期')+'<input name="date" type="date" required value="'+today()+'" max="'+today()+'"></label><label>'+t('备注（选填）')+'<input class="wide" name="note" maxlength="160" placeholder="'+t('例如：今天练了什么')+'"></label></div><button class="primary" type="submit">'+t('提交')+'</button></form>':
     '<p>'+t('请爸爸妈妈先添加一个项目。')+'</p>');
   panel.querySelectorAll('[data-task]').forEach(button=>button.onclick=()=>{currentTask=button.dataset.task;render();byId('entry').querySelector('[aria-pressed=true]').focus();});
   if(!task)return;
