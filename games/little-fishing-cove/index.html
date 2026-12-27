@@ -151,6 +151,15 @@
 }
 /* Clam factory: four little play stations, following the fishing game's palette. */
 .viewbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dock-lives{position:absolute;top:39%;left:1%;border:1px solid #d6eee0;background:#f8fff1ed;color:#24594d;font-size:clamp(.65rem,1.5vw,.85rem);font-weight:850;padding:3px 7px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 4px #183b3c33}
+.dock-lives.low{background:#fff0e3;color:#9f382e;border-color:#e9ac94}
+.jelly-warning{margin:5px 0 9px;text-align:center;color:#77566e;font-size:.88rem;font-weight:750}
+.jelly-release{display:block;margin:8px auto;color:#764265;background:#f5e3f0;border:1px solid #d9b8d3;border-radius:12px;padding:9px 16px;min-height:44px;font-weight:850}
+.jelly-release[hidden],.game-over[hidden]{display:none}
+.game-over{position:absolute;inset:0;z-index:20;background:#193d44b8;display:grid;place-items:center;padding:10px}
+.game-over-card{text-align:center;background:#fffbee;border:3px solid #f1c771;border-radius:20px;padding:clamp(9px,2.5vw,22px);width:min(90%,340px);box-shadow:0 8px 25px #183b3c55;color:#244e4c}
+.game-over-card h2{margin:4px 0;font-size:clamp(1.15rem,4vw,1.7rem)}.game-over-card p{margin:5px 0 10px;font-size:clamp(.75rem,2.3vw,.92rem);line-height:1.35}.game-over-card .primary{min-height:42px;width:100%;font-size:clamp(.85rem,2.5vw,1.05rem)}.game-over-icon{font-size:clamp(1.4rem,4.5vw,2.4rem)}
+@media(max-width:500px){.dock-lives{padding:2px 4px;font-size:.65rem;top:39%}.game-over-card p{margin:3px 0 6px}}
 .factory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#dceee5;border:1px solid #c4ded2;border-radius:18px;padding:16px;margin-bottom:12px}
 .factory-head h2{margin:0 0 4px;font-size:1.45rem}.factory-head p{margin:0;color:#52766d;font-size:.88rem}
 .factory-stock{display:flex;gap:6px;flex-wrap:wrap}.factory-stock span{background:#fff;border:1px solid #d4e1d5;border-radius:9px;padding:6px 8px;font-size:.8rem;font-weight:800;color:#2f6456}
@@ -192,13 +201,16 @@
   <p class="world-note">Catch fish to serve customers. Every 10 customers earns a stronger rod. Every 5 chests unlocks another fishing place!</p>
  </div>
 </section>
-<div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="welcomeChestTarget" class="sea-chest-target welcome-chest-target" aria-label="Open welcome chest with three clams" hidden><span>🐚 Welcome chest</span></button><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button></div>
+<div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div id="dockLives" class="dock-lives" role="meter" aria-label="Dock health" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6">6 / 6 lives</div><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="welcomeChestTarget" class="sea-chest-target welcome-chest-target" aria-label="Open welcome chest with three clams" hidden><span>🐚 Welcome chest</span></button><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button>
+<div id="gameOver" class="game-over" hidden><div class="game-over-card" role="dialog" aria-labelledby="gameOverTitle"><div class="game-over-icon" aria-hidden="true">🪼</div><h2 id="gameOverTitle">Game over!</h2><p>All six lives are gone. Your fish, rods and treasures are safe.</p><button type="button" id="retryFishing" class="primary">Try and play again</button></div></div></div>
 <div class="welcome-chest-info" id="welcomeChestInfo" hidden><div class="chest-copy"><strong id="welcomeChestHeading"></strong><span id="welcomeChestStatus" role="status"></span></div><button type="button" id="welcomeChestAction">Open welcome chest</button></div>
 <div class="chest-info" id="chestInfo"><div class="chest-copy"><strong id="chestHeading">Treasure chest</strong><span id="chestStatus" role="status"></span><span id="chestReward" class="chest-reward"></span></div><button type="button" id="chestAction">Try lifting chest</button></div>
 <div class="controls"><button class="secondary" id="helpBtn">❔ How to play</button><button class="primary" id="action">🎣 Cast line</button><button class="secondary" id="collectionBtn">📖 Fish book</button></div>
 <div class="friend-controls" id="friendControls" hidden><strong>Player 1 · Move bait</strong><button type="button" data-steer="-1,0" aria-label="Move bait left">◀</button><button type="button" data-steer="0,-1" aria-label="Move bait up">▲</button><button type="button" data-steer="0,1" aria-label="Move bait down">▼</button><button type="button" data-steer="1,0" aria-label="Move bait right">▶</button></div><div class="meter-wrap" id="meterWrap" hidden aria-label="Reeling progress"><div class="meter" id="meter"></div></div>
 <p class="instruction" id="instruction">Catch fish and discover more fishing places!</p>
 <div class="treasure-strip"><div class="treasure-summary"><strong id="zoneTreasureHint">Find lily pads at Lily Pond!</strong><div id="fishingTreasures" class="treasure-counts" aria-label="Your available treasures"></div></div></div>
+<button type="button" class="jelly-release" id="releaseJelly" hidden>Let the jellyfish go</button>
+<p class="jelly-warning">🪼 Watch out for stinging jellyfish! Each glowing line on the dock is one life.</p>
 <div class="helpbox" id="help" hidden><div id="humanHelp"><strong>How to fish</strong><p>1. Tap the water to aim, then tap <b>Cast line</b>.</p><p>2. Wait for a fish to bite. Tap <b>Hook fish!</b> within 10 seconds, before it swims away.</p><p>3. Tap <b>Reel in</b> until your fish is caught. Find it in your fish book!</p></div><div id="computerHelp" hidden><strong>Fish with your assistant!</strong><p>Your robot assistant casts, hooks, and reels automatically. Every fish it catches is yours to cook and serve.</p><p>Drag a fish into the golden circle by the hook, then let go. You can also move fish away from the hook. Use Pause if you want to move fish without the assistant fishing.</p><p>Tap Pantry to see your fish in the restaurant.</p></div><div id="aiFishHelp" hidden><strong>Catch the computer’s fish!</strong><p>1. Tap a fish or a spot in the water, then cast your line.</p><p>2. The computer makes fish dart and change direction. After casting, tap or drag the bait around to follow the fish.</p><p>3. When a fish bites, press <b>Hook fish!</b> within 10 seconds, then <b>Reel in</b>.</p></div><div id="friendHelp" hidden><strong>Two players, one screen</strong><p><b>Player 1:</b> Move the yellow bait by dragging its circle or using the arrow buttons. Cast, hook a fish within 10 seconds, and reel it in.</p><p><b>Player 2:</b> Touch and drag the swimming fish. If a fish is about to be hooked, drag it away quickly to score an escape!</p><p>You can both play at the same time. Switch jobs any time by simply trading places.</p></div></div>
 <section class="collection" id="collection" hidden><div class="collection-head"><h2>My fish book</h2><small id="bookCount">0 fish discovered</small></div><div class="fish-grid" id="fishGrid"></div></section>
 <div class="footer">Take your time fishing — when a fish bites, you have 10 seconds to hook it.</div>
@@ -248,7 +260,7 @@
   <div class="treasure-choices" id="treasureChoices" aria-label="Your treasures"></div>
   <div class="workshop-foot"><p class="workshop-status" id="workshopStatus" role="status">Catch fish to find treasures.</p></div>
  </section>
- <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Diamond Rod</strong><span id="chestGoalProgress"></span></div>
+ <div class="chest-rod-goal" id="chestRodGoal"><strong id="chestGoalTitle">🎁 Treasure chest goal: Dragonfire Rod</strong><span id="chestGoalProgress"></span></div>
  <div class="rod-page-progress"><strong id="rodPageProgressText">Next rod</strong><div class="rod-progress-track" id="rodPageProgress" role="progressbar" aria-label="Customers until the next rod" aria-valuemin="0" aria-valuemax="10"><div id="rodPageProgressFill"></div></div></div>
  <div class="rod-gallery" id="rodGallery"></div>
  <div class="rod-page-footer">You and your assistant can use any unlocked rod at every unlocked fishing place.</div>
@@ -384,12 +396,26 @@ function pickLevel(name){
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>pickLevel(b.dataset.level)));
 const BITE_WINDOW=10000,ESCAPE_DURATION=1450;const FRIEND_RADIUS=45;let friendCaught=0,friendEscapes=0,steerTimer=null;let aimDepth=330,linePointer=null;let mode='human',computerPaused=false,computerTotal=Math.max(0,Math.floor(Number(catches.assistantDelivered)||0)),computerDue=0,assistantTarget=null,dragged=null,dragPointer=null,dragMoved=false,dragStart=null,recastAt=0;
 let chestPull=null;
+const MAX_LIVES=6,JELLY_ID=-1,LIVES_KEY='littleFishingCove-lives-v1';
+let lives=MAX_LIVES;
+try{const saved=localStorage.getItem(LIVES_KEY);if(saved!==null&&/^\d+$/.test(saved))lives=Math.min(MAX_LIVES,Math.max(0,Number(saved)));}catch{}
+function saveLives(){try{localStorage.setItem(LIVES_KEY,String(lives));}catch{}}
+function refreshLives(){
+ const meter=$('dockLives');meter.textContent=lives+' / '+MAX_LIVES+' lives';meter.setAttribute('aria-valuenow',String(lives));meter.classList.toggle('low',lives<=2);
+ $('gameOver').hidden=lives>0;
+}
+function restartFishing(){
+ if(lives!==0)return;
+ lives=MAX_LIVES;saveLives();clearTimeout(catchTimer);$('catchPopup').hidden=true;chestPull=null;stopSteer();if(dragged)dragged.heldUntil=0;
+ waitingFish=null;hooked=null;assistantTarget=null;dragged=null;dragPointer=null;linePointer=null;progress=0;splash=0;computerPaused=false;aim=580;aimDepth=330;makePool();setPhase('idle');$('action').focus();
+}
+$('retryFishing').onclick=restartFishing;
 let zone=0,phase='idle',aim=580,bobber={x:580,y:225},progress=0, hooked=null, pool=[],time=0,phaseStart=0,splash=0,catchTimer=0,waitingFish=null,waitUntil=0;
 const canvas=$('lake'),ctx=canvas.getContext('2d'),W=900,H=530;
 const deepMode=()=>mode==='aiFish'||mode==='friend';
 const catchRadius=()=>mode==='friend'?FRIEND_RADIUS:levelSettings().fish.radius;
-function readyToCast(){return phase==='idle'||phase==='caught'||phase==='escaped'}
-function canAim(){return readyToCast()||phase==='waiting'}
+function readyToCast(){return lives>0&&(phase==='idle'||phase==='caught'||phase==='escaped')}
+function canAim(){return lives>0&&(readyToCast()||phase==='waiting')}
 function friendMoveBait(dx,dy,step=26){if(mode==='friend'&&canAim())aimLine({x:aim+dx*step,y:aimDepth+dy*step})}
 function stopSteer(){if(steerTimer!==null){clearInterval(steerTimer);steerTimer=null;}}
 document.querySelectorAll('[data-steer]').forEach(b=>{
@@ -417,7 +443,18 @@ const themes=[
 function ellipse(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
 function path(c,pts,fill,stroke,line=2){c.beginPath();c.moveTo(...pts[0]);for(let p of pts.slice(1))c.lineTo(...p);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}}
 function fish(c,f,x,y,scale=1,direction=1,tail=0){c.save();c.translate(x,y);c.scale(scale*direction,scale);let ang=Math.sin(tail)*.18;c.save();c.translate(-22,0);c.rotate(ang);c.beginPath();c.moveTo(4,0);c.quadraticCurveTo(-17,-12,-29,-18);c.quadraticCurveTo(-23,0,-29,18);c.quadraticCurveTo(-10,12,4,0);c.fillStyle=f.fin;c.fill();c.restore();path(c,[[-10,-11],[-1,-27],[10,-11]],f.fin);path(c,[[-10,10],[0,23],[12,9]],f.fin);c.beginPath();c.ellipse(0,0,25,15,0,0,Math.PI*2);c.fillStyle=f.color;c.fill();c.save();c.clip();if(f.pattern==='clown'||f.pattern==='stripes'){c.fillStyle=f.pattern==='clown'?'#fffbed':'#5e775d88';for(let i=-13;i<19;i+=14){c.beginPath();c.ellipse(i,0,3.5,20,-.18,0,7);c.fill()}}if(f.pattern==='stripe'||f.pattern==='rainbow'){c.strokeStyle=f.pattern==='stripe'?'#28576499':'#f4b1ba';c.lineWidth=7;c.beginPath();c.moveTo(-26,2);c.quadraticCurveTo(0,6,25,-4);c.stroke()}if(f.pattern==='spots'){ellipse(c,-12,-6,8,7,'#e68e44');ellipse(c,7,8,9,5,'#e68e44');ellipse(c,10,-11,5,5,'#efa045')}ellipse(c,-3,-6,16,4,'#ffffff33');c.restore();ellipse(c,-3,3,7,5,f.fin);ellipse(c,15,-4,4.5,4.5,'#fff');ellipse(c,16,-4,2.4,2.8,'#20383b');c.strokeStyle='#24434b88';c.lineWidth=1.5;c.beginPath();c.arc(23,3,4,.4,2.4);c.stroke();c.restore()}
-function makePool(){let ids=fishTypes.map((f,i)=>f.zone===zone?i:null).filter(x=>x!==null);pool=Array.from({length:10},(_,i)=>({id:ids[i%4],x:55+Math.random()*790,y:254+Math.random()*220,vx:(Math.random()>.5?1:-1)*(.36+Math.random()*.55),size: .72+Math.random()*.43,seed:Math.random()*10,steer:Math.random()*6.28,heldUntil:0,goalX:100+Math.random()*700,goalY:260+Math.random()*205,goalAt:0,dodgeAt:0,dodgeUntil:0}));}
+function drawJellyfish(c,f,t){
+ c.save();c.translate(f.x,f.y+Math.sin(t*.003+f.seed)*4);c.scale(f.size,f.size);
+ const glow=c.createRadialGradient(-6,-13,2,0,-4,26);glow.addColorStop(0,'#ffeff9');glow.addColorStop(.6,'#f7a7d8');glow.addColorStop(1,'#a663ca');
+ // Distinct dangling tentacles and glowing bell.
+ for(let i=0;i<6;i++){const x=-18+i*7.2;c.strokeStyle=i%2?'#e7afea':'#bb6dbb';c.lineWidth=2.9;c.lineCap='round';c.beginPath();c.moveTo(x,4);c.bezierCurveTo(x+Math.sin(t*.004+f.seed+i)*8,15,x-7,24,x+Math.sin(t*.004+f.seed+i+1)*7,35+i%2*5);c.stroke();}
+ c.beginPath();c.moveTo(-25,2);c.bezierCurveTo(-24,-34,24,-34,25,2);c.quadraticCurveTo(16,13,8,5);c.quadraticCurveTo(0,15,-8,5);c.quadraticCurveTo(-16,13,-25,2);c.closePath();c.fillStyle=glow;c.fill();c.strokeStyle='#864b9b';c.lineWidth=1.5;c.stroke();
+ ellipse(c,-9,-16,8,4,'#ffffff99');ellipse(c,-5,-2,2.1,2.5,'#664774');ellipse(c,6,-2,2.1,2.5,'#664774');
+ c.fillStyle='#ffe3a1';c.strokeStyle='#9d5256';c.lineWidth=1.4;c.beginPath();c.arc(21,-21,9,0,Math.PI*2);c.fill();c.stroke();c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#8d4046';c.fillText('!',21,-16.5);c.restore();
+}
+function makePool(){let ids=fishTypes.map((f,i)=>f.zone===zone?i:null).filter(x=>x!==null);pool=Array.from({length:10},(_,i)=>({id:ids[i%4],x:55+Math.random()*790,y:254+Math.random()*220,vx:(Math.random()>.5?1:-1)*(.36+Math.random()*.55),size: .72+Math.random()*.43,seed:Math.random()*10,steer:Math.random()*6.28,heldUntil:0,goalX:100+Math.random()*700,goalY:260+Math.random()*205,goalAt:0,dodgeAt:0,dodgeUntil:0}));
+ for(let i=0;i<2;i++)pool.push({id:JELLY_ID,x:i?690:390,y:i?403:300,vx:i?-.28:.32,size:1.02,seed:i*3+1,heldUntil:0,goalX:450,goalY:335,goalAt:0,dodgeAt:0,dodgeUntil:0});
+}
 makePool();
 function chooseFish(){let list=fishTypes.map((f,i)=>({...f,id:i})).filter(f=>f.zone===zone);let weights=list.map(f=>f.weight*(catches[f.id]?1:2.3)),r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<list.length;i++){r-=weights[i];if(r<=0)return list[i].id}return list[0].id}
 function setPhase(p){phase=p;phaseStart=performance.now();if(mode==='computer'){computerDue=phaseStart+robotTime(p)}updateUI()}
@@ -444,7 +481,7 @@ function escapeBitingFish(now=performance.now()){
  if(mode==='friend'){friendEscapes++;$('friendEscapes').textContent=friendEscapes;}
  waitingFish=null;hooked=null;progress=0;splash=1;setPhase('escaped');
 }
-function updateUI(){let texts={idle:['🎣 Cast line','Tap the water to aim, then cast!','Catch fish and discover more fishing places!'],waiting:['↩ Pull up line','Waiting for a bite…','Watch the bobber! A fish is coming.'],bite:['🐟 Hook fish!','A fish is biting!','Tap Hook fish! before time runs out.'],escaped:['🎣 Cast again','The fish got away!','It fluttered back into the water. Cast again to try for another fish.'],reel:['💪 Reel in','You hooked a fish!','Keep tapping Reel in to bring the fish up.'],caught:['🎣 Cast again','Nice catch!','Check your fish book, or cast again.']};let [label,hint,instruction]=texts[phase];
+function updateUI(){refreshLives();let texts={idle:['🎣 Cast line','Tap the water to aim, then cast!','Catch fish and discover more fishing places!'],waiting:['↩ Pull up line','Waiting for a bite…','Watch the bobber! A fish is coming.'],bite:['🐟 Hook fish!','A fish is biting!','Tap Hook fish! before time runs out.'],escaped:['🎣 Cast again','The fish got away!','It fluttered back into the water. Cast again to try for another fish.'],reel:['💪 Reel in','You hooked a fish!','Keep tapping Reel in to bring the fish up.'],caught:['🎣 Cast again','Nice catch!','Check your fish book, or cast again.']};let [label,hint,instruction]=texts[phase];
 if(mode==='aiFish'){let msgs={idle:'Tap a fish or aim, then cast!',waiting:'Chase fish with your bait!',bite:'A fish is biting!',reel:'You hooked a fish!',caught:'Nice catch!',escaped:'The fish got away!'};hint=msgs[phase];if(phase==='idle'||phase==='caught')instruction='The computer moves the fish. You aim and catch them!';if(phase==='waiting')instruction='Tap or drag the bait underwater to follow a fish.';}
 if(mode==='friend'){const msgs={idle:'Player 1: aim and cast!',waiting:'Catch the fish — or help them escape!',bite:'Quick! Hook it or move it away!',escaped:'The fish swam away!',reel:'Player 1: reel it in!',caught:'Player 1 caught a fish!'};hint=msgs[phase];instruction=phase==='bite'?'Player 1: hook within 10 seconds · Player 2: drag the fish away.':phase==='escaped'?'Player 2 gets an escape! Player 1 can cast again.':'Player 1 moves the bait. Player 2 drags fish.';}
 if(mode==='computer'){let msgs={idle:'Your assistant is getting ready…',waiting:'Guide fish to the golden circle!',bite:'Your assistant found a fish!',reel:'Your assistant is reeling in…',caught:'Fish delivered to your restaurant!'};label=computerPaused?'▶ Resume assistant':'⏸ Pause assistant';hint=computerPaused?'Assistant paused — move any fish!':msgs[phase];instruction='Drag fish near the hook and let go. Your assistant catches them for your restaurant.';}$('action').textContent=label;$('action').classList.toggle('bite',phase==='bite'&&mode!=='computer');$('hint').textContent=hint;$('instruction').textContent=instruction;$('meterWrap').hidden=phase!=='reel';$('meter').style.width=progress+'%';updateBiteClock();
@@ -453,19 +490,33 @@ if(mode==='computer'){let msgs={idle:'Your assistant is getting ready…',waitin
   $('action').disabled=mode==='computer';$('action').classList.remove('bite');$('hint').textContent='Treasure chest hooked!';$('instruction').textContent=mode==='computer'?'Your assistant is lifting your chest!':'Keep reeling to pull the chest up from the bottom!';
   $('meterWrap').hidden=false;$('meter').style.width=chestPull.progress+'%';$('biteClock').hidden=true;
  }else{$('action').disabled=false;}
+ const jellyOnLine=hooked===JELLY_ID&&(phase==='bite'||phase==='reel')&&lives>0;
+ $('releaseJelly').hidden=!jellyOnLine||mode==='computer';
+ if(jellyOnLine){
+  $('hint').textContent=phase==='bite'?'⚠️ A stinging jellyfish is biting!':'⚠️ Jellyfish on your line!';
+  $('instruction').textContent='Let it go to stay safe, or catch it and lose one life.';
+  if(phase==='bite'&&mode!=='computer')$('action').textContent='🪼 Hook jellyfish!';
+ }
+ if(lives===0){$('action').disabled=true;$('action').textContent='Out of lives';$('action').classList.remove('bite');$('hint').textContent='All six lives are gone!';$('instruction').textContent='Try and play again for six fresh lives.';$('meterWrap').hidden=true;$('biteClock').hidden=true;}
  refreshChestUI();
 }
-function cast(){clearTimeout(catchTimer);$('catchPopup').hidden=true;bobber={x:aim,y:228};if(deepMode()){hooked=null;waitingFish=null;waitUntil=performance.now()+450;}else{hooked=chooseFish();waitingFish=pool.find(f=>f.id===hooked&&performance.now()>=(f.escapeUntil||0))||pool.find(f=>f.id===hooked)||pool[0];waitUntil=performance.now()+2200+Math.random()*1700;}splash=1;progress=0;setPhase('waiting')}
+function cast(){if(!readyToCast())return;clearTimeout(catchTimer);$('catchPopup').hidden=true;bobber={x:aim,y:228};if(deepMode()){hooked=null;waitingFish=null;waitUntil=performance.now()+450;}else{const now=performance.now();
+ // In ordinary fishing the blue aiming marker chooses the water column. Jellyfish
+ // only take the bait when the player casts near their visible position.
+ const jelly=pool.filter(f=>f.id===JELLY_ID&&now>=(f.escapeUntil||0)).sort((a,b)=>Math.abs(a.x-aim)-Math.abs(b.x-aim))[0];
+ if(jelly&&Math.abs(jelly.x-aim)<=45){hooked=JELLY_ID;waitingFish=jelly;}
+ else{hooked=chooseFish();waitingFish=pool.find(f=>f.id===hooked&&now>=(f.escapeUntil||0))||pool.find(f=>f.id===hooked)||pool[0];}
+ waitUntil=now+2200+Math.random()*1700;}splash=1;progress=0;setPhase('waiting')}
 function computerCast(){
- clearTimeout(catchTimer);$('catchPopup').hidden=true;
- let choices=pool.filter(f=>f.x>210&&f.x<820&&f!==dragged);
- let target=choices.sort((a,b)=>a.y-b.y)[0]||pool.find(f=>f!==dragged)||pool[0];
+ if(lives===0)return;clearTimeout(catchTimer);$('catchPopup').hidden=true;
+ let choices=pool.filter(f=>f.id!==JELLY_ID&&f.x>210&&f.x<820&&f!==dragged);
+ let target=choices.sort((a,b)=>a.y-b.y)[0]||pool.find(f=>f.id!==JELLY_ID&&f!==dragged)||pool[0];
  assistantTarget=target;
  aim=Math.max(210,Math.min(820,target.x+target.vx*25));
  bobber={x:aim,y:228};hooked=null;waitingFish=null;progress=0;splash=1;recastAt=performance.now()+levelSettings().robot.recast;setPhase('waiting');
 }
 function hook(){
- if(phase!=='bite')return;
+ if(lives===0||phase!=='bite')return;
  if(mode!=='computer'&&performance.now()-phaseStart>=BITE_WINDOW){escapeBitingFish();return;}
  if(mode==='friend'&&dragged&&dragged===waitingFish){dragged.heldUntil=0;dragged=null;dragPointer=null;canvas.style.cursor='crosshair';}
  progress=0;splash=1;setPhase('reel')
@@ -486,9 +537,28 @@ function recordCatch(id,source){
  updateBook();refreshAdventure();refreshAssistantUI(source==='computer'?id:null);
  return isNew;
 }
+function stingJellyfish(){
+ if(lives===0)return;
+ lives--;saveLives();
+ if(waitingFish){waitingFish.x=waitingFish.x<525?760:275;waitingFish.y=390;waitingFish.heldUntil=0;waitingFish.goalAt=0;}
+ waitingFish=null;hooked=null;assistantTarget=null;dragged=null;dragPointer=null;linePointer=null;stopSteer();progress=0;
+ setPhase('caught');$('bigFish').textContent='🪼';$('fishName').textContent='Ouch! Jellyfish sting!';$('catchText').textContent=lives+' of '+MAX_LIVES+' lives left';$('treasureGift').hidden=true;
+ if(lives>0){$('catchPopup').hidden=false;$('hint').textContent='Ouch! One life lost.';$('instruction').textContent='Watch the dock — one glowing line is gone.';catchTimer=setTimeout(()=>{$('catchPopup').hidden=true},2700);}
+ else{$('catchPopup').hidden=true;$('retryFishing').focus();}
+}
+$('releaseJelly').onclick=()=>{
+ if(lives===0||hooked!==JELLY_ID||!['bite','reel'].includes(phase))return;
+ if(phase==='bite'){escapeBitingFish();}else{
+  if(waitingFish){waitingFish.escapeUntil=performance.now()+1700;waitingFish.x=waitingFish.x<525?685:365;waitingFish.y=380;}
+  waitingFish=null;hooked=null;progress=0;setPhase('escaped');
+ }
+ $('hint').textContent='Jellyfish released safely!';$('instruction').textContent='No lives lost. Cast again when you are ready.';
+};
 function reel(){
+ if(lives===0||phase!=='reel')return;
  progress=Math.min(100,progress+rodFor(activeRodIndex()).reelStep);splash=.9;updateUI();
  if(progress<100)return;
+ if(hooked===JELLY_ID){stingJellyfish();return;}
  const id=hooked,isNew=recordCatch(id,mode),gift=awardTreasure(fishTypes[id].zone);
  if(waitingFish){waitingFish.x=waitingFish.vx>0?-42:942;waitingFish.y=300+Math.random()*150;}
  waitingFish=null;assistantTarget=null;
@@ -497,7 +567,7 @@ function reel(){
  $('treasureGift').hidden=!gift;if(gift)$('treasureGift').textContent='🎁 Bonus gift: '+gift.name+'!';
  $('catchPopup').hidden=false;setPhase('caught');catchTimer=setTimeout(()=>{$('catchPopup').hidden=true},2700);
 }
-$('action').addEventListener('click',()=>{if(chestPull){if(mode!=='computer')reelChest();return;}if(mode==='computer'){computerPaused=!computerPaused;if(!computerPaused){computerDue=performance.now()+robotTime(phase);if(phase==='waiting')recastAt=performance.now()+levelSettings().robot.recast;}updateUI();return;}if(readyToCast())cast();else if(phase==='waiting'){waitingFish=null;setPhase('idle')}else if(phase==='bite')hook();else if(phase==='reel')reel()});
+$('action').addEventListener('click',()=>{if(lives===0)return;if(chestPull){if(mode!=='computer')reelChest();return;}if(mode==='computer'){computerPaused=!computerPaused;if(!computerPaused){computerDue=performance.now()+robotTime(phase);if(phase==='waiting')recastAt=performance.now()+levelSettings().robot.recast;}updateUI();return;}if(readyToCast())cast();else if(phase==='waiting'){waitingFish=null;setPhase('idle')}else if(phase==='bite')hook();else if(phase==='reel')reel()});
 function aimLine(pt){
  aim=Math.max(38,Math.min(865,pt.x));aimDepth=Math.max(245,Math.min(485,pt.y));
  if(deepMode()&&phase==='waiting')bobber.x=aim;
@@ -515,7 +585,7 @@ function nearestMovableFish(pt,radius){
  return target&&target.d<radius?target:null;
 }
 canvas.addEventListener('pointerdown',e=>{
- if(chestPull)return;
+ if(lives===0||chestPull)return;
  let pt=coords(e);
  if(mode==='friend'){
   const r=canvas.getBoundingClientRect(),radius=Math.max(40,22*W/r.width);
@@ -551,7 +621,7 @@ function switchMode(next){
 $('humanMode').onclick=()=>switchMode('human');$('computerMode').onclick=()=>switchMode('computer');$('aiFishMode').onclick=()=>switchMode('aiFish');$('friendMode').onclick=()=>switchMode('friend');
 function selectZone(index,collectLeaving=true){
  if(!Number.isInteger(index)||!WATERS[index]||!waterUnlocked(index))return;
- if(index!==zone){if(collectLeaving)claimWelcomeClams(zone,false);welcomeJustClaimed=-1;chestPull=null;stopSteer();zone=index;clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
+ if(index!==zone){if(collectLeaving)claimWelcomeClams(zone,false);welcomeJustClaimed=-1;chestPull=null;stopSteer();zone=index;setNewWaterChestGate(index);clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
  try{localStorage.setItem('littleFishingCove-water-v1',String(zone))}catch{}
  updateWaterSelection();refreshAdventure();refreshWelcomeChestUI();
 }
@@ -727,10 +797,17 @@ for(let f of pool){
    if(f.x<-50)f.x=950;if(f.x>950)f.x=-50;f.dir=Math.sign(f.vx)
  }
  if(f===dragged){ctx.beginPath();ctx.ellipse(f.x,f.y,39*f.size,25*f.size,0,0,Math.PI*2);ctx.strokeStyle='#fff5c9';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}
- fish(ctx,fishTypes[f.id],f.x,f.y+Math.sin(t*.003+f.seed)*4,f.size,f.dir||Math.sign(f.vx),(f.escapeMotion?t*.075:t*.022)+f.seed)
+ if(f.id===JELLY_ID){
+  if(f!==waitingFish&&f!==dragged&&!f.escapeMotion&&mode!=='aiFish'){if(f.x<220){f.x=220;f.vx=Math.abs(f.vx);}else if(f.x>815){f.x=815;f.vx=-Math.abs(f.vx);}}
+  drawJellyfish(ctx,f,t);
+ }else fish(ctx,fishTypes[f.id],f.x,f.y+Math.sin(t*.003+f.seed)*4,f.size,f.dir||Math.sign(f.vx),(f.escapeMotion?t*.075:t*.022)+f.seed)
 }
 for(let i=0;i<20;i++){let x=(i*79+32)%900,y=490-((t*.024+i*37)%270);ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.strokeStyle='#d6fff044';ctx.lineWidth=1.5;ctx.stroke()}
-ctx.fillStyle='#c49667';ctx.fillRect(0,180,163,17);ctx.fillStyle='#875f45';ctx.fillRect(16,197,12,48);ctx.fillRect(138,197,12,42);for(let i=0;i<7;i++){ctx.fillStyle='#9c6e4e';ctx.fillRect(i*25,180,2,16)}ctx.fillStyle='#ad7952';ctx.fillRect(0,195,163,7);
+ctx.fillStyle='#c49667';ctx.fillRect(0,180,163,17);ctx.fillStyle='#875f45';ctx.fillRect(16,197,12,48);ctx.fillRect(138,197,12,42);for(let i=0;i<MAX_LIVES;i++){
+ const x=4+i*26,alive=i<lives;ctx.fillStyle=alive?(lives<=2?'#f19a70':'#91e2a9'):'#785f53';ctx.fillRect(x,181,22,13);
+ ctx.fillStyle=alive?(lives<=2?'#ffdbac':'#e2ffe0'):'#574b47';ctx.fillRect(x+2,183,18,3);
+ if(!alive){ctx.strokeStyle='#b5a39a';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x+7,184);ctx.lineTo(x+15,191);ctx.moveTo(x+15,184);ctx.lineTo(x+7,191);ctx.stroke();}
+ }ctx.fillStyle='#ad7952';ctx.fillRect(0,195,163,7);
 ellipse(ctx,77,180,27,5,'#735b4766');ctx.lineCap='round';ctx.strokeStyle='#226e75';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(78,145);ctx.lineTo(95,169);ctx.lineTo(114,171);ctx.stroke();ctx.strokeStyle='#e4ad7b';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(81,129);ctx.lineTo(112,127);ctx.lineTo(131,115);ctx.stroke();ctx.fillStyle='#f4bd5c';ctx.beginPath();ctx.roundRect(51,117,42,41,11);ctx.fill();ellipse(ctx,71,106,22,23,'#e9b786');ellipse(ctx,68,93,24,13,'#925f42');ellipse(ctx,71,93,28,8,'#f9d47d');ellipse(ctx,66,83,19,13,'#f4c66a');ellipse(ctx,86,106,2.4,3.4,'#503e34');ctx.strokeStyle='#744d39';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(86,113,4,.2,2.5);ctx.stroke();
 if(mode==='computer'){ctx.fillStyle='#d6eeee';ctx.beginPath();ctx.roundRect(50,116,43,42,10);ctx.fill();ctx.fillStyle='#32767c';ctx.beginPath();ctx.roundRect(59,126,25,16,5);ctx.fill();ellipse(ctx,70,134,4,4,'#aaf4c6');ctx.fillStyle='#c8e4e6';ctx.beginPath();ctx.roundRect(45,85,51,35,9);ctx.fill();ctx.fillStyle='#275b68';ctx.beginPath();ctx.roundRect(53,94,36,15,5);ctx.fill();ellipse(ctx,62,101,4,4,'#b1ffdc');ellipse(ctx,80,101,4,4,'#b1ffdc');ctx.strokeStyle='#528c91';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(70,85);ctx.lineTo(70,76);ctx.stroke();ellipse(ctx,70,74,5,5,'#f9c55e');}
 drawRod(ctx,rodFor(activeRodIndex()),125,116,266,80,1,rodDecorations(activeRodIndex()),-1,t);
@@ -754,6 +831,7 @@ if(splash>0){let x=active?bobber.x:aim,y=active?bobber.y:228;ctx.strokeStyle='rg
 }
 function animate(t){
  if(activeView!=='fishing'){requestAnimationFrame(animate);return;}
+ if(lives===0){drawScene(t);requestAnimationFrame(animate);return;}
  if(chestPull){
   if(mode==='computer'&&t>=chestPull.nextPull){reelChest();if(chestPull)chestPull.nextPull=t+Math.max(240,levelSettings().robot.reel)}
   drawScene(t);requestAnimationFrame(animate);return;
@@ -773,7 +851,7 @@ function animate(t){
  else if(!computerPaused){
   if((phase==='idle'||phase==='caught')&&t>=computerDue)computerCast();
   else if(phase==='waiting'&&t-phaseStart>difficulty.robot.wait){
-   let near=pool.filter(f=>f!==dragged&&Math.hypot(f.x-bobber.x,f.y-253)<=difficulty.robot.radius).sort((a,b)=>Math.abs(a.x-bobber.x)-Math.abs(b.x-bobber.x))[0];
+   let near=pool.filter(f=>f.id!==JELLY_ID&&f!==dragged&&Math.hypot(f.x-bobber.x,f.y-253)<=difficulty.robot.radius).sort((a,b)=>Math.abs(a.x-bobber.x)-Math.abs(b.x-bobber.x))[0];
    if(near){waitingFish=near;hooked=near.id;splash=1;setPhase('bite')}
    else if(t>=recastAt)computerCast();
   }else if(phase==='bite'&&t>=computerDue)hook();
@@ -841,7 +919,7 @@ try{
  }
 }catch{}
 if(!cafe.dishes.length)cafe.dishes=Array(customer().mains.length).fill(null);
-const ROD_COLLECTION_SIZE=8;
+const ROD_COLLECTION_SIZE=8,CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE*2,CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1;
 const RODS=[
  {name:'Bamboo Rod',colors:['#9f754b','#e5b872'],accent:'#72513d',reelStep:25},
  {name:'Coral Rod',colors:['#e66768','#ffb4a5'],accent:'#f8d5ce',reelStep:34},
@@ -995,14 +1073,21 @@ function originIcon(i){return WATERS[i]?.icon||'🐚';}
 function originCover(i){return CLAM_COVERS[i]?treasureByKey(CLAM_COVERS[i]):null;}
 
 let treasuresMigrationNeeded=false;
-let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(w=>ROD_COLLECTION_SIZE*3-1+w.depth),chestCounts:WATERS.map(()=>0),welcomeClamsClaimed:WATERS.map(()=>false),factory:emptyFactory(),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
+let treasures={bag:treasureDefaults(0),rods:{},misses:WATERS.map(()=>0),colors:{...TREASURE_COLORS},opacities:treasureDefaults(100),transparencies:treasureDefaults(0),chests:WATERS.map(()=>CHEST_REQUIRED_INDEX),chestCounts:WATERS.map(()=>0),chestGateVersion:1,chestGateInitialized:WATERS.map((_,i)=>i<3),welcomeClamsClaimed:WATERS.map(()=>false),factory:emptyFactory(),unlockCredit:0,chestRewardVersion:1},selectedDecorSlot=0,workshopRodIndex=-1;
 try{
  const existing=JSON.parse(localStorage.getItem(TREASURE_KEY)||'null');
  if(existing&&typeof existing==='object'){
   for(const t of TREASURES){treasures.bag[t.key]=Math.max(0,Math.floor(Number(existing.bag?.[t.key])||0));if(validColor(existing.colors?.[t.key]))treasures.colors[t.key]=existing.colors[t.key].toLowerCase();treasures.opacities[t.key]=normalizeOpacity(existing.opacities?.[t.key]);treasures.transparencies[t.key]=normalizeTransparency(existing.transparencies?.[t.key]);}
-  treasures.chests=WATERS.map((w,i)=>Math.max(ROD_COLLECTION_SIZE*3-1+w.depth,Math.floor(Number(existing.chests?.[i])||0)));
   // Older saves tracked the next rod needed, not the exact number of collected chests.
   treasures.chestCounts=WATERS.map((_,i)=>existing.chestCounts?.[i]!==undefined?Math.max(0,Math.floor(Number(existing.chestCounts[i])||0)):i<3&&Number(existing.chests?.[i])>=ROD_COLLECTION_SIZE*3?1:0);
+  // Lower the first starting-water chest goal to Stage 2, without touching
+  // completed chests or already-set next-rod requirements.
+  treasures.chestGateInitialized=WATERS.map((_,i)=>i<3||existing.chestGateInitialized?.[i]===true||treasures.chestCounts[i]>0);
+  treasures.chests=WATERS.map((_,i)=>{
+   if(existing.chestGateVersion!==1&&treasures.chestCounts[i]===0)return CHEST_REQUIRED_INDEX;
+   return Math.max(CHEST_REQUIRED_INDEX,Math.floor(Number(existing.chests?.[i])||0));
+  });
+  if(existing.chestGateVersion!==1)treasuresMigrationNeeded=true;
   treasures.welcomeClamsClaimed=WATERS.map((_,i)=>existing.welcomeClamsClaimed?.[i]===true);
   treasures.misses=WATERS.map((_,i)=>Math.min(3,Math.max(0,Math.floor(Number(existing.misses?.[i])||0))));
   const found=treasures.chestCounts.reduce((a,b)=>a+b,0);
@@ -1030,8 +1115,8 @@ function refreshTreasureStrip(){
  const raw=document.createElement('span');raw.textContent='🦪 Unopened clams: '+factoryRawTotal();
  $('fishingTreasures').replaceChildren(raw,...TREASURES.filter(t=>t.zone===undefined||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
 }
-const CHEST_MIN_STRENGTH=ROD_COLLECTION_SIZE*3,CHEST_X=765,CHEST_BOTTOM=503;
-const CHEST_REQUIRED_INDEX=CHEST_MIN_STRENGTH-1,CHEST_REQUIRED_CUSTOMERS=CHEST_REQUIRED_INDEX*10;
+const CHEST_X=765,CHEST_BOTTOM=503;
+const CHEST_REQUIRED_CUSTOMERS=CHEST_REQUIRED_INDEX*10;
 const CHEST_REQUIRED_ROD=rodFor(CHEST_REQUIRED_INDEX).name;
 function chestCount(){return treasures.chestCounts.reduce((a,b)=>a+b,0)}
 function unlockProgress(){return chestCount()+treasures.unlockCredit}
@@ -1067,6 +1152,13 @@ function chestRewards(i=zone){
 }
 function chestRewardText(i=zone){return chestRewards(i).map(({treasure,n})=>treasure.icon+' '+n+' '+treasure.plural.toLowerCase()).join(' · ')}
 
+function setNewWaterChestGate(i){
+ if(i<3||treasures.chestGateInitialized[i])return;
+ treasures.chestGateInitialized[i]=true;
+ // The initial requirement stays fixed even if you leave, earn a rod, and return.
+ treasures.chests[i]=Math.max(CHEST_REQUIRED_INDEX,unlockedRodIndex()+1);
+ saveTreasures();
+}
 function chestRequiredIndex(i=zone){return treasures.chests[i]}
 function canLiftChest(){return activeRodIndex()>=chestRequiredIndex()}
 function chestReelStep(strength){return Math.min(50,20+Math.max(0,strength-chestRequiredIndex()-1)*3)}
@@ -1108,12 +1200,13 @@ function refreshChestUI(){
  $('chestInfo').classList.toggle('ready',available&&strong);
  const button=$('chestAction');
  if(chestPull){$('chestStatus').textContent=Math.floor(chestPull.progress)+'% · '+rod.name+' · Power '+rod.strength;button.textContent='Lifting…';button.disabled=true;}
- else if(!available){$('chestStatus').textContent='Another chest appears at '+needed.name+' (Power '+needed.strength+', '+(next*10)+' customers served).';button.textContent='View rods';button.disabled=false;}
- else if(!strong){$('chestStatus').textContent=rod.name+' has Power '+rod.strength+'. Needs Power '+needed.strength+': '+needed.name+' ('+(next*10)+' customers served).';button.textContent='Try lifting chest';button.disabled=false;}
+ else if(!available){$('chestStatus').textContent='Earn your next rod: '+needed.name+' (Power '+needed.strength+', '+(next*10)+' customers served) to reveal the next chest.';button.textContent='View rods';button.disabled=false;}
+ else if(!strong){$('chestStatus').textContent=rod.name+' has Power '+rod.strength+'. '+(unlockedRodIndex()<next?'Earn':'Equip')+' '+needed.name+' (Power '+needed.strength+', '+(next*10)+' customers served).';button.textContent='Try lifting chest';button.disabled=false;}
  else{$('chestStatus').textContent='Power '+rod.strength+' · Ready to lift!';button.textContent='Lift treasure chest';button.disabled=false;}
+ if(lives===0){button.disabled=true;$('chestTarget').hidden=true;}
 }
 function startChest(){
- if(chestPull||!chestAvailable())return;
+ if(lives===0||chestPull||!chestAvailable())return;
  const rod=rodFor(activeRodIndex());
  if(!canLiftChest()){
   aim=CHEST_X;aimDepth=CHEST_BOTTOM-27;
@@ -1132,7 +1225,7 @@ function reelChest(){
  chestPull.progress=Math.min(100,chestPull.progress+chestReelStep(rod.strength));
  if(chestPull.progress<100){updateUI();return;}
  for(const {treasure,n} of chestRewards(zone))treasures.bag[treasure.key]+=n;
- const before=unlockProgress();treasures.chestCounts[zone]++;treasures.chests[zone]=chestRequiredIndex()+1;
+ const before=unlockProgress();treasures.chestCounts[zone]++;treasures.chests[zone]=Math.max(chestRequiredIndex()+1,unlockedRodIndex()+1);treasures.chestGateInitialized[zone]=true;
  const newPlaces=WATERS.filter(w=>w.chests>before&&w.chests<=unlockProgress());
  saveTreasures();refreshTreasureStrip();chestPull=null;setPhase('caught');refreshAdventure();
  if(newPlaces.length)setWorldMapOpen(true);
@@ -1595,7 +1688,7 @@ $('shareRodButton').addEventListener('click',()=>{
 function renderRodGallery(){
  const unlocked=unlockedRodIndex(),n=cafe.served%10,next=rodFor(unlocked+1);
  refreshRodLabels();if(!$('rodWorkshop').hidden)renderWorkshop();$('rodCount').textContent=(unlocked+1)+' unlocked';
- $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 3 · Power '+CHEST_MIN_STRENGTH;
+ $('chestGoalTitle').textContent='🎁 '+CHEST_REQUIRED_ROD+' · Collection 2 · Power '+CHEST_MIN_STRENGTH;
  $('chestGoalProgress').textContent=cafe.served>=CHEST_REQUIRED_CUSTOMERS?'✓ Chest-lifting rod unlocked!':cafe.served+' / '+CHEST_REQUIRED_CUSTOMERS+' customers served toward treasure chests';
  $('chestRodGoal').classList.toggle('earned',cafe.served>=CHEST_REQUIRED_CUSTOMERS);
 
@@ -1619,7 +1712,7 @@ function renderRodGallery(){
   const canvas=document.createElement('canvas');canvas.width=220;canvas.height=105;canvas.className='rod-preview';canvas.dataset.rodIndex=String(i);canvas.setAttribute('aria-hidden','true');rodPreview(canvas,i);
   const name=document.createElement('strong');name.textContent=rod.name;
   const details=document.createElement('small');details.textContent=(i===0?'Starter rod':i*10+' customers')+' · '+rodReelTaps(rod)+' reel taps';
-  const power=document.createElement('div');power.className='rod-power-badge'+(rod.strength>=CHEST_MIN_STRENGTH?' chest-capable':'');power.textContent='💪 Power '+rod.strength+(rod.strength>=CHEST_MIN_STRENGTH?' · Chest ready':'');
+  const power=document.createElement('div');power.className='rod-power-badge'+(rod.strength>=CHEST_MIN_STRENGTH?' chest-capable':'');power.textContent='💪 Power '+rod.strength+(rod.strength>=CHEST_MIN_STRENGTH?' · Chest-capable':'');
   card.append(canvas,name,power,details);
   if(isLocked){const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent='🔒 Locked · '+i*10+' customers';b.setAttribute('aria-label',b.textContent+' '+rod.name);card.append(b);}
   else{
