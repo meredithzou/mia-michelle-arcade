@@ -245,6 +245,12 @@
 .sushi-status.good{color:#307348;font-weight:800}
 .sushi-board{border-radius:23px;aspect-ratio:1.5;background:linear-gradient(145deg,#65c3cc,#3196ad);border-color:#258497;box-shadow:0 5px 0 #1b687b,0 7px 14px #24645b38;color:#103e49}
 .sushi-board .plate-empty{color:#103e49}
+.meal-preview .plate.soup-board{border-radius:23px;aspect-ratio:auto;min-height:175px;background:linear-gradient(145deg,#f0e7c9,#e0cda3);border-color:#d2b889;box-shadow:0 5px 0 #ad956c,0 7px 14px #24645b38;padding:5px}
+.meal-preview .soup-board .plate-inner{width:100%;flex-wrap:wrap}
+.meal-preview .plate-inner canvas.soup-sprite{width:min(100%,250px);min-width:0;height:auto;aspect-ratio:240/145}
+.meal-preview .batch-fish canvas.soup-sprite{width:100%;max-width:150px;min-width:0;height:auto;aspect-ratio:240/145;background:#efe4cc;border-radius:9px}
+.soup-dip{width:100%;min-height:44px;border:2px solid #9ebfaf;border-radius:12px;padding:8px 10px;background:#e4f4e6;color:#245d4c;font-weight:850;margin:0 0 8px}
+.soup-dip[hidden]{display:none}.soup-dip:disabled{opacity:.55;cursor:default}
 .meal-preview .plate-inner canvas.sushi-sprite{width:min(230px,96%);max-width:100%;height:auto;min-width:90px;aspect-ratio:210/140}
 .batch-fish canvas.sushi-sprite{min-width:0!important;width:100%!important;max-width:128px;height:auto;aspect-ratio:210/140;background:linear-gradient(145deg,#65c3cc,#3196ad);border:2px solid #258497;border-radius:9px}
 @media(max-width:500px){.recipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.recipe-grid button{font-size:.71rem;padding:6px 2px;min-height:56px}.recipe-grid button span{font-size:1.28rem}.sushi-builder{padding:8px}.sushi-type{font-size:.7rem}.sushi-step{font-size:.75rem}}
@@ -346,7 +352,7 @@
    <div class="sauce-grid" id="sauceGrid" aria-label="Choose sauce"></div>
    </div><div class="meal-preview">
    <div class="cook-scene" aria-label="Your cooking plate"><div class="plate" id="mealPlate"><div class="plate-inner" id="plateInner"><span class="plate-empty">Choose a fish to begin</span></div></div><div class="cooking-steam" id="cookingSteam" hidden>♨️</div></div>
-   <div class="batch-sides" id="batchSides" hidden></div><div class="meal-label" id="mealLabel">Choose a fish and recipe.</div>
+   <div class="batch-sides" id="batchSides" hidden></div><div class="meal-label" id="mealLabel">Choose a fish and recipe.</div><button type="button" id="soupDip" class="soup-dip" hidden>🥢 Dip fish in sauce</button>
    <div class="kitchen-actions"><button class="secondary" id="changeMeal" hidden>Change dish</button><button class="primary" id="cookAction" disabled>🍳 Cook fish</button></div>
    <div id="kitchenFeedback" class="kitchen-feedback" role="status" aria-live="polite"></div>
   </div></div></section>
@@ -1310,6 +1316,7 @@ function normalizeMeal(m){
  if(!m||!Number.isInteger(m.fish)||m.fish<0||m.fish>=fishTypes.length||!Object.hasOwn(recipes,m.recipe))return null;
  const result={...m,sides:cleanSides(m.sides,m.side),sauce:Object.hasOwn(sauces,m.sauce)?m.sauce:'none',queued:m.queued===true,readyAt:Number(m.readyAt)||0};
  if(result.recipe==='sushi'){result.sushiType=Object.hasOwn(SUSHI_TYPES,m.sushiType)?m.sushiType:'onigiri';result.condiments=cleanCondiments(m.condiments||[m.sauce]);result.sauce='none';result.queued=false;}
+ if(result.recipe==='soup'&&result.sauce!=='none'&&m.dippedSauce===result.sauce)result.dippedSauce=result.sauce;else delete result.dippedSauce;
  return result;
 }
 function sideTotal(portions){return Object.values(portions).reduce((sum,n)=>sum+n,0)}
@@ -2297,6 +2304,47 @@ function kitchenSprite(fishId,cooked=false,sauce='none'){
  }
  return c;
 }
+// The soup bowl and the dipping saucer are separate dishes, with an animated fish bite.
+function paintSoup(canvas,item,cooked,progress=0){
+ const k=canvas.getContext('2d');k.clearRect(0,0,240,145);const chosen=item.sauce!=='none'&&sauces[item.sauce]?.color;
+ const bowlX=chosen?81:120;
+ const bite=(x,y,angle=0,scale=1,coating=null)=>{
+  k.save();k.translate(x,y);k.rotate(angle);k.scale(scale,scale);
+  k.fillStyle='#b67c45';k.beginPath();k.roundRect(-15,-8,30,18,5);k.fill();
+  k.fillStyle=cooked?'#f4ca90':fishTypes[item.fish]?.color||'#f1ac87';k.beginPath();k.roundRect(-15,-10,30,17,5);k.fill();
+  k.strokeStyle='#fff0cf';k.lineWidth=2;k.lineCap='round';k.beginPath();k.moveTo(-7,-6);k.lineTo(-11,3);k.moveTo(3,-6);k.lineTo(-1,3);k.stroke();
+  if(coating){k.fillStyle=coating;k.beginPath();k.roundRect(4,-10,11,17,[2,5,5,2]);k.fill();}
+  k.restore();
+ };
+ ellipse(k,bowlX,115,68,13,'#6c624133');ellipse(k,bowlX,78,68,55,'#8ca99e');ellipse(k,bowlX,69,68,51,'#fff9e9');ellipse(k,bowlX,67,60,43,'#c2e2d8');ellipse(k,bowlX,68,55,38,'#c18642');ellipse(k,bowlX,69,52,34,'#f1bb62');
+ // Little broth reflections and fish chunks.
+ ellipse(k,bowlX-22,49,16,4,'#fff0b57a');ellipse(k,bowlX+27,83,10,3,'#fff0b580');
+ for(const [x,y,a] of [[-23,73,-.25],[5,88,.2],[21,55,.35]])bite(bowlX+x,y,a,.83);
+ if(!chosen||progress===0)bite(bowlX-9,53,-.2,.88);
+ if(chosen){
+  ellipse(k,190,106,43,12,'#6c624133');ellipse(k,190,83,43,29,'#98b5ac');ellipse(k,190,77,43,29,'#fffdf2');ellipse(k,190,77,35,23,'#d6e9dc');ellipse(k,190,78,30,18,chosen);ellipse(k,179,69,10,3,'#ffffff38');
+  if(progress>0){const t=Math.min(1,progress),x=bowlX-9+(190-(bowlX-9))*t,y=53+(77-53)*t-36*Math.sin(Math.PI*t);bite(x,y,-.2+.48*t,.88,t>.86?chosen:null);}
+  k.fillStyle='#5a664f';k.font='bold 11px system-ui';k.textAlign='center';k.fillText('Dipping sauce',190,120);
+ }
+}
+function soupSprite(item,cooked=false){
+ const c=document.createElement('canvas');c.width=240;c.height=145;c.className='soup-sprite';c.setAttribute('aria-hidden','true');
+ paintSoup(c,item,cooked,item.sauce!=='none'&&item.dippedSauce===item.sauce?1:0);return c;
+}
+function renderSoupDip(){
+ const d=currentDish(),recipe=d?.recipe||selectedRecipe,chosen=d?.sauce||selectedSauce;
+ const b=$('soupDip');b.hidden=recipe!=='soup'||cafe.done;b.disabled=!readyDish(d)||isCooking()||chosen==='none'||!sauces[chosen]?.color;
+ b.textContent='🥢 Dip fish in '+(chosen!=='none'&&sauces[chosen]?sauces[chosen].name.toLowerCase():'sauce');
+}
+$('soupDip').addEventListener('click',()=>{
+ const d=currentDish();if(cafe.done||isCooking()||!readyDish(d)||d.recipe!=='soup'||d.sauce==='none'||!sauces[d.sauce]?.color)return;
+ d.dippedSauce=d.sauce;saveCafe();feedback('✓ Fish dipped in '+sauces[d.sauce].name.toLowerCase()+'!','good');renderRestaurant();
+ const canvas=$('plateInner').querySelector(cafe.dishes.length>1?'.batch-fish.active .soup-sprite':'.soup-sprite');
+ if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const start=performance.now();paintSoup(canvas,d,true,0);
+ function frame(now){if(!canvas.isConnected)return;const t=Math.min(1,(now-start)/560);paintSoup(canvas,d,true,t);if(t<1)requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);
+});
 function sushiSprite(item,rice=true,topping=true){
  const c=document.createElement('canvas');c.width=210;c.height=140;c.className='sushi-sprite';c.setAttribute('aria-hidden','true');const k=c.getContext('2d');
  const type=item.sushiType||'onigiri',f=fishTypes[item.fish],tint=f?.name==='Salmon'?'#f18f73':f?.color||'#f2a28f';
@@ -2365,12 +2413,13 @@ function pickSauce(id){
  if(cafe.done||(isCooking()&&!d)||!Object.hasOwn(sauces,id))return;
  const sushi=(d?.recipe||selectedRecipe)==='sushi';
  if(sushi){const old=d?dishSauces(d):selectedCondiments,next=id==='none'?[]:old.includes(id)?old.filter(k=>k!==id):[...old,id];if(d){d.condiments=next;saveCafe();}else selectedCondiments=next;feedback(id==='none'?'Sauces cleared!':next.includes(id)?'✓ '+sauces[id].name+' added to your sushi.':sauces[id].name+' removed.','good');}
- else{if(d){d.sauce=id;saveCafe()}else selectedSauce=id;feedback(d?(id==='none'?'Sauce removed from fish ':'✓ '+sauces[id].name+' added to fish ')+(activeDishIndex+1)+'!':'','good');}
+ else{const soup=(d?.recipe||selectedRecipe)==='soup';if(d){if(d.sauce!==id)delete d.dippedSauce;d.sauce=id;saveCafe()}else selectedSauce=id;feedback(soup?(id==='none'?'Dipping sauce removed.':'✓ '+sauces[id].name+' is in its own dish.'):d?(id==='none'?'Sauce removed from fish ':'✓ '+sauces[id].name+' added to fish ')+(activeDishIndex+1)+'!':'','good');}
  renderRestaurant();
 }
 function renderSauceFishTabs(){
  const multi=cafe.dishes.length>1,slots=$('sauceFishTabs');slots.hidden=!multi;$('sauceFishNote').hidden=!multi;
- $('sauceFishHeading').textContent=(currentDish()?.recipe||selectedRecipe)==='sushi'?'Sauces for your sushi':multi?'Sauce for fish '+(activeDishIndex+1):'Sauce for this fish';
+ const recipe=currentDish()?.recipe||selectedRecipe;
+ $('sauceFishHeading').textContent=recipe==='sushi'?'Sauces for your sushi':recipe==='soup'?(multi?'Dipping sauce for fish '+(activeDishIndex+1):'Dipping sauce on the side'):multi?'Sauce for fish '+(activeDishIndex+1):'Sauce for this fish';
  slots.replaceChildren();
  if(!multi)return;
  cafe.dishes.forEach((d,i)=>{
@@ -2399,7 +2448,7 @@ function renderBatchMeal(){
   const item=d||draft,slot=document.createElement('button');slot.type='button';slot.className='batch-fish'+(i===activeDishIndex?' active':'')+(item?'':' empty')+(d?.queued?' in-pan':'');
   slot.disabled=cafe.done||(cooking&&!d);slot.setAttribute('aria-pressed',String(i===activeDishIndex));slot.onclick=()=>selectDish(i,true);
   const number=document.createElement('span');number.className='fish-number';number.textContent='Fish '+(i+1);slot.append(number);
-  if(item){slot.append(item.recipe==='sushi'?sushiSprite(item,!!d||sushiRice,!!d||sushiTopping):kitchenSprite(item.fish,readyDish(d),item.sauce));const title=document.createElement('strong');title.textContent=foodName(item);
+  if(item){slot.append(item.recipe==='sushi'?sushiSprite(item,!!d||sushiRice,!!d||sushiTopping):item.recipe==='soup'?soupSprite(item,readyDish(d)):kitchenSprite(item.fish,readyDish(d),item.sauce));const title=document.createElement('strong');title.textContent=foodName(item);
    const state=document.createElement('small');state.textContent=readyDish(d)?'✓ Ready':d?.queued?'In pan':d?'Cooking…':'Selected';const sauceLabel=document.createElement('span');sauceLabel.className='pan-sauce';sauceLabel.textContent=dishSauces(item).length?dishSauces(item).map(id=>sauces[id].name).join(' + '):'No sauce';slot.append(title,state,sauceLabel);slot.setAttribute('aria-label','Select fish '+(i+1)+' in pan: '+title.textContent+', '+sauceLabel.textContent);}
   else{const icon=document.createElement('span');icon.textContent='＋';const label=document.createElement('strong');label.textContent='Add fish '+(i+1);slot.append(icon,label);slot.setAttribute('aria-label','Select empty fish spot '+(i+1)+' in pan');}
   inner.append(slot);
@@ -2413,11 +2462,11 @@ function renderMeal(){
  $('plateInner').className='plate-inner';$('batchSides').hidden=true;
  let dish=currentDish(),fishId=dish?dish.fish:selectedFish,recipe=dish?dish.recipe:selectedRecipe,portions=cafe.plateSides,sauce=dish?dish.sauce:selectedSauce,cooking=dish&&!dish.queued&&!readyDish(dish);
  const raw=(dish?.sushiType||selectedSushiType)==='sashimi';
- let inner=$('plateInner');inner.replaceChildren();let plate=$('mealPlate');plate.className='plate'+(recipe==='sushi'?' sushi-board':cooking&&recipe!=='soup'?' pan':recipe==='soup'&&dish?' soup':'');$('cookingSteam').hidden=!cooking;
- if(recipe==='sushi'&&(dish||sushiRice||sushiTopping)){inner.append(sushiSprite(dish||activeDraft(),!raw&&(!!dish||sushiRice),!!dish||sushiTopping));}else if(fishId!==null&&fishTypes[fishId]&&recipe!=='sushi'){inner.append(kitchenSprite(fishId,!!dish&&!cooking,sauce));if(sideTotal(portions)){let cluster=document.createElement('div');cluster.className='plate-sides';Object.keys(sides).filter(k=>portions[k]>0).forEach(k=>{let sp=document.createElement('span');sp.className='plate-side';sp.setAttribute('aria-label',portions[k]+(portions[k]===1?' portion of ':' portions of ')+sides[k].name);let icon=document.createElement('span');icon.className='portion-icon';icon.textContent=sides[k].emoji;sp.append(icon);if(portions[k]>1){let extra=document.createElement('span');extra.className='portion-extra';extra.textContent=sides[k].emoji;let qty=document.createElement('small');qty.textContent='×'+portions[k];sp.append(extra,qty);}cluster.append(sp);});inner.append(cluster);}}
+ let inner=$('plateInner');inner.replaceChildren();let plate=$('mealPlate');plate.className='plate'+(recipe==='sushi'?' sushi-board':recipe==='soup'?' soup-board':cooking?' pan':'');$('cookingSteam').hidden=!cooking;
+ if(recipe==='sushi'&&(dish||sushiRice||sushiTopping)){inner.append(sushiSprite(dish||activeDraft(),!raw&&(!!dish||sushiRice),!!dish||sushiTopping));}else if(fishId!==null&&fishTypes[fishId]&&recipe!=='sushi'){inner.append(recipe==='soup'?soupSprite(dish||activeDraft(),readyDish(dish)):kitchenSprite(fishId,!!dish&&!cooking,sauce));if(sideTotal(portions)){let cluster=document.createElement('div');cluster.className='plate-sides';Object.keys(sides).filter(k=>portions[k]>0).forEach(k=>{let sp=document.createElement('span');sp.className='plate-side';sp.setAttribute('aria-label',portions[k]+(portions[k]===1?' portion of ':' portions of ')+sides[k].name);let icon=document.createElement('span');icon.className='portion-icon';icon.textContent=sides[k].emoji;sp.append(icon);if(portions[k]>1){let extra=document.createElement('span');extra.className='portion-extra';extra.textContent=sides[k].emoji;let qty=document.createElement('small');qty.textContent='×'+portions[k];sp.append(extra,qty);}cluster.append(sp);});inner.append(cluster);}}
  else{let sp=document.createElement('span');sp.className='plate-empty';sp.textContent=recipe==='sushi'?(raw?'Add fish slices to begin':'Add rice to begin'):'Choose a fish to begin';inner.append(sp)}
  if(recipe==='sushi'&&sideTotal(portions)){const cluster=document.createElement('div');cluster.className='plate-sides';for(const id of Object.keys(sides).filter(k=>portions[k]>0)){const span=document.createElement('span');span.className='plate-side';span.textContent=sides[id].emoji+(portions[id]>1?'×'+portions[id]:'');span.setAttribute('aria-label',portions[id]+' '+sides[id].name);cluster.append(span)}inner.append(cluster);}
- let label=fishId===null?'Choose a fish and recipe for dish '+(activeDishIndex+1)+'.':cooking?'Cooking your '+fishTypes[fishId].name+'…':(recipe?recipes[recipe].name:fishTypes[fishId].name)+(sideTotal(portions)?' + '+sideSummary(portions):'')+(sauce!=='none'?' · '+sauces[sauce].name:'');
+ let label=fishId===null?'Choose a fish and recipe for dish '+(activeDishIndex+1)+'.':cooking?'Cooking your '+fishTypes[fishId].name+'…':(recipe?recipes[recipe].name:fishTypes[fishId].name)+(sideTotal(portions)?' + '+sideSummary(portions):'')+(sauce!=='none'?' · '+sauces[sauce].name+(recipe==='soup'?' on the side':''):'');
  if(recipe==='sushi')label=(dish?foodName(dish)+' ready!':raw?(!sushiTopping?'Choose a fish and add slices.':foodName(activeDraft())):!sushiRice?'Choose a sushi dish and add rice.':!sushiTopping?'Rice is ready — add your fish.':foodName(activeDraft()))+(activeSauces().length?' · '+activeSauces().map(id=>sauces[id].name).join(' + '):'')+(sideTotal(portions)?' + '+sideSummary(portions):'');
  if(cafe.done)label='Meal served — '+joinFood(cafe.dishes.filter(Boolean).map(d=>foodName(d)+(dishSauces(d).length?' with '+dishSauces(d).map(id=>sauces[id].name.toLowerCase()).join(' + '):'')))+(sideTotal(portions)?' + '+sideSummary(portions):'');
  $('mealLabel').textContent=label;
@@ -2439,7 +2488,7 @@ function renderRestaurant(){
  const requested=requestedSaucesForActive(c,meal?.recipe||selectedRecipe),chosen=activeSauces(),requestHint=$('sauceRequestHint'),matched=requested.length>0&&requested.every(id=>chosen.includes(id));requestHint.hidden=!requested.length;requestHint.textContent=requested.length?(matched?'✓ Requested sauces added: ':'Customer wants: ')+joinFood(requested.map(id=>sauces[id].name)):'';requestHint.classList.toggle('matched',matched);
  document.querySelectorAll('[data-sauce]').forEach(b=>{let active=b.dataset.sauce==='none'?!chosen.length:chosen.includes(b.dataset.sauce);b.classList.toggle('active',active);b.classList.toggle('requested',requested.includes(b.dataset.sauce));b.setAttribute('aria-pressed',String(active));b.disabled=cafe.done||(cooking&&!meal);});
  renderSushiBuilder();
- renderMeal();let action=$('cookAction'),queued=queuedDishes().length,batch=cafe.dishes.length>1,full=cafe.dishes.every(Boolean);$('changeMeal').hidden=!meal||cafe.done;$('changeMeal').disabled=cooking;
+ renderMeal();renderSoupDip();let action=$('cookAction'),queued=queuedDishes().length,batch=cafe.dishes.length>1,full=cafe.dishes.every(Boolean);$('changeMeal').hidden=!meal||cafe.done;$('changeMeal').disabled=cooking;
  if(cafe.done){action.textContent='🛎️ Next customer';action.disabled=false;}
  else if(cooking){const count=cafe.dishes.filter(d=>d&&!d.queued&&!readyDish(d)).length;action.textContent=count>1?'♨️ Cooking '+count+' fish together…':'♨️ Cooking…';action.disabled=true;}
  else if(allReady){action.textContent='🍽️ Serve customer';action.disabled=false;}
