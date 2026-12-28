@@ -2704,7 +2704,7 @@ function driveFactoryTo(index){
   if(token!==factoryRideToken||activeView!=='factory'||factoryStation!=='travel')return;
   const p=Math.min(1,(t-start)/850);drawFactoryTravel(p);
   if(p<1){requestAnimationFrame(ride);return;}
-  factoryDriving=false;factoryTravelNote='';selectZone(index);if(index>=3)setWorldMapOpen(true,index);switchView('fishing');
+  factoryDriving=false;factoryTravelNote='';selectZone(index);setWorldMapOpen(false);switchView('fishing');
  }
  requestAnimationFrame(ride);
 }
@@ -2810,7 +2810,7 @@ $('factoryTab').onclick=()=>switchView('factory');
 initFisherWardrobe();
 refreshRodLabels();
 updateBook();refreshDifficulty();refreshAssistantUI();refreshTreasureStrip();updateUI();refreshAdventure();
-try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater,false);if(savedWater>=3)setWorldMapOpen(true,savedWater);}}catch{}
+try{const savedWater=Number(localStorage.getItem('littleFishingCove-water-v1'));if(savedWater>0&&waterUnlocked(savedWater)){selectZone(savedWater,false);}}catch{}
 requestAnimationFrame(animate);
 </script>
 <script src="../../shared/arcade-examples.js?v=27183b24b0e2" defer></script>
