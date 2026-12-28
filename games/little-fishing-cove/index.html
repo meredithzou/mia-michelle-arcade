@@ -260,12 +260,12 @@
 .chest-counter{min-width:0;min-height:45px;border:2px solid #e8cc85;background:#fff6d8;color:#72531b;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.2;padding:7px 4px}
 .chest-counter strong{font-size:.94rem;overflow-wrap:anywhere}.chest-counter small{font-size:.75rem;font-weight:750;color:#806327}
 @media(max-width:620px){.viewbar{grid-template-columns:repeat(3,minmax(0,1fr))}.viewbar #factoryTab{grid-column:span 2}.chest-counter{min-height:48px}.chest-counter strong{font-size:.9rem}}
-/* Keep all unlocked water buttons together, flowing onto more rows as needed. */
-.locations.water-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-bottom:7px}
+/* Keep three water buttons per row, in the same columns as the starting waters. */
+.locations.water-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:7px}
 .water-picker button{min-width:0;min-height:44px;overflow-wrap:anywhere;white-space:normal;line-height:1.2}
 .locations.water-tools{display:flex;flex-wrap:wrap;margin-top:0;gap:7px}
 .locations.water-tools button{flex:1;min-width:135px;min-height:44px}
-@media(max-width:550px){.locations.water-picker{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px}.locations.water-tools{gap:5px}.locations.water-tools button{min-width:0;flex:1}}
+@media(max-width:550px){.locations.water-picker{gap:5px}.locations.water-tools{gap:5px}.locations.water-tools button{min-width:0;flex:1}}
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
