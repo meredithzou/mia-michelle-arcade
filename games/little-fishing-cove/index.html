@@ -260,6 +260,12 @@
 .chest-counter{min-width:0;min-height:45px;border:2px solid #e8cc85;background:#fff6d8;color:#72531b;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.2;padding:7px 4px}
 .chest-counter strong{font-size:.94rem;overflow-wrap:anywhere}.chest-counter small{font-size:.75rem;font-weight:750;color:#806327}
 @media(max-width:620px){.viewbar{grid-template-columns:repeat(3,minmax(0,1fr))}.viewbar #factoryTab{grid-column:span 2}.chest-counter{min-height:48px}.chest-counter strong{font-size:.9rem}}
+/* Keep all unlocked water buttons together, flowing onto more rows as needed. */
+.locations.water-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-bottom:7px}
+.water-picker button{min-width:0;min-height:44px;overflow-wrap:anywhere;white-space:normal;line-height:1.2}
+.locations.water-tools{display:flex;flex-wrap:wrap;margin-top:0;gap:7px}
+.locations.water-tools button{flex:1;min-width:135px;min-height:44px}
+@media(max-width:550px){.locations.water-picker{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px}.locations.water-tools{gap:5px}.locations.water-tools button{min-width:0;flex:1}}
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -271,7 +277,7 @@
 <header><div class="mark">🎣</div><div><h1>Little Fishing Cove</h1><p>A little adventure under the water.</p></div><div class="stats"><div class="stat">🐟 <span id="total">0</span> caught</div><div class="stat">📖 <span id="unique">0</span>/<span id="fishTotal">12</span> discovered</div></div></header>
 <div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button><div class="chest-counter" role="status" aria-atomic="true"><strong id="chestTotal">🎁 0 chests</strong><small id="chestNextProgress">0/3 to next water</small></div></div>
 <div id="fishingView" class="view-panel">
-<div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button><button type="button" id="customizeFisher" aria-haspopup="dialog">👕 Customize my fisher</button></nav>
+<div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations water-picker" id="waterLocations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button></nav><div class="locations water-tools" role="group" aria-label="Customize fishing gear"><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button><button type="button" id="customizeFisher" aria-haspopup="dialog">👕 Customize my fisher</button></div>
 <section class="world-explore" aria-label="Fishing adventure map">
  <button type="button" class="world-toggle" id="worldToggle" aria-expanded="false" aria-controls="worldMap"><span>🗺️ Explore more waters<small id="worldNext">Find treasure chests to unlock new places!</small></span><b id="worldCount">3 places open ▾</b></button>
  <div class="world-map" id="worldMap" hidden>
@@ -1653,7 +1659,17 @@ $('worldMore').onclick=()=>{worldPage=Math.min(Math.ceil((WATERS.length-STARTING
 function updateWaterSelection(){
  document.querySelectorAll('[data-zone]').forEach(b=>{const active=Number(b.dataset.zone)===zone;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
 }
+function refreshUnlockedWaterButtons(){
+ const nav=$('waterLocations');
+ // Retain existing buttons (and focus) and append new ones in discovery order.
+ for(let i=nav.children.length;i<WATERS.length&&waterUnlocked(i);i++){
+  const w=WATERS[i],b=document.createElement('button');b.type='button';b.dataset.zone=String(i);
+  b.textContent=w.icon+' '+w.name;b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>selectZone(i));nav.append(b);
+ }
+}
 function refreshAdventure(){
+ refreshUnlockedWaterButtons();
  const found=chestCount(),progress=unlockProgress(),opened=STARTING_WATER_COUNT+Math.floor(progress/CHESTS_PER_WATER),next=nextWater();
  $('journeyFish').textContent=fishTypes.reduce((sum,_,i)=>sum+(Number(catches[i])||0),0);
  $('journeyServed').textContent=cafe.served;$('journeyRods').textContent=unlockedRodIndex()+1;$('journeyChests').textContent=found;
