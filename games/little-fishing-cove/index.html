@@ -255,6 +255,11 @@
 .batch-fish canvas.sushi-sprite{min-width:0!important;width:100%!important;max-width:128px;height:auto;aspect-ratio:210/140;background:linear-gradient(145deg,#65c3cc,#3196ad);border:2px solid #258497;border-radius:9px}
 @media(max-width:500px){.recipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.recipe-grid button{font-size:.71rem;padding:6px 2px;min-height:56px}.recipe-grid button span{font-size:1.28rem}.sushi-builder{padding:8px}.sushi-type{font-size:.7rem}.sushi-step{font-size:.75rem}}
 
+/* Always-visible treasure chest total and progress, beside the Clam factory tab. */
+.viewbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.chest-counter{min-width:0;min-height:45px;border:2px solid #e8cc85;background:#fff6d8;color:#72531b;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;line-height:1.2;padding:7px 4px}
+.chest-counter strong{font-size:.94rem;overflow-wrap:anywhere}.chest-counter small{font-size:.75rem;font-weight:750;color:#806327}
+@media(max-width:620px){.viewbar{grid-template-columns:repeat(3,minmax(0,1fr))}.viewbar #factoryTab{grid-column:span 2}.chest-counter{min-height:48px}.chest-counter strong{font-size:.9rem}}
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -264,7 +269,7 @@
 <button type="button" class="arcade-example-open" data-example="little-fishing-cove" aria-haspopup="dialog" aria-controls="arcade-example-dialog">💡 Example</button>
 <main>
 <header><div class="mark">🎣</div><div><h1>Little Fishing Cove</h1><p>A little adventure under the water.</p></div><div class="stats"><div class="stat">🐟 <span id="total">0</span> caught</div><div class="stat">📖 <span id="unique">0</span>/<span id="fishTotal">12</span> discovered</div></div></header>
-<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button></div>
+<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button><div class="chest-counter" role="status" aria-atomic="true"><strong id="chestTotal">🎁 0 chests</strong><small id="chestNextProgress">0/3 to next water</small></div></div>
 <div id="fishingView" class="view-panel">
 <div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button><button type="button" id="customizeFisher" aria-haspopup="dialog">👕 Customize my fisher</button></nav>
 <section class="world-explore" aria-label="Fishing adventure map">
@@ -1655,6 +1660,9 @@ function refreshAdventure(){
  $('worldCount').textContent=opened+' places unlocked · '+found+' '+(found===1?'chest':'chests')+($('worldMap').hidden?' ▾':' ▴');
  $('worldNext').textContent=(zone>=3?WATERS[zone].icon+' '+WATERS[zone].name+' · ':'')+(next?'Next: '+next.name+' · '+(waterTarget(next)-found)+' more '+(waterTarget(next)-found===1?'chest':'chests'):'More waters are waiting to be discovered!');
  const remainder=progress%CHESTS_PER_WATER;
+ const countLabel='🎁 '+found+(found===1?' chest':' chests'),nextLabel=remainder+'/'+CHESTS_PER_WATER+' to next water';
+ if($('chestTotal').textContent!==countLabel)$('chestTotal').textContent=countLabel;
+ if($('chestNextProgress').textContent!==nextLabel)$('chestNextProgress').textContent=nextLabel;
  $('worldProgress').textContent=remainder+' / '+CHESTS_PER_WATER+' chests toward the next water';
  document.querySelectorAll('.world-pip').forEach((pip,i)=>pip.classList.toggle('filled',i<remainder));
  const pages=Math.max(1,Math.ceil((WATERS.length-STARTING_WATER_COUNT)/WORLD_PAGE_SIZE));
