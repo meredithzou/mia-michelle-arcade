@@ -318,6 +318,20 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .home-pager[hidden]{display:none}
 @media(max-width:700px){.home-showcase{grid-template-columns:1fr}.home-details{padding:13px;gap:8px}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-card-copy{padding:9px 8px}.home-card-copy strong{font-size:.9rem}}
 
+/* Explore the same room from any of its four directions. */
+.home-stage{flex-direction:column;justify-content:center;align-items:stretch}
+.home-walk-controls{border-top:2px solid #c8dbce;background:#ecf6e9;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;align-items:center}
+.home-walk-controls[hidden]{display:none}
+.home-walk-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.home-walk-pad button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:51px;border:2px solid #bed9cc;background:#fff;border-radius:11px;padding:5px 4px;color:#28594e;font-size:.79rem;font-weight:800;line-height:1.15;touch-action:manipulation}
+.home-walk-pad button:active{background:#ccebdc;border-color:#41967c}.home-walk-pad button span{font-size:1.35rem;line-height:1}
+.home-walk-pad .home-facing{grid-column:1;grid-row:2;align-self:center;font-size:.76rem;line-height:1.2;font-weight:800;color:#496b5f;text-align:center;overflow-wrap:anywhere}
+.home-walk-pad #homeBack{grid-column:2;grid-row:2}.home-walk-pad #homeTurnAround{grid-column:3;grid-row:2}
+.home-mini-map{display:grid;justify-items:center;gap:3px;font-size:.74rem;font-weight:800;color:#507569}
+.home-stage canvas#homeWalkMap{width:104px;height:92px;aspect-ratio:104/92;border-radius:9px;background:#f9fdf5;border:1px solid #c8ddcd;touch-action:manipulation}
+.home-walk-status{grid-column:1/-1;margin:0;font-size:.83rem;color:#426f60;font-weight:700;min-height:1.2em;text-align:center}
+@media(max-width:380px){.home-walk-controls{grid-template-columns:minmax(0,1fr) 76px;padding:7px;gap:5px}.home-stage canvas#homeWalkMap{width:76px;height:72px}.home-walk-pad button{font-size:.69rem;padding:4px 2px;min-height:48px}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -492,7 +506,20 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
  <div class="home-head"><div><h2>My houses</h2><p>Visit a new fishing place to unlock its house.</p></div><span id="housesOwned" class="home-count">1 house unlocked</span></div>
  <div class="home-preview">
   <div class="home-showcase">
-   <div class="home-stage"><canvas id="homeScene" width="900" height="530" aria-label="Your wooden cottage"></canvas></div>
+   <div class="home-stage"><canvas id="homeScene" width="900" height="530" aria-label="Your wooden cottage"></canvas>
+<div id="homeWalkControls" class="home-walk-controls" hidden aria-label="Walk around the house">
+ <div class="home-walk-pad" role="group" aria-label="Directions">
+  <button type="button" id="homeTurnLeft" data-home-move="left"><span aria-hidden="true">↶</span>Turn left</button>
+  <button type="button" id="homeForward" data-home-move="forward"><span aria-hidden="true">↑</span>Walk forward</button>
+  <button type="button" id="homeTurnRight" data-home-move="right"><span aria-hidden="true">↷</span>Turn right</button>
+  <div class="home-facing" id="homeFacing">Facing window</div>
+  <button type="button" id="homeBack" data-home-move="back"><span aria-hidden="true">↓</span>Walk back</button>
+  <button type="button" id="homeTurnAround" data-home-move="around"><span aria-hidden="true">⤾</span>Turn around</button>
+ </div>
+ <div class="home-mini-map"><canvas id="homeWalkMap" width="208" height="184" aria-label="Map of your room and where you are facing"></canvas><span>Room map</span></div>
+ <p id="homeWalkStatus" class="home-walk-status" role="status">Use the arrows to walk and turn.</p>
+</div>
+</div>
    <div class="home-details">
     <div id="homeWater" class="home-water">🌿 Lily Pond</div>
     <h3 id="homeTitle">Wooden Cottage</h3>
@@ -639,7 +666,7 @@ document.querySelectorAll('[data-steer]').forEach(b=>{
  b.addEventListener('pointerup',stopSteer);b.addEventListener('pointercancel',stopSteer);b.addEventListener('lostpointercapture',stopSteer);
  b.addEventListener('click',e=>{if(e.detail===0)friendMoveBait(dx,dy)});
 });
-document.addEventListener('keydown',e=>{if(mode!=='friend')return;const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(dir){e.preventDefault();friendMoveBait(...dir,e.repeat?15:26)}});
+document.addEventListener('keydown',e=>{if(mode!=='friend'||activeView!=='fishing')return;const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(dir){e.preventDefault();friendMoveBait(...dir,e.repeat?15:26)}});
 window.addEventListener('blur',stopSteer);
 
 const themes=[
@@ -3139,43 +3166,186 @@ function drawHomeExterior(c,i){
  for(let j=0;j<13;j++){let gx=(j*77+25)%900,gy=472+(j*13)%51;if(Math.abs(gx-450)>123){houseLine(c,gx,gy,gx-4,gy-9,'#648f65',2);houseLine(c,gx,gy,gx+5,gy-8,'#648f65',2);}}
  c.restore();
 }
+/* First-person indoor exploration. Position and heading are real coordinates
+   in a small themed room, with collision boundaries shared by the floor map. */
+const HOME_DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
+const HOME_FACING=['window','bookshelf','front door','bed'];
+let homeWalker=null,homeWalkMessage='';
+function indoorLayout(i){
+ const p=homePlan(i),tier=Math.min(i,10),width=6.8+Math.min(3.8,tier*.48),depth=6.4+Math.min(3.2,tier*.4),height=2.85+Math.min(.85,tier*.085);
+ const room={i,width,depth,height,p,colliders:[],objects:[],rug:{x:width*.29,z:depth*.39,w:width*.42,d:depth*.36}};
+ const add=(type,x,z,w,d)=>{const item={type,x,z,w,d};room.objects.push(item);room.colliders.push(item);};
+ // Keep a clear center path from the front door to the window.
+ add('bed',.35,.65,1.47,2.25);
+ add('dresser',.35,depth-1.35,1.42,.64);
+ add('bookcase',width-.66,depth*.46,.52,1.5);
+ add('chair',width-1.37,.58,1.05,1.18);
+ add('table',width/2-.57,.35,1.14,.55);
+ if(i>=1)add('plant',width-.78,depth-1.15,.42,.42);
+ if(i>=3)add('sofa',width-3.05,depth-.95,1.94,.68);
+ if(i>=5)add('roundTable',width*.65-0.52,depth*.45-.38,1.04,.76);
+ return room;
+}
+function resetHomeWalk(i){
+ const room=indoorLayout(i);
+ homeWalker={i,room,x:room.width/2,z:room.depth-.63,heading:0};
+ homeWalkMessage='You stepped inside. Use the arrows to walk and turn.';
+}
+function ensureHomeWalk(i){if(!homeWalker||homeWalker.i!==i)resetHomeWalk(i);return homeWalker;}
+function indoorPassable(room,x,z){
+ const r=.23;if(x<r||x>room.width-r||z<r||z>room.depth-r)return false;
+ return !room.colliders.some(b=>x>b.x-r&&x<b.x+b.w+r&&z>b.z-r&&z<b.z+b.d+r);
+}
+function homeWalkMove(action){
+ if(activeView!=='homes'||homeRoom!=='inside')return;
+ const a=ensureHomeWalk(selectedHome);
+ if(action==='left'||action==='right'||action==='around'){
+  a.heading=(a.heading+(action==='left'?3:action==='right'?1:2))%4;homeWalkMessage='Now facing the '+HOME_FACING[a.heading]+'.';
+ }else if(action==='forward'||action==='back'){
+  const [dx,dz]=HOME_DIRECTIONS[a.heading],dir=action==='back'?-1:1,step=.68,segments=5;let moved=false,blocked=false;
+  for(let j=0;j<segments;j++){const x=a.x+dx*dir*step/segments,z=a.z+dz*dir*step/segments;if(!indoorPassable(a.room,x,z)){blocked=true;break;}a.x=x;a.z=z;moved=true;}
+  homeWalkMessage=blocked?'A wall or furniture is in the way. Try turning.':moved?(action==='forward'?'You walked forward.':'You walked backward.'):'Try another direction.';
+ }else return;
+ renderHomeWalkScene();
+}
+function indoorProjector(c,a){
+ const [fx,fz]=HOME_DIRECTIONS[a.heading],rx=-fz,rz=fx,eye=1.52,near=.12,focal=529,centerX=450,centerY=246;
+ const camera=(v)=>{const x=v[0]-a.x,z=v[2]-a.z;return [x*rx+z*rz,v[1]-eye,x*fx+z*fz];};
+ const clip=points=>{const out=[];for(let j=0;j<points.length;j++){const cur=points[j],prev=points[(j+points.length-1)%points.length],inside=cur[2]>=near,was=prev[2]>=near;if(inside!==was){let t=(near-prev[2])/(cur[2]-prev[2]);out.push([prev[0]+(cur[0]-prev[0])*t,prev[1]+(cur[1]-prev[1])*t,near]);}if(inside)out.push(cur);}return out;};
+ const xy=v=>[centerX+focal*v[0]/v[2],centerY-focal*v[1]/v[2]];
+ const polygon=(verts,fill,stroke=null,shade=0)=>{const pts=clip(verts.map(camera));if(pts.length<3)return;c.beginPath();pts.forEach((v,j)=>{const [x,y]=xy(v);if(j)c.lineTo(x,y);else c.moveTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();if(shade){c.fillStyle=shade>0?'rgba(255,255,255,'+shade+')':'rgba(31,53,48,'+(-shade)+')';c.fill();}}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.65;c.stroke();}};
+ const line=(v1,v2,color,width=1.5)=>{let p=camera(v1),q=camera(v2);if(p[2]<near&&q[2]<near)return;if(p[2]<near||q[2]<near){const from=p[2]<near?p:q,to=p[2]<near?q:p,k=(near-from[2])/(to[2]-from[2]),v=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k,near];if(p[2]<near)p=v;else q=v;}const [x,y]=xy(p),[xx,yy]=xy(q);c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke();};
+ return {polygon,line,depth:v=>camera(v)[2]};
+}
 function drawHomeInterior(c,i){
- const p=homePlan(i),t=themes[i],w=WATERS[i],simple=i===0,line='#53655d';
- c.save();const wall=c.createLinearGradient(0,0,0,375);wall.addColorStop(0,p.wall);wall.addColorStop(1,'#f8edda');c.fillStyle=wall;c.fillRect(0,0,900,530);
- c.fillStyle=p.floor;c.fillRect(0,355,900,175);
- for(let j=0;j<8;j++)houseLine(c,450+(j-4)*75,355,450+(j-4)*190,530,'#58685c38',2);
- for(let j=0;j<4;j++)houseLine(c,0,365+j*j*13,900,365+j*j*13,'#58685c38',2);
- houseRect(c,0,340,900,16,p.trim,line,1);houseRect(c,0,0,900,16,p.trim,line,0);
- // Big window onto the very same fishing water.
- const wx=simple?335:315,wy=48,ww=simple?230:270,wh=187;
- houseRect(c,wx-10,wy-10,ww+20,wh+20,p.trim,line,13);
- c.save();c.beginPath();c.roundRect(wx,wy,ww,wh,9);c.clip();
- const sky=c.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,t.skyTop);sky.addColorStop(1,t.sky);c.fillStyle=sky;c.fillRect(wx,wy,ww,wh);
- ellipse(c,wx+ww*.76,wy+42,24,24,t.sun);path(c,[[wx,wy+111],[wx+55,wy+70],[wx+105,wy+107],[wx+161,wy+66],[wx+ww,wy+106],[wx+ww,wy+wh],[wx,wy+wh]],t.near);
- c.fillStyle=t.water;c.fillRect(wx,wy+112,ww,wh-112);for(let j=0;j<9;j++)houseLine(c,wx+(j*33)%ww,wy+122+(j*11)%63,wx+(j*33)%ww+23,wy+122+(j*11)%63,'#fff7d99a',2);
- c.restore();houseLine(c,wx+ww/2,wy,wx+ww/2,wy+wh,p.trim,7);houseLine(c,wx,wy+wh*.52,wx+ww,wy+wh*.52,p.trim,7);
- houseRect(c,wx-17,wy+wh,ww+34,12,p.trim,line,3);
- if(!simple){for(const sx of [wx-20,wx+ww+1]){houseRect(c,sx,wy-8,20,wh+12,p.accent,line,9);ellipse(c,sx+10,wy+wh*.75,15,5,p.trim);}}
- // A welcoming rug, upgraded furnishings, bed and a chair.
- ellipse(c,451,448,simple?128:189,simple?37:49,simple?'#849b77':p.accent);ellipse(c,451,448,simple?108:170,simple?28:40,'#fff7da85');
- if(!simple){for(let j=0;j<8;j++)ellipse(c,451-117+j*33,449,10,5,p.roof);}
- houseRect(c,89,237,248,142,'#9a7757',line,9);houseRect(c,92,238,241,109,p.trim,line,12);
- houseRect(c,106,247,70,42,'#fff7e7',line,10);houseRect(c,177,247,144,90,p.accent,line,10);
- houseRect(c,81,216,19,174,p.roof,line,5);houseRect(c,318,329,19,61,p.roof,line,5);
- houseRect(c,680,239,126,100,p.accent,line,24);houseRect(c,664,307,158,63,p.accent,line,16);
- houseRect(c,667,301,25,70,p.roof,line,11);houseRect(c,796,301,25,70,p.roof,line,11);
- for(const a of [683,802])houseRect(c,a,366,12,24,'#846d50',line,2);
- houseRect(c,706,105,70,10,p.roof,line,3);
- for(let j=0;j<(simple?2:4);j++){const bx=710+j*15;houseRect(c,bx,74-j%2*9,11,31+j%2*9,j%2?p.accent:p.trim,line,1);}
- if(!simple){houseRect(c,128,62,99,86,p.trim,line,7);houseRect(c,136,70,83,70,t.sky,null,3);
-  ellipse(c,177,104,29,20,p.accent);ellipse(c,169,96,12,7,'#ffffff7d');for(let k=0;k<3;k++)ellipse(c,151+k*25,129,3,3,p.roof);
-  houseRect(c,391,300,118,57,p.roof,line,10);houseRect(c,384,298,132,14,p.trim,line,7);
-  ellipse(c,450,297,27,8,'#f1e3d5');houseFlower(c,450,296,p.accent,1.2);
- }else{houseRect(c,405,309,87,49,'#987856',line,7);houseRect(c,399,305,99,12,p.trim,line,5);}
- // Potted plant with the home's themed color.
- houseRect(c,570,340,40,42,p.roof,line,6);for(let j=0;j<4;j++)houseFlower(c,579+j*7,343,p.accent,1.4);
+ const a=ensureHomeWalk(i),room=a.room,{width:w,depth:d,height:h,p}=room,t=themes[i],pr=indoorProjector(c,a),poly=pr.polygon,line=pr.line;
+ const outline='#4c5e56',plank='#6658444c';
+ c.save();c.fillStyle=p.wall;c.fillRect(0,0,900,530);
+ const floor=(x,z,ww,dd,y=0)=>[[x,y,z],[x+ww,y,z],[x+ww,y,z+dd],[x,y,z+dd]];
+ poly(floor(0,0,w,d),p.floor,null,-.04);poly(floor(0,0,w,d,h),'#fff4dd',null,-.03);
+ for(let x=.65;x<w;x+=.65)line([x,.002,0],[x,.002,d],plank,1.6);
+ for(let z=.8;z<d;z+=.8)line([0,.003,z],[w,.003,z],plank,1.3);
+ // Four walls; each decoration uses the same two-dimensional coordinates on its own wall.
+ const span=k=>k%2===0?w:d;
+ function wallPoint(k,u,y,offset=0){return k===0?[u,y,offset]:k===1?[w-offset,y,u]:k===2?[w-u,y,d-offset]:[offset,y,d-u];}
+ const wpoly=(k,pts,fill,stroke=null,shade=0,offset=.006)=>poly(pts.map(([u,y])=>wallPoint(k,u,y,offset)),fill,stroke,shade);
+ const rect=(k,u,y,ww,hh,color,stroke=null,offset=.01,shade=0)=>wpoly(k,[[u,y],[u+ww,y],[u+ww,y+hh],[u,y+hh]],color,stroke,shade,offset);
+ const circle=(k,u,y,r,color,offset=.017)=>wpoly(k,Array.from({length:20},(_,j)=>[u+Math.cos(j*Math.PI/10)*r,y+Math.sin(j*Math.PI/10)*r]),color,null,0,offset);
+ for(let k=0;k<4;k++){
+  rect(k,0,0,span(k),h,p.wall,null,0,k%2?-.08:0);
+  rect(k,0,0,span(k),.15,p.trim,outline,.012);
+  rect(k,0,h-.12,span(k),.12,p.trim,null,.012);
+  if(i===0){for(let y=.36;y<h-.16;y+=.34){const v1=wallPoint(k,0,y,.004),v2=wallPoint(k,span(k),y,.004);line(v1,v2,'#76594355',1.4);}}
+  else for(let x=.95;x<span(k);x+=.95)rect(k,x,.15,.045,h-.27,'#ffffff21',null,.005);
+ }
+ // Window artwork is drawn in the wall plane, so it moves in perspective.
+ function windowOn(k,u,y,ww,hh){
+  const inX=u+.07,inY=y+.07,inW=ww-.14,inH=hh-.14;
+  rect(k,u,y,ww,hh,p.trim,outline,.018);
+  rect(k,inX,inY,inW,inH,t.sky,null,.024);
+  circle(k,inX+inW*.77,inY+inH*.75,Math.min(inW,inH)*.13,t.sun,.028);
+  wpoly(k,[[inX,inY+inH*.39],[inX+inW*.24,inY+inH*.68],[inX+inW*.47,inY+inH*.41],[inX+inW*.7,inY+inH*.62],[inX+inW,inY+inH*.4],[inX+inW,inY],[inX,inY]],t.near,null,0,.03);
+  rect(k,inX,inY,inW,inH*.35,t.water,null,.034);
+  for(let j=0;j<5;j++)rect(k,inX+inW*.08+(j*inW*.21)%(.77*inW),inY+.07+(j*.041)%(.3*inH),inW*.18,.012,'#f5fff4aa',null,.037);
+  rect(k,u+ww/2-.033,y+.04,.066,hh-.08,p.trim,null,.04);rect(k,u+.04,y+hh/2-.028,ww-.08,.056,p.trim,null,.04);
+  rect(k,u-.075,y-.075,ww+.15,.09,p.trim,outline,.047);
+  if(i!==0){rect(k,u-.19,y-.03,.15,hh+.16,p.accent,outline,.05);rect(k,u+ww+.035,y-.03,.15,hh+.16,p.accent,outline,.05);rect(k,u-.22,y+hh+.11,ww+.44,.045,p.roof,null,.055);}
+ }
+ windowOn(0,w*.5-1.18,1.12,2.36,1.28);
+ if(i>=3)windowOn(1,.45,1.28,1.65,1.02);
+ // The entrance is behind the player at the beginning.
+ const du=w/2-.46;rect(2,du-.075,.02,1.07,2.18,p.trim,outline,.023);rect(2,du,.02,.92,2.08,p.roof,outline,.03);
+ rect(2,du+.1,1.27,.72,.56,t.sky,outline,.04);rect(2,du+.445,1.29,.035,.52,p.trim,null,.045);
+ rect(2,du+.12,.23,.68,.68,p.wall,outline,.04);circle(2,du+.75,1.0,.053,'#e9c278',.055);
+ // A framed picture and coat hooks distinguish the side and rear walls.
+ rect(3,d*.53,1.47,.86,.73,p.trim,outline,.019);rect(3,d*.53+.075,1.545,.71,.58,t.sky,null,.023);
+ wpoly(3,[[d*.53+.075,1.55],[d*.53+.3,1.95],[d*.53+.52,1.72],[d*.53+.785,1.91],[d*.53+.785,1.55]],p.accent,null,0,.026);
+ circle(3,d*.53+.61,1.99,.075,t.sun,.029);
+ rect(2,w*.15,1.69,.82,.11,p.roof,outline,.015);for(let j=0;j<3;j++)circle(2,w*.15+.13+j*.27,1.65,.045,p.trim,.04);
+ const rug=room.rug;poly(floor(rug.x,rug.z,rug.w,rug.d,.006),p.accent,outline);
+ poly(floor(rug.x+.13,rug.z+.13,rug.w-.26,rug.d-.26,.009),'#f9ead3',null);
+ poly(floor(rug.x+.22,rug.z+.22,rug.w-.44,rug.d-.44,.012),p.accent,null,.03);
+ // Build solid furniture. Camera-facing faces are projected and drawn back-to-front.
+ const faces=[];
+ function face(pts,color,shade=0,stroke=outline){const ds=pts.map(pr.depth);if(Math.max(...ds)<.12)return;faces.push({pts,color,shade,stroke,depth:ds.reduce((x,y)=>x+y,0)/ds.length});}
+ function box(x,z,ww,dd,y,hh,color,stroke=outline){
+  const x2=x+ww,z2=z+dd,y2=y+hh;
+  if(a.z<z)face([[x,y,z],[x2,y,z],[x2,y2,z],[x,y2,z]],color,-.07,stroke);
+  if(a.z>z2)face([[x2,y,z2],[x,y,z2],[x,y2,z2],[x2,y2,z2]],color,-.04,stroke);
+  if(a.x<x)face([[x,y,z2],[x,y,z],[x,y2,z],[x,y2,z2]],color,-.13,stroke);
+  if(a.x>x2)face([[x2,y,z],[x2,y,z2],[x2,y2,z2],[x2,y2,z]],color,-.11,stroke);
+  if(1.52>y2)face(floor(x,z,ww,dd,y2),color,.15,stroke);
+  if(1.52<y)face(floor(x,z,ww,dd,y),color,-.19,stroke);
+ }
+ function legs(x,z,ww,dd,high,color){for(const xx of [x+.09,x+ww-.19])for(const zz of [z+.09,z+dd-.19])box(xx,zz,.1,.1,0,high,color);}
+ for(const b of room.objects){
+  const {type,x,z,w:ww,d:dd}=b;
+  if(type==='bed'){
+   legs(x,z,ww,dd,.22,p.roof);
+   box(x,z,ww,dd,.20,.26,'#a98562');
+   box(x+.045,z+.045,ww-.09,dd-.09,.46,.16,'#f1e6cf');
+   box(x,z,ww,.12,.17,.90,p.roof);
+   box(x+.16,z+.20,ww-.32,.44,.62,.13,'#fff9ed');
+   box(x+.08,z+.77,ww-.16,dd-.88,.62,.09,p.accent);
+   box(x+.08,z+.77,ww-.16,.15,.71,.025,p.trim,null);
+   box(x+.04,z+dd-.13,ww-.08,.11,.2,.38,p.roof);
+  }else if(type==='chair'||type==='sofa'){
+   // Seats face toward the open middle of the room: padded backs, cushions and thick arms.
+   legs(x,z,ww,dd,.16,p.roof);box(x,z,ww,dd,.16,.27,p.accent);
+   box(x+.11,z+.12,ww-.22,dd-.23,.43,.14,p.trim);
+   if(type==='chair'){box(x,z,ww,.19,.43,.68,p.accent);box(x,z+.13,.19,dd-.16,.43,.29,p.accent);box(x+ww-.19,z+.13,.19,dd-.16,.43,.29,p.accent);}
+   else{box(x,z+dd-.16,ww,.16,.43,.65,p.accent);box(x,z,.19,dd,.43,.29,p.accent);box(x+ww-.19,z,.19,dd,.43,.29,p.accent);box(x+ww*.5-.025,z+.07,.05,dd-.3,.57,.025,p.roof,null);}
+  }else if(type==='table'||type==='roundTable'){
+   legs(x,z,ww,dd,.62,p.roof);box(x,z,ww,dd,.62,.11,p.trim);
+   if(type==='roundTable'){box(x+ww*.42,z+dd*.38,.2,.2,.73,.17,p.accent);}
+   else{box(x+.17,z+.13,.28,.23,.73,.08,p.accent);box(x+.17,z+.13,.28,.23,.81,.025,p.trim);}
+  }else if(type==='dresser'){
+   legs(x,z,ww,dd,.12,p.roof);box(x,z,ww,dd,.12,.82,p.roof);box(x-.025,z-.025,ww+.05,dd+.05,.94,.085,p.trim);
+   for(let j=0;j<3;j++){
+    const y=.21+j*.22;
+    box(x+.065,z+dd-.025,ww-.13,.035,y,.18,p.wall);box(x+ww*.45,z+dd+.01,.10,.055,y+.07,.04,p.trim);
+   }
+  }else if(type==='bookcase'){
+   box(x,z,ww,dd,.02,1.78,p.roof);
+   // Open shelves face into the room (west).
+   for(let row=0;row<3;row++){
+    const yy=.15+row*.51;box(x-.012,z+.07,.045,dd-.14,yy,.43,p.wall);
+    for(let j=0;j<5;j++){const zz=z+.14+j*(dd-.28)/5,colors=[p.accent,p.trim,'#85a9aa','#e9b686','#b3bb83'];box(x-.09,zz,.12,.15,yy+.035,.25+(j%3)*.05,colors[j]);}
+    box(x-.105,z+.04,.13,dd-.08,yy,.045,p.trim);
+   }
+  }else if(type==='plant'){
+   box(x,z,ww,dd,0,.37,p.roof);box(x-.03,z-.03,ww+.06,dd+.06,.34,.08,p.trim);
+   box(x+ww*.44,z+dd*.44,.08,.08,.42,.52,'#5e946a');
+   box(x+.05,z+.11,ww-.1,.15,.62,.18,'#80b479');box(x+.13,z+.06,.15,dd-.12,.78,.15,'#5c9e73');
+   box(x+.14,z+.14,ww-.28,dd-.28,.96,.12,p.accent);
+  }
+ }
+ faces.sort((a,b)=>b.depth-a.depth).forEach(f=>poly(f.pts,f.color,f.stroke,f.shade));
  c.restore();
 }
+function drawHomeWalkMap(a){
+ const canvas=$('homeWalkMap'),c=canvas.getContext('2d'),{width:w,depth:d,p,colliders}=a.room,m=15,s=Math.min((canvas.width-m*2)/w,(canvas.height-m*2)/d),ox=(canvas.width-w*s)/2,oy=(canvas.height-d*s)/2;
+ c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle='#f9fdf5';c.fillRect(0,0,canvas.width,canvas.height);
+ c.fillStyle=p.floor;c.fillRect(ox,oy,w*s,d*s);c.strokeStyle='#506c60';c.lineWidth=4;c.strokeRect(ox,oy,w*s,d*s);
+ for(const b of colliders){c.fillStyle=b.type==='bed'||b.type==='chair'||b.type==='sofa'?p.accent:p.roof;c.fillRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);c.strokeStyle='#42635877';c.lineWidth=1.2;c.strokeRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);}
+ c.fillStyle='#b9e6ee';c.fillRect(ox+(w/2-1.18)*s,oy-3,2.36*s,7);
+ c.fillStyle=p.trim;c.fillRect(ox+(w/2-.46)*s,oy+d*s-4,.92*s,8);
+ const [dx,dz]=HOME_DIRECTIONS[a.heading],x=ox+a.x*s,y=oy+a.z*s;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(dz,dx)+Math.PI/2);path(c,[[0,-10],[8,8],[0,5],[-8,8]],'#205f52','#ffffff',2);c.restore();
+}
+function renderHomeWalkScene(){
+ if(homeRoom!=='inside')return;const a=ensureHomeWalk(selectedHome);
+ paintHome($('homeScene'),selectedHome,'inside');drawHomeWalkMap(a);
+ $('homeFacing').textContent='Facing '+HOME_FACING[a.heading];$('homeWalkStatus').textContent=homeWalkMessage;
+ $('homeScene').setAttribute('aria-label','Inside '+homePlan(selectedHome).name+', facing the '+HOME_FACING[a.heading]);
+}
+document.querySelectorAll('[data-home-move]').forEach(b=>b.addEventListener('click',()=>homeWalkMove(b.dataset.homeMove)));
+document.addEventListener('keydown',e=>{
+ if(activeView!=='homes'||homeRoom!=='inside'||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ const move={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'forward',ArrowDown:'back'}[e.key];if(!move)return;
+ e.preventDefault();homeWalkMove(move);
+});
+
 function paintHome(canvas,i,room='outside'){
  const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width/900,canvas.height/530);
  if(room==='inside')drawHomeInterior(c,i);else drawHomeExterior(c,i);c.restore();
@@ -3190,7 +3360,7 @@ function renderHomes(){
  const n=visitedHomes.size,p=homePlan(selectedHome),w=WATERS[selectedHome];
  $('housesOwned').textContent=n+(n===1?' house unlocked':' houses unlocked');
  $('homeTitle').textContent=p.name;$('homeWater').textContent=w.icon+' '+w.name;$('homeDescription').textContent=p.description;
- $('homeScene').setAttribute('aria-label',(homeRoom==='inside'?'Inside ':'Outside ')+p.name+' at '+w.name);paintHome($('homeScene'),selectedHome,homeRoom);
+ $('homeWalkControls').hidden=homeRoom!=='inside';if(homeRoom==='inside'){renderHomeWalkScene();}else{$('homeScene').setAttribute('aria-label','Outside '+p.name+' at '+w.name);paintHome($('homeScene'),selectedHome,'outside');}
  for(const [id,room] of [['homeOutside','outside'],['homeInside','inside']]){const b=$(id),on=homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeFishHere').textContent='🎣 Fish at '+w.name;
  const next=WATERS.findIndex((_,i)=>!visitedHomes.has(i));$('homeNext').textContent=next>=0?'Next: '+(waterUnlocked(next)?'Visit ':'Discover ')+WATERS[next].name:'Explore more waters to find more houses';
@@ -3207,7 +3377,7 @@ function renderHomes(){
  }));
 }
 $('homeOutside').onclick=()=>{homeRoom='outside';renderHomes();};
-$('homeInside').onclick=()=>{homeRoom='inside';renderHomes();};
+$('homeInside').onclick=()=>{if(homeRoom!=='inside')resetHomeWalk(selectedHome);homeRoom='inside';renderHomes();};
 $('homeEarlier').onclick=()=>{homePage=Math.max(0,homePage-1);renderHomes();};
 $('homeMore').onclick=()=>{homePage++;renderHomes();};
 $('homeFishHere').onclick=()=>{switchView('fishing');selectZone(selectedHome);};
