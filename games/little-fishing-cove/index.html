@@ -275,6 +275,18 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 #fishInfoDialog canvas{width:100%;height:auto;aspect-ratio:280/150;background:linear-gradient(160deg,#d4f3ec,#9bd1dc);border-radius:13px}
 #fishInfoTitle{font-size:1.4rem;line-height:1.25;margin:12px 0 4px;overflow-wrap:anywhere}
 #fishInfoClose{position:absolute;right:-10px;top:-10px;width:44px;height:44px;display:grid;place-items:center;background:#ce4050;color:#fff;border:3px solid #fff;border-radius:50%;font-size:1.65rem;font-weight:900;line-height:1;box-shadow:0 3px 8px #6f263044}
+/* Colors are independent for the two halves of each rod's bobber. */
+.bobber-editor{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;border:1px solid #bfd8d2;background:#edf8f4;border-radius:14px;padding:10px;margin:9px 0 14px}
+.bobber-editor canvas{width:84px;height:84px;aspect-ratio:1;background:linear-gradient(#e3f8fa,#b0dce0);border:1px solid #c3e2df;border-radius:12px;touch-action:manipulation}
+.bobber-controls{min-width:0;display:grid;gap:6px}
+.bobber-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.bobber-heading h4{margin:0;color:#305c50;font-size:1rem}
+.bobber-heading button{min-height:36px;border:1px solid #c5ddca;background:#fff;border-radius:9px;color:#2c6455;padding:6px 10px;font-size:.82rem;font-weight:750}
+.bobber-heading button:disabled{opacity:.5;cursor:default}
+.bobber-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bobber-pickers label{display:grid;gap:4px;color:#305c50;font-weight:750;font-size:.9rem}
+.bobber-pickers input[type=color]{display:block;width:100%;min-width:0;height:44px;border:1px solid #aacfc4;background:white;padding:3px;border-radius:9px;cursor:pointer}
+@media(max-width:400px){.bobber-editor{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}.bobber-editor canvas{width:64px;height:64px}}
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -390,6 +402,13 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
  <section class="rod-workshop" id="rodWorkshop" hidden aria-label="Decorate my fishing rod">
   <div class="workshop-head"><div><h3>Decorate my fishing rod</h3><p>Choose a color, color opacity, and transparency. Tap any decoration on the rod to change it.</p></div><button id="closeWorkshop" type="button">Done</button></div>
   <div class="workshop-rod"><strong id="workshopRodName"></strong><canvas id="workshopRodCanvas" width="440" height="180" aria-label="Preview of your decorated fishing rod"></canvas><div class="decoration-slots" id="decorationSlots" role="group" aria-label="Decoration spots"></div><p id="rodSpaceStatus" role="status"></p><div class="undo-removal" id="undoRemovalBar" hidden><span id="undoRemovalDescription" role="status"></span><button id="undoRemoval" type="button">Undo removal</button></div></div>
+  <section class="bobber-editor" aria-labelledby="bobberColorsTitle">
+   <canvas id="bobberPreview" width="84" height="84" aria-label="Preview of your bobber colors"></canvas>
+   <div class="bobber-controls">
+    <div class="bobber-heading"><h4 id="bobberColorsTitle">Bobber colors</h4><button type="button" id="resetBobberColors">Reset colors</button></div>
+    <div class="bobber-pickers"><label for="bobberTopColor">Top color<input type="color" id="bobberTopColor" value="#fff6db"></label><label for="bobberBottomColor">Bottom color<input type="color" id="bobberBottomColor" value="#f07d54"></label></div>
+   </div>
+  </section>
   <div class="treasure-choices" id="treasureChoices" aria-label="Your treasures"></div>
   <div class="workshop-foot"><p class="workshop-status" id="workshopStatus" role="status">Catch fish to find treasures.</p></div>
  </section>
@@ -1325,7 +1344,7 @@ drawRod(ctx,rodFor(activeRodIndex()),125,116,266,80,1,rodDecorations(activeRodIn
 // A strong rod's aim indicator is painted in front of the chest, while an insufficient rod's indicator remains behind it.
 const chestInFront=canLiftChest()&&!chestPull;
 if(chestInFront)drawTreasureChest(ctx,t);
-if(active){let yy=phase==='bite'?225+Math.sin(t*.023)*7:phase==='reel'?228-progress*.10:228+Math.sin(t*.005)*2;bobber.y=yy;ctx.strokeStyle='#f9fff0db';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(266,80);ctx.quadraticCurveTo((266+bobber.x)/2,102,bobber.x,yy);ctx.stroke();ellipse(ctx,bobber.x,yy,7,10,'#fff6db');ctx.fillStyle='#f07d54';ctx.beginPath();ctx.arc(bobber.x,yy+1,7,0,Math.PI);ctx.fill();ctx.strokeStyle='#e9fff0aa';ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(bobber.x,yy+6,12+i*10+Math.sin(t*.004)*3,3+i*2,0,0,7);ctx.stroke()}if(deepMode()){
+if(active){let yy=phase==='bite'?225+Math.sin(t*.023)*7:phase==='reel'?228-progress*.10:228+Math.sin(t*.005)*2;bobber.y=yy;ctx.strokeStyle='#f9fff0db';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(266,80);ctx.quadraticCurveTo((266+bobber.x)/2,102,bobber.x,yy);ctx.stroke();drawBobber(ctx,bobber.x,yy,bobberColors(activeRodIndex()));ctx.strokeStyle='#e9fff0aa';ctx.lineWidth=2;for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(bobber.x,yy+6,12+i*10+Math.sin(t*.004)*3,3+i*2,0,0,7);ctx.stroke()}if(deepMode()){
  let depth=phase==='reel'?aimDepth+(240-aimDepth)*progress/100:aimDepth;
  ctx.strokeStyle='#f5fff1d9';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(bobber.x,yy+7);ctx.lineTo(bobber.x,depth);ctx.stroke();
  ctx.strokeStyle='#fff8d9';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(bobber.x,depth,catchRadius(),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -1557,6 +1576,24 @@ const TREASURES=[
 const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',clam:'#e9ad8d',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae',...Object.fromEntries(ENDLESS_WATER_PROFILES.map(p=>[p.reward.key,p.reward.color]))};
 const PALETTE=[['Green','#65b96f'],['Blue','#75d2ec'],['Pink','#f28eae'],['Purple','#a58ae6'],['Yellow','#f1c650'],['Orange','#ee944f'],['Red','#e66a6a'],['White','#f5f2e8'],['Teal','#36b5ad'],['Midnight','#5266a2'],['Mint','#9ce3bd'],['Coral pink','#f28e85']];
 const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+const BOBBER_COLORS_KEY='littleFishingCove-bobber-colors-v1',DEFAULT_BOBBER_COLORS=Object.freeze({top:'#fff6db',bottom:'#f07d54'});
+const bobberLooks=Object.create(null);
+try{
+ const saved=JSON.parse(localStorage.getItem(BOBBER_COLORS_KEY)||'{}');
+ for(const [id,look] of Object.entries(saved||{})){
+  if(!/^[0-9]+$/.test(id)||!canEquipRod(Number(id)))continue;
+  bobberLooks[id]={top:validColor(look?.top)?look.top.toLowerCase():DEFAULT_BOBBER_COLORS.top,bottom:validColor(look?.bottom)?look.bottom.toLowerCase():DEFAULT_BOBBER_COLORS.bottom};
+ }
+}catch{}
+function bobberColors(index=equippedRod){return bobberLooks[index]||DEFAULT_BOBBER_COLORS;}
+function saveBobberColors(){try{localStorage.setItem(BOBBER_COLORS_KEY,JSON.stringify(bobberLooks))}catch{}}
+function drawBobber(c,x,y,colors,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ c.beginPath();c.ellipse(0,0,7,10,0,0,Math.PI*2);c.fillStyle=colors.top;c.fill();
+ c.save();c.clip();c.fillStyle=colors.bottom;c.fillRect(-7,0,14,10);c.restore();
+ c.strokeStyle='#34565c99';c.lineWidth=.7;c.stroke();c.restore();
+}
+
 const normalizePercent=(value,fallback)=>Number.isFinite(Number(value))&&value!==null&&value!==undefined?Math.max(0,Math.min(100,Math.round(Number(value)))):fallback;
 const normalizeOpacity=value=>normalizePercent(value,100);
 const normalizeTransparency=value=>normalizePercent(value,0);
@@ -1956,8 +1993,25 @@ function decorationPoint(i,x0,y0,x1,y1,scale){
 function drawWorkshopRod(){
  const c=$('workshopRodCanvas').getContext('2d'),{x0,y0,x1,y1,scale}=workshopGeometry;const rod=rodFor(equippedRod);
  c.clearRect(0,0,440,180);drawRod(c,rod,x0,y0,x1,y1,scale,rodDecorations(equippedRod),selectedDecorSlot);
- c.strokeStyle='#669385';c.lineWidth=1.7;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(411,69,411,127);c.stroke();ellipse(c,411,127,6,9,'#fff6d9');ellipse(c,411,131,6,4,'#ed7d67');
+ c.strokeStyle='#669385';c.lineWidth=1.7;c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(411,69,411,127);c.stroke();drawBobber(c,411,127,bobberColors(),.9);
 }
+function renderBobberEditor(){
+ const colors=bobberColors(),c=$('bobberPreview').getContext('2d');
+ for(const [id,color] of [['bobberTopColor',colors.top],['bobberBottomColor',colors.bottom]]){const input=$(id);if(input.value!==color)input.value=color;}
+ c.clearRect(0,0,84,84);c.strokeStyle='#4c8a8bb0';c.lineWidth=1.6;c.beginPath();c.moveTo(42,4);c.lineTo(42,42);c.stroke();
+ c.strokeStyle='#f3fffb';for(const r of [24,33]){c.beginPath();c.ellipse(42,53,r,r*.23,0,0,Math.PI*2);c.stroke();}
+ drawBobber(c,42,40,colors,2.7);
+ $('resetBobberColors').disabled=colors.top===DEFAULT_BOBBER_COLORS.top&&colors.bottom===DEFAULT_BOBBER_COLORS.bottom;
+}
+function changeBobberColor(part,color){
+ if(!['top','bottom'].includes(part)||!validColor(color))return;
+ bobberLooks[equippedRod]={...bobberColors(),[part]:color.toLowerCase()};saveBobberColors();renderBobberEditor();drawWorkshopRod();
+}
+for(const [id,part] of [['bobberTopColor','top'],['bobberBottomColor','bottom']]){
+ const input=$(id),change=()=>changeBobberColor(part,input.value);
+ input.addEventListener('input',change);input.addEventListener('change',change);
+}
+$('resetBobberColors').onclick=()=>{delete bobberLooks[equippedRod];saveBobberColors();renderBobberEditor();drawWorkshopRod();};
 function firstEmptySlot(){const i=rodDecorations(equippedRod).indexOf(null);return i<0?0:i}
 function workshopMessage(message){$('workshopStatus').textContent=message}
 function selectDecorSlot(i){
@@ -2032,7 +2086,7 @@ function renderWorkshop(message){
  if(workshopRodIndex!==equippedRod){workshopRodIndex=equippedRod;selectedDecorSlot=firstEmptySlot();customOpen=null;const d=rodDecorations(equippedRod)[selectedDecorSlot];if(d){treasures.colors[d.key]=d.color;treasures.opacities[d.key]=d.opacity;treasures.transparencies[d.key]=d.transparency;}}
  const slots=rodDecorations(equippedRod);
  $('workshopRodName').textContent=rodFor(equippedRod).name;
- drawWorkshopRod();
+ drawWorkshopRod();renderBobberEditor();
  const slotButtons=slots.map((decoration,i)=>{
   const key=decoration?.key;
   const b=document.createElement('button'),name=TREASURES.find(t=>t.key===key)?.name||'Empty';b.type='button';b.className='decoration-slot'+(key?' filled':'')+(i===selectedDecorSlot?' selected':'');b.setAttribute('aria-pressed',String(i===selectedDecorSlot));b.setAttribute('aria-label',slotDescription(decoration,i));b.dataset.decorationIndex=String(i);
