@@ -142,7 +142,7 @@
 .world-card .world-reward{font-size:.73rem;line-height:1.3}
 .world-card:disabled .world-text{background:#f5fafb}
 .world-note{margin:12px 2px 2px;color:#285865}
-.world-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:#245966;font-weight:800;font-size:.88rem}.world-pips{display:flex;gap:4px}.world-pip{display:block;width:27px;height:12px;border:1px solid #8db9b3;border-radius:5px;background:#f5fcf9}.world-pip.filled{background:#3da58c;border-color:#278573}
+.world-progress{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;color:#245966;font-weight:800;font-size:.88rem}.world-pips{display:flex;gap:4px}.world-pip{display:block;width:27px;height:12px;border:1px solid #8db9b3;border-radius:5px;background:#f5fcf9}.world-pip[hidden]{display:none}.world-pip.filled{background:#3da58c;border-color:#278573}
 .world-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;font-size:.85rem;font-weight:800;color:#285865}.world-pager[hidden]{display:none}.world-pager button{background:#fff;color:#285865;border:1px solid #b3d6d2;border-radius:10px;padding:8px 12px;min-height:42px;font-weight:800}
 .factory-destinations{max-height:460px;overflow:auto}
 
@@ -306,7 +306,7 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
   <div class="world-progress"><div class="world-pips" aria-hidden="true"><i class="world-pip"></i><i class="world-pip"></i><i class="world-pip"></i></div><span id="worldProgress" role="status">0 / 3 chests toward the next water</span></div>
   <div class="world-grid" id="worldGrid" aria-label="Choose another fishing place"></div>
   <div class="world-pager" id="worldPager" hidden><button type="button" id="worldPrevious">Earlier waters</button><span id="worldPageLabel"></span><button type="button" id="worldMore">More waters</button></div>
-  <p class="world-note">Every 3 treasure chests unlocks a new fishing place. Your adventure never ends!</p>
+  <p class="world-note">Find 3 treasure chests to unlock Moonflower Pond. After that, every new chest unlocks another fishing place!</p>
  </div>
 </section>
 <div class="computer-info" id="computerInfo" hidden><div class="assistant-details"><strong>🤖 Your fishing assistant</strong><span id="assistantDelivery" role="status" aria-live="polite">Every catch goes to your restaurant pantry.</span></div><div class="assistant-deliveries"><b id="computerTotal">0</b> delivered</div><button id="assistantRodButton" class="assistant-rod-button" type="button">🎣 <span id="assistantRodName">Bamboo Rod</span><small>Change assistant rod</small></button><button class="assistant-pantry" id="assistantPantryButton" type="button">🍽️ Pantry: <span id="assistantPantryCount">0</span></button></div><div class="board"><canvas id="lake" width="900" height="530" aria-label="Animated fishing scene. Tap the water to aim your line."></canvas><div id="dockLives" class="dock-lives" role="meter" aria-label="Dock health" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6">6 / 6 lives</div><div class="hint"><span id="hint" role="status" aria-live="polite">Tap the water to aim, then cast!</span><span id="biteClock" role="timer" aria-label="Seconds left to hook" hidden>⏳ 10s left</span></div><div class="caught" id="catchPopup" hidden><div id="bigFish">🐟</div><b id="fishName"></b><p id="catchText"></p><p id="treasureGift" role="status" hidden></p></div><button type="button" id="welcomeChestTarget" class="sea-chest-target welcome-chest-target" aria-label="Open welcome chest with three clams" hidden><span>🐚 Welcome chest</span></button><button type="button" id="chestTarget" class="sea-chest-target" aria-label="Treasure chest on the seabed" hidden><span>🎁 Treasure chest</span></button>
@@ -461,20 +461,23 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 'use strict';
 const $=id=>document.getElementById(id);
 let activeView='fishing',viewPausedAt=0;
-const CHESTS_PER_WATER=3,BASE_WATER_COUNT=11,STARTING_WATER_COUNT=3;
+const FIRST_WATER_CHESTS=3,BASE_WATER_COUNT=11,STARTING_WATER_COUNT=3;
+function waterUnlockThreshold(i){return i<STARTING_WATER_COUNT?0:FIRST_WATER_CHESTS+i-STARTING_WATER_COUNT;}
+function unlockedWaterCount(progress){return STARTING_WATER_COUNT+(progress<FIRST_WATER_CHESTS?0:1+progress-FIRST_WATER_CHESTS);}
 const WATERS=[
- {name:'Lily Pond',icon:'🌿',chests:0,depth:0,gift:'lily',kind:'pond',color:'#b5e2c2'},
- {name:'Crystal Lake',icon:'🌊',chests:0,depth:0,gift:'crystal',kind:'lake',color:'#b1d8ef'},
- {name:'Coral Bay',icon:'🐚',chests:0,depth:0,gift:'coral',kind:'bay',color:'#a7e3e4'},
- {name:'Moonflower Pond',icon:'🌙',chests:3,depth:1,gift:'moonflower',kind:'pond',color:'#d4c8ea'},
- {name:'Emerald Lake',icon:'💚',chests:6,depth:2,gift:'emerald',kind:'lake',color:'#a0dec1'},
- {name:'Pearl Bay',icon:'🦪',chests:9,depth:3,gift:'pearl',kind:'bay',color:'#f4d5dc'},
- {name:'Sunset Lagoon',icon:'🌅',chests:12,depth:4,gift:'sunstone',kind:'bay',color:'#f4c28f'},
- {name:'Sapphire Ocean',icon:'🐋',chests:15,depth:5,gift:'sapphire',kind:'ocean',color:'#90b8f0'},
- {name:'Starlight Pond',icon:'✨',chests:18,depth:6,gift:'star',kind:'pond',color:'#c2b7ee'},
- {name:'Glacier Lake',icon:'❄️',chests:21,depth:7,gift:'ice',kind:'lake',color:'#bde7f4'},
- {name:'Rainbow Reef',icon:'🌈',chests:24,depth:8,gift:'rainbowcoral',kind:'ocean',color:'#edc9f3'}
+ {name:'Lily Pond',icon:'🌿',depth:0,gift:'lily',kind:'pond',color:'#b5e2c2'},
+ {name:'Crystal Lake',icon:'🌊',depth:0,gift:'crystal',kind:'lake',color:'#b1d8ef'},
+ {name:'Coral Bay',icon:'🐚',depth:0,gift:'coral',kind:'bay',color:'#a7e3e4'},
+ {name:'Moonflower Pond',icon:'🌙',depth:1,gift:'moonflower',kind:'pond',color:'#d4c8ea'},
+ {name:'Emerald Lake',icon:'💚',depth:2,gift:'emerald',kind:'lake',color:'#a0dec1'},
+ {name:'Pearl Bay',icon:'🦪',depth:3,gift:'pearl',kind:'bay',color:'#f4d5dc'},
+ {name:'Sunset Lagoon',icon:'🌅',depth:4,gift:'sunstone',kind:'bay',color:'#f4c28f'},
+ {name:'Sapphire Ocean',icon:'🐋',depth:5,gift:'sapphire',kind:'ocean',color:'#90b8f0'},
+ {name:'Starlight Pond',icon:'✨',depth:6,gift:'star',kind:'pond',color:'#c2b7ee'},
+ {name:'Glacier Lake',icon:'❄️',depth:7,gift:'ice',kind:'lake',color:'#bde7f4'},
+ {name:'Rainbow Reef',icon:'🌈',depth:8,gift:'rainbowcoral',kind:'ocean',color:'#edc9f3'}
 ];
+WATERS.forEach((w,i)=>{w.chests=waterUnlockThreshold(i);});
 const fishTypes=[
 {name:'Goldfish',color:'#f8ad46',fin:'#e87a35',pattern:'plain',zone:0,weight:4},
 {name:'Bluegill',color:'#7baed2',fin:'#396e94',pattern:'stripes',zone:0,weight:4},
@@ -629,19 +632,19 @@ function savedChestProgress(existing){
    const previous=[1,2,3,4,5,6,8,10].filter(n=>found>=n).length;
    credit=Math.max(0,previous*5-found);
   }
-  // Convert prior five-chest unlock credit only as needed to retain every previously open water.
+  // Preserve legacy unlock credit from the old five-to-three-chest migration.
   const oldProgress=found+credit,oldOpen=Math.min(BASE_WATER_COUNT-STARTING_WATER_COUNT,Math.floor(oldProgress/5));
   const carry=Math.max(0,oldProgress-oldOpen*5);
-  credit=Math.max(0,oldOpen*CHESTS_PER_WATER+carry-found);
+  credit=Math.max(0,oldOpen*3+carry-found);
  }
  return {found,credit,progress:found+credit};
 }
 function ensureWaterCatalog(progress){
- const needed=Math.max(BASE_WATER_COUNT,STARTING_WATER_COUNT+Math.floor(progress/CHESTS_PER_WATER)+1);
+ const needed=Math.max(BASE_WATER_COUNT,unlockedWaterCount(progress)+1);
  while(WATERS.length<needed){
   const i=WATERS.length,n=i-BASE_WATER_COUNT,profile=ENDLESS_WATER_PROFILES[n%ENDLESS_WATER_PROFILES.length],series=Math.floor(n/ENDLESS_WATER_PROFILES.length),suffix=series?' '+(series+1):'';
   const hue=(profile.hue+series*17)%360,h=(shift,sat,light)=>'hsl('+((hue+shift+360)%360)+' '+sat+'% '+light+'%)';
-  WATERS.push({name:profile.name+suffix,icon:profile.icon,chests:(i-STARTING_WATER_COUNT+1)*CHESTS_PER_WATER,depth:i-2,gift:profile.reward.key,kind:profile.kind,color:h(0,54,80),art:profile.art});
+  WATERS.push({name:profile.name+suffix,icon:profile.icon,chests:waterUnlockThreshold(i),depth:i-2,gift:profile.reward.key,kind:profile.kind,color:h(0,54,80),art:profile.art});
   const moon=profile.art===8||profile.art===3;
   themes.push({sky:h(14,57,moon?78:88),skyTop:h(27,49,moon?58:72),far:h(-23,32,70),near:h(-37,35,57),water:h(0,59,65),deep:h(17,48,34),sand:h(-38,40,76),plant:h(-42,43,43),sun:moon?'#fff7dd':'#fff4bc',land:h(-35,40,62)});
   const kinds=profile.kind==='pond'?['Guppy','Koi','Minnow','Carp']:profile.kind==='lake'?['Perch','Trout','Bass','Sunfish']:['Goby','Tang','Butterflyfish','Angelfish'];
@@ -1771,17 +1774,17 @@ function refreshUnlockedWaterButtons(){
 }
 function refreshAdventure(){
  refreshUnlockedWaterButtons();
- const found=chestCount(),progress=unlockProgress(),opened=STARTING_WATER_COUNT+Math.floor(progress/CHESTS_PER_WATER),next=nextWater();
+ const found=chestCount(),progress=unlockProgress(),opened=unlockedWaterCount(progress),next=nextWater();
  $('journeyFish').textContent=fishTypes.reduce((sum,_,i)=>sum+(Number(catches[i])||0),0);
  $('journeyServed').textContent=cafe.served;$('journeyRods').textContent=unlockedRodIndex()+1;$('journeyChests').textContent=found;
  $('worldCount').textContent=opened+' places unlocked · '+found+' '+(found===1?'chest':'chests')+($('worldMap').hidden?' ▾':' ▴');
  $('worldNext').textContent=(zone>=3?WATERS[zone].icon+' '+WATERS[zone].name+' · ':'')+(next?'Next: '+next.name+' · '+(waterTarget(next)-found)+' more '+(waterTarget(next)-found===1?'chest':'chests'):'More waters are waiting to be discovered!');
- const remainder=progress%CHESTS_PER_WATER;
- const countLabel='🎁 '+found+(found===1?' chest':' chests'),nextLabel=remainder+'/'+CHESTS_PER_WATER+' to next water';
+ const firstUnlock=progress<FIRST_WATER_CHESTS,needed=firstUnlock?FIRST_WATER_CHESTS:1,remainder=firstUnlock?progress:0;
+ const countLabel='🎁 '+found+(found===1?' chest':' chests'),nextLabel=remainder+'/'+needed+' to next water';
  if($('chestTotal').textContent!==countLabel)$('chestTotal').textContent=countLabel;
  if($('chestNextProgress').textContent!==nextLabel)$('chestNextProgress').textContent=nextLabel;
- $('worldProgress').textContent=remainder+' / '+CHESTS_PER_WATER+' chests toward the next water';
- document.querySelectorAll('.world-pip').forEach((pip,i)=>pip.classList.toggle('filled',i<remainder));
+ $('worldProgress').textContent=remainder+' / '+needed+' '+(needed===1?'chest':'chests')+' toward the next water';
+ document.querySelectorAll('.world-pip').forEach((pip,i)=>{pip.hidden=i>=needed;pip.classList.toggle('filled',i<remainder);});
  const pages=Math.max(1,Math.ceil((WATERS.length-STARTING_WATER_COUNT)/WORLD_PAGE_SIZE));
  worldPage=Math.min(worldPage,pages-1);
  $('worldPager').hidden=pages<=1;$('worldPrevious').disabled=worldPage===0;$('worldMore').disabled=worldPage===pages-1;$('worldPageLabel').textContent='Page '+(worldPage+1)+' of '+pages;
@@ -1794,7 +1797,7 @@ function refreshAdventure(){
    const icon=document.createElement('span');icon.className='world-icon';icon.textContent=w.icon;icon.setAttribute('aria-hidden','true');
    art.append(makeWaterPreview(i),icon);
    if(!open){const lock=document.createElement('span');lock.className='world-lock';lock.textContent='🔒 Locked';lock.setAttribute('aria-hidden','true');art.append(lock);}
-   const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.gift);reward.textContent=gift.icon+' Fishing gifts: '+gift.plural;copy.append(name,detail,reward);b.append(art,copy);b.onclick=()=>selectZone(i);return b;
+   const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' '+(waterTarget(w)===1?'chest':'chests');const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.gift);reward.textContent=gift.icon+' Fishing gifts: '+gift.plural;copy.append(name,detail,reward);b.append(art,copy);b.onclick=()=>selectZone(i);return b;
   }));
  }
  updateWaterSelection();
