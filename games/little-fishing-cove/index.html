@@ -332,6 +332,41 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .home-walk-status{grid-column:1/-1;margin:0;font-size:.83rem;color:#426f60;font-weight:700;min-height:1.2em;text-align:center}
 @media(max-width:380px){.home-walk-controls{grid-template-columns:minmax(0,1fr) 76px;padding:7px;gap:5px}.home-stage canvas#homeWalkMap{width:76px;height:72px}.home-walk-pad button{font-size:.69rem;padding:4px 2px;min-height:48px}}
 
+/* Visit rooms and enjoy activities in the houses. */
+.home-room-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px;background:#ebf5e9;border-bottom:1px solid #bfd9cc}
+.home-room-bar[hidden],.home-activity[hidden],.home-activity-panel[hidden],#homeActivityJump[hidden]{display:none}
+.home-room-bar button,.home-map-rooms button,.home-activity button{font-weight:800;min-height:44px;border:2px solid #c5ddce;background:#fff;border-radius:11px;color:#31594f;padding:8px 6px;line-height:1.15}
+.home-room-bar button.active,.home-map-rooms button.active,.home-activity button.active{background:#225a59;color:white;border-color:#225a59}
+.home-room-bar button{font-size:.82rem;overflow-wrap:anywhere}.home-mini-map{border:0;background:transparent;padding:0;cursor:pointer;color:#3d675b}
+.home-mini-map:hover,.home-mini-map:focus-visible{background:#e4f0e4;border-radius:9px}
+#homeMapDialog{width:min(560px,calc(100% - 24px));max-height:90vh;padding:16px;border:2px solid #bed8cc;border-radius:20px;background:#f8fcf5;color:#28564c;overflow:auto}
+#homeMapDialog::backdrop{background:#173b3d99}
+.home-map-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.home-map-title h2{font-size:1.25rem;margin:0}.home-map-title button{width:42px;height:42px;border-radius:50%;background:#d44c55;color:#fff;font-size:1.35rem;font-weight:900}
+.home-map-rooms{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px;background:#cce1d4;border:2px solid #87b3a2;border-radius:13px;margin-bottom:12px}
+.home-map-rooms button{display:grid;gap:4px;justify-items:center;min-height:65px;text-align:center;font-size:.91rem}
+.home-map-rooms button span{font-size:1.43rem;line-height:1}
+#homeMapLarge{display:block;width:100%;height:auto;aspect-ratio:480/320;background:white;border:1px solid #c6dacb;border-radius:12px;touch-action:manipulation}
+.home-map-label{font-weight:800;font-size:.96rem;margin:0 0 7px}.home-map-note{margin:8px 0 0;font-size:.85rem;color:#537977}
+.home-activity{margin:14px 0 0;background:#fff;border:1px solid #c4dbcd;border-radius:17px;padding:14px;color:#305b4e;box-shadow:0 3px 0 #d2e3d6}
+.home-activity h3{margin:0 0 9px;font-size:1.16rem}.home-activity p{margin:6px 0;color:#4c7366}
+.home-activity .activity-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.9fr);gap:13px;align-items:start}
+.home-activity canvas{width:100%;height:auto;aspect-ratio:600/340;border:2px solid #c6dbcd;border-radius:13px;background:#f8fcf5;touch-action:manipulation}
+.activity-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.activity-choices button{font-size:.87rem}.activity-choices button span{display:block;font-size:1.45rem;margin-bottom:4px}
+.home-activity .activity-choice{background:#fff}
+.home-activity .activity-choice.active{background:#d9efe1;color:#245c4a;border-color:#57ae86}
+.home-activity button:disabled{opacity:.5;cursor:default}
+.home-activity .activity-primary{background:#225a59;color:white;border-color:#225a59;width:100%;margin-top:6px}
+.home-activity .activity-status{font-size:.9rem;font-weight:750;min-height:1.3em}
+.home-activity .activity-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.home-activity .activity-row button{flex:1;min-width:92px}
+#homeTeethCanvas{touch-action:none;cursor:crosshair}
+.home-activity progress{width:100%;height:12px;accent-color:#4c9878}
+#homeTVCanvas{border:8px solid #34484b;background:#233a43;border-radius:15px}
+.home-tv-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;margin-top:7px}
+.home-tv-controls input{width:100%;min-width:0;accent-color:#386a5d}.home-tv-controls span{font-size:.77rem;white-space:nowrap;color:#56766f;font-weight:700}
+@media(max-width:700px){.home-room-bar button{font-size:.72rem;padding:6px 3px}.home-activity .activity-layout{grid-template-columns:1fr}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -506,7 +541,10 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
  <div class="home-head"><div><h2>My houses</h2><p>Visit a new fishing place to unlock its house.</p></div><span id="housesOwned" class="home-count">1 house unlocked</span></div>
  <div class="home-preview">
   <div class="home-showcase">
-   <div class="home-stage"><canvas id="homeScene" width="900" height="530" aria-label="Your wooden cottage"></canvas>
+   <div class="home-stage"><div class="home-room-bar" id="homeRoomBar" role="group" aria-label="Go to a room" hidden>
+ <button type="button" data-home-room="bedroom">🛏️ Bedroom</button><button type="button" data-home-room="kitchen">🍳 Kitchen</button><button type="button" data-home-room="bathroom">🪥 Bathroom</button><button type="button" data-home-room="living">📺 Living room</button>
+</div>
+<canvas id="homeScene" width="900" height="530" aria-label="Your wooden cottage"></canvas>
 <div id="homeWalkControls" class="home-walk-controls" hidden aria-label="Walk around the house">
  <div class="home-walk-pad" role="group" aria-label="Directions">
   <button type="button" id="homeTurnLeft" data-home-move="left"><span aria-hidden="true">↶</span>Turn left</button>
@@ -516,7 +554,7 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
   <button type="button" id="homeBack" data-home-move="back"><span aria-hidden="true">↓</span>Walk back</button>
   <button type="button" id="homeTurnAround" data-home-move="around"><span aria-hidden="true">⤾</span>Turn around</button>
  </div>
- <div class="home-mini-map"><canvas id="homeWalkMap" width="208" height="184" aria-label="Map of your room and where you are facing"></canvas><span>Room map</span></div>
+ <button class="home-mini-map" id="homeMapOpen" type="button" aria-label="Open room map"><canvas id="homeWalkMap" width="208" height="184" aria-hidden="true"></canvas><span>Open map</span></button>
  <p id="homeWalkStatus" class="home-walk-status" role="status">Use the arrows to walk and turn.</p>
 </div>
 </div>
@@ -525,11 +563,50 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
     <h3 id="homeTitle">Wooden Cottage</h3>
     <p id="homeDescription" class="home-description">A small wooden cottage beside the pond.</p>
     <div class="home-room-tabs" role="group" aria-label="Visit your house"><button id="homeOutside" class="active" type="button" aria-pressed="true">🌳 Outside</button><button id="homeInside" type="button" aria-pressed="false">🛋️ Go inside</button></div>
+    <button id="homeActivityJump" class="home-fish-btn" type="button" hidden>Room activity</button>
     <button id="homeFishHere" class="home-fish-btn" type="button">🎣 Fish at Lily Pond</button>
    </div>
   </div>
  </div>
- <div class="home-collection-head"><h3>House collection</h3><small id="homeNext">Next: Visit Crystal Lake</small></div>
+ <section class="home-activity" id="homeActivities" aria-label="Room activity" hidden>
+ <div class="home-activity-panel" id="homeKitchenActivity" hidden>
+  <h3>🍳 Cook in your kitchen</h3>
+  <div class="activity-layout"><div>
+   <div class="activity-choices" id="homeRecipes" aria-label="Choose a recipe"></div>
+   <p id="homeRecipePrompt" class="activity-status">Pick something to make.</p>
+   <div class="activity-choices" id="homeIngredients" aria-label="Recipe ingredients"></div>
+   <button class="activity-primary" type="button" id="homeCookStep" disabled>Choose a recipe</button>
+   <div class="activity-row"><button type="button" id="homeCookReset">Make something else</button></div>
+  </div><div><canvas id="homeFoodCanvas" width="600" height="340" aria-label="Your food preparation"></canvas><p id="homeCookStatus" class="activity-status" role="status"></p></div></div>
+ </div>
+ <div class="home-activity-panel" id="homeBathActivity" hidden>
+  <h3>🪥 Brush your teeth</h3>
+  <div class="activity-layout"><div><canvas id="homeTeethCanvas" width="600" height="340" aria-label="Tap or drag over the teeth to clean them"></canvas><progress id="homeBrushProgress" value="0" max="12" aria-label="Teeth cleaned"></progress></div>
+   <div><p id="homeBrushStatus" class="activity-status" role="status">Put toothpaste on the toothbrush to begin.</p>
+    <button class="activity-primary" id="homeToothpaste" type="button">Add toothpaste</button>
+    <div class="activity-row"><button id="homeBrushNext" type="button" disabled>Brush a tooth</button><button id="homeRinse" type="button" disabled>Rinse</button></div>
+    <button class="activity-primary" id="homeBrushReset" type="button">Start again</button>
+   </div></div>
+ </div>
+ <div class="home-activity-panel" id="homeTVActivity" hidden>
+  <h3>📺 Cove TV</h3>
+  <div class="activity-layout"><div><canvas id="homeTVCanvas" width="600" height="340" aria-label="Cove TV animated video"></canvas>
+    <div class="home-tv-controls"><button id="homeTVPlay" type="button">▶ Play</button><input id="homeTVSeek" type="range" min="0" max="20" step=".1" value="0" aria-label="Video position"><span id="homeTVTime">0:00 / 0:20</span></div>
+    <div class="activity-row"><button id="homeTVReplay" type="button">Replay</button><button id="homeTVNext" type="button">Next video</button></div>
+   </div><div><p id="homeTVTitle" class="activity-status"></p><div class="activity-choices" id="homeTVShows" aria-label="Choose a video"></div><p>Original silent cartoons from Little Fishing Cove.</p></div>
+  </div>
+ </div>
+</section>
+<dialog id="homeMapDialog" aria-labelledby="homeMapTitle">
+ <div class="home-map-title"><h2 id="homeMapTitle">Map of your house</h2><button id="homeMapClose" type="button" aria-label="Close room map">×</button></div>
+ <div class="home-map-rooms" role="group" aria-label="Choose a room on the map">
+  <button type="button" data-home-room="bedroom"><span>🛏️</span>Bedroom</button><button type="button" data-home-room="bathroom"><span>🪥</span>Bathroom</button><button type="button" data-home-room="living"><span>📺</span>Living room</button><button type="button" data-home-room="kitchen"><span>🍳</span>Kitchen</button>
+ </div>
+ <p class="home-map-label" id="homeMapRoomLabel">Bedroom</p><canvas id="homeMapLarge" width="480" height="320" aria-label="Detailed floor map of your current room"></canvas>
+ <p class="home-map-note">The green arrow shows where you are facing. Tap a room above to go there.</p>
+</dialog>
+
+<div class="home-collection-head"><h3>House collection</h3><small id="homeNext">Next: Visit Crystal Lake</small></div>
  <div class="home-grid" id="homeGrid" aria-label="Choose a house to visit"></div>
  <div class="home-pager" id="homePager" hidden><button id="homeEarlier" type="button">Earlier houses</button><span id="homePageLabel"></span><button id="homeMore" type="button">More houses</button></div>
 </section>
@@ -2782,6 +2859,7 @@ function switchView(next){
  const now=performance.now(),wasFishing=activeView==='fishing';
  if(wasFishing&&next!=='fishing'){if(chestPull){chestPull=null;setPhase('idle')}viewPausedAt=now;stopSteer();if(dragged)dragged.heldUntil=now;dragged=null;dragPointer=null;linePointer=null;}
  if(!wasFishing&&next==='fishing'){const paused=now-viewPausedAt;waitUntil+=paused;computerDue+=paused;recastAt+=paused;phaseStart+=paused;}
+ if(activeView==='homes'&&next!=='homes'){pauseCoveTV();if($('homeMapDialog').open)$('homeMapDialog').close();}
  activeView=next;
  const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
  if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
@@ -3030,7 +3108,7 @@ $('factoryTab').onclick=()=>switchView('factory');
 /* One home per distinct visited water, independent of the equipped rod. */
 const HOME_KEY='littleFishingCove-homes-v1',HOME_PAGE_SIZE=9;
 const HOME_PLANS=[
- {name:'Wooden Cottage',description:'A little timber cottage with a single cozy room beside the lily pads.',style:'cottage',wall:'#b69267',roof:'#765c42',trim:'#e9d0a1',accent:'#82a77b',floor:'#b79570'},
+ {name:'Wooden Cottage',description:'A little timber cottage with cozy rooms beside the lily pads.',style:'cottage',wall:'#b69267',roof:'#765c42',trim:'#e9d0a1',accent:'#82a77b',floor:'#b79570'},
  {name:'Crystal Cabin',description:'A bright lakeside cabin with crystal-blue windows and a reading loft.',style:'chalet',wall:'#c4e0e3',roof:'#427c9c',trim:'#faf5df',accent:'#70bed5',floor:'#cba77c'},
  {name:'Coral Beach House',description:'A sunny beach house with a striped porch, seashells and ocean views.',style:'beach',wall:'#ffe3d3',roof:'#d98377',trim:'#fff4da',accent:'#ed9885',floor:'#d6ab8a'},
  {name:'Moonflower Villa',description:'A moonlit lavender villa with a flower garden and rounded windows.',style:'villa',wall:'#e4d5ef',roof:'#8170b0',trim:'#fff1ce',accent:'#b799df',floor:'#bfa9ce'},
@@ -3169,13 +3247,29 @@ function drawHomeExterior(c,i){
 /* First-person indoor exploration. Position and heading are real coordinates
    in a small themed room, with collision boundaries shared by the floor map. */
 const HOME_DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
-const HOME_FACING=['window','bookshelf','front door','bed'];
+const HOME_ROOMS={bedroom:{name:'Bedroom',facing:['window','bookshelf','door','bed']},kitchen:{name:'Kitchen',facing:['counter','stove','door','refrigerator']},bathroom:{name:'Bathroom',facing:['sink','bathtub','door','toilet']},living:{name:'Living room',facing:['TV','armchair','door','sofa']}};
+let homeRoomId='bedroom';
+function homeFacing(a){return HOME_ROOMS[a.room.id].facing[a.heading];}
 let homeWalker=null,homeWalkMessage='';
-function indoorLayout(i){
+function indoorLayout(i,id='bedroom'){
  const p=homePlan(i),tier=Math.min(i,10),width=6.8+Math.min(3.8,tier*.48),depth=6.4+Math.min(3.2,tier*.4),height=2.85+Math.min(.85,tier*.085);
- const room={i,width,depth,height,p,colliders:[],objects:[],rug:{x:width*.29,z:depth*.39,w:width*.42,d:depth*.36}};
+ const room={i,id,width,depth,height,p,colliders:[],objects:[],rug:{x:width*.29,z:depth*.39,w:width*.42,d:depth*.36}};
  const add=(type,x,z,w,d)=>{const item={type,x,z,w,d};room.objects.push(item);room.colliders.push(item);};
- // Keep a clear center path from the front door to the window.
+ // Keep a clear center path from the doorway in each room.
+ if(id==='kitchen'){
+  add('fridge',.34,.4,1.08,.93);add('counter',width/2-1.15,.24,2.3,.72);
+  add('stove',width-1.32,.4,.99,.84);add('kitchenTable',.55,depth*.5,1.65,1.08);
+  add('counter',width-.86,depth*.46,.62,1.7);return room;
+ }
+ if(id==='bathroom'){
+  add('vanity',width/2-.76,.26,1.52,.72);add('toilet',.38,1.10,.82,1.15);
+  add('bath',width-1.51,.48,1.15,2.35);add('bathCabinet',.39,depth-1.25,1.02,.57);return room;
+ }
+ if(id==='living'){
+  add('tv',width/2-1.36,.32,2.72,.64);add('sideSofa',.42,1.35,.96,2.45);
+  add('chair',width-1.37,.9,1.05,1.18);add('roundTable',width*.50-.60,depth*.44-.37,1.2,.76);
+  add('bookcase',width-.66,depth*.55,.52,1.5);add('plant',.41,depth-1.08,.42,.42);return room;
+ }
  add('bed',.35,.65,1.47,2.25);
  add('dresser',.35,depth-1.35,1.42,.64);
  add('bookcase',width-.66,depth*.46,.52,1.5);
@@ -3187,11 +3281,11 @@ function indoorLayout(i){
  return room;
 }
 function resetHomeWalk(i){
- const room=indoorLayout(i);
+ const room=indoorLayout(i,homeRoomId);
  homeWalker={i,room,x:room.width/2,z:room.depth-.63,heading:0};
- homeWalkMessage='You stepped inside. Use the arrows to walk and turn.';
+ homeWalkMessage='You entered the '+HOME_ROOMS[homeRoomId].name.toLowerCase()+'. Use the arrows to walk and turn.';
 }
-function ensureHomeWalk(i){if(!homeWalker||homeWalker.i!==i)resetHomeWalk(i);return homeWalker;}
+function ensureHomeWalk(i){if(!homeWalker||homeWalker.i!==i||homeWalker.room.id!==homeRoomId)resetHomeWalk(i);return homeWalker;}
 function indoorPassable(room,x,z){
  const r=.23;if(x<r||x>room.width-r||z<r||z>room.depth-r)return false;
  return !room.colliders.some(b=>x>b.x-r&&x<b.x+b.w+r&&z>b.z-r&&z<b.z+b.d+r);
@@ -3200,7 +3294,7 @@ function homeWalkMove(action){
  if(activeView!=='homes'||homeRoom!=='inside')return;
  const a=ensureHomeWalk(selectedHome);
  if(action==='left'||action==='right'||action==='around'){
-  a.heading=(a.heading+(action==='left'?3:action==='right'?1:2))%4;homeWalkMessage='Now facing the '+HOME_FACING[a.heading]+'.';
+  a.heading=(a.heading+(action==='left'?3:action==='right'?1:2))%4;homeWalkMessage='Now facing the '+homeFacing(a)+'.';
  }else if(action==='forward'||action==='back'){
   const [dx,dz]=HOME_DIRECTIONS[a.heading],dir=action==='back'?-1:1,step=.68,segments=5;let moved=false,blocked=false;
   for(let j=0;j<segments;j++){const x=a.x+dx*dir*step/segments,z=a.z+dz*dir*step/segments;if(!indoorPassable(a.room,x,z)){blocked=true;break;}a.x=x;a.z=z;moved=true;}
@@ -3219,10 +3313,10 @@ function indoorProjector(c,a){
 }
 function drawHomeInterior(c,i){
  const a=ensureHomeWalk(i),room=a.room,{width:w,depth:d,height:h,p}=room,t=themes[i],pr=indoorProjector(c,a),poly=pr.polygon,line=pr.line;
- const outline='#4c5e56',plank='#6658444c';
+ const outline='#4c5e56',plank=room.id==='bathroom'?'#77a4aa65':'#6658444c';
  c.save();c.fillStyle=p.wall;c.fillRect(0,0,900,530);
  const floor=(x,z,ww,dd,y=0)=>[[x,y,z],[x+ww,y,z],[x+ww,y,z+dd],[x,y,z+dd]];
- poly(floor(0,0,w,d),p.floor,null,-.04);poly(floor(0,0,w,d,h),'#fff4dd',null,-.03);
+ poly(floor(0,0,w,d),room.id==='bathroom'?'#c9e5e3':p.floor,null,-.04);poly(floor(0,0,w,d,h),'#fff4dd',null,-.03);
  for(let x=.65;x<w;x+=.65)line([x,.002,0],[x,.002,d],plank,1.6);
  for(let z=.8;z<d;z+=.8)line([0,.003,z],[w,.003,z],plank,1.3);
  // Four walls; each decoration uses the same two-dimensional coordinates on its own wall.
@@ -3232,7 +3326,7 @@ function drawHomeInterior(c,i){
  const rect=(k,u,y,ww,hh,color,stroke=null,offset=.01,shade=0)=>wpoly(k,[[u,y],[u+ww,y],[u+ww,y+hh],[u,y+hh]],color,stroke,shade,offset);
  const circle=(k,u,y,r,color,offset=.017)=>wpoly(k,Array.from({length:20},(_,j)=>[u+Math.cos(j*Math.PI/10)*r,y+Math.sin(j*Math.PI/10)*r]),color,null,0,offset);
  for(let k=0;k<4;k++){
-  rect(k,0,0,span(k),h,p.wall,null,0,k%2?-.08:0);
+  rect(k,0,0,span(k),h,room.id==='bathroom'?'#e4f5f3':p.wall,null,0,k%2?-.08:0);
   rect(k,0,0,span(k),.15,p.trim,outline,.012);
   rect(k,0,h-.12,span(k),.12,p.trim,null,.012);
   if(i===0){for(let y=.36;y<h-.16;y+=.34){const v1=wallPoint(k,0,y,.004),v2=wallPoint(k,span(k),y,.004);line(v1,v2,'#76594355',1.4);}}
@@ -3251,8 +3345,13 @@ function drawHomeInterior(c,i){
   rect(k,u-.075,y-.075,ww+.15,.09,p.trim,outline,.047);
   if(i!==0){rect(k,u-.19,y-.03,.15,hh+.16,p.accent,outline,.05);rect(k,u+ww+.035,y-.03,.15,hh+.16,p.accent,outline,.05);rect(k,u-.22,y+hh+.11,ww+.44,.045,p.roof,null,.055);}
  }
- windowOn(0,w*.5-1.18,1.12,2.36,1.28);
- if(i>=3)windowOn(1,.45,1.28,1.65,1.02);
+ if(room.id==='bathroom'){
+  rect(0,w/2-.65,1.24,1.3,1.13,p.trim,outline,.021);
+  rect(0,w/2-.57,1.32,1.14,.97,'#b6dfe1',null,.03);
+  wpoly(0,[[w/2-.49,1.39],[w/2+.4,2.22],[w/2+.51,2.22],[w/2-.38,1.39]],'#ffffff8c',null,0,.04);
+  windowOn(1,.57,1.55,1.2,.73);
+ }else if(room.id==='living'){windowOn(1,.45,1.28,1.65,1.02);}
+ else{windowOn(0,w*.5-1.18,room.id==='kitchen'?1.36:1.12,2.36,1.08);if(i>=3)windowOn(1,.45,1.28,1.65,1.02);}
  // The entrance is behind the player at the beginning.
  const du=w/2-.46;rect(2,du-.075,.02,1.07,2.18,p.trim,outline,.023);rect(2,du,.02,.92,2.08,p.roof,outline,.03);
  rect(2,du+.1,1.27,.72,.56,t.sky,outline,.04);rect(2,du+.445,1.29,.035,.52,p.trim,null,.045);
@@ -3262,9 +3361,9 @@ function drawHomeInterior(c,i){
  wpoly(3,[[d*.53+.075,1.55],[d*.53+.3,1.95],[d*.53+.52,1.72],[d*.53+.785,1.91],[d*.53+.785,1.55]],p.accent,null,0,.026);
  circle(3,d*.53+.61,1.99,.075,t.sun,.029);
  rect(2,w*.15,1.69,.82,.11,p.roof,outline,.015);for(let j=0;j<3;j++)circle(2,w*.15+.13+j*.27,1.65,.045,p.trim,.04);
- const rug=room.rug;poly(floor(rug.x,rug.z,rug.w,rug.d,.006),p.accent,outline);
+ const rug=room.rug; if(room.id!=='kitchen'&&room.id!=='bathroom'){poly(floor(rug.x,rug.z,rug.w,rug.d,.006),p.accent,outline);
  poly(floor(rug.x+.13,rug.z+.13,rug.w-.26,rug.d-.26,.009),'#f9ead3',null);
- poly(floor(rug.x+.22,rug.z+.22,rug.w-.44,rug.d-.44,.012),p.accent,null,.03);
+ poly(floor(rug.x+.22,rug.z+.22,rug.w-.44,rug.d-.44,.012),p.accent,null,.03);}
  // Build solid furniture. Camera-facing faces are projected and drawn back-to-front.
  const faces=[];
  function face(pts,color,shade=0,stroke=outline){const ds=pts.map(pr.depth);if(Math.max(...ds)<.12)return;faces.push({pts,color,shade,stroke,depth:ds.reduce((x,y)=>x+y,0)/ds.length});}
@@ -3313,6 +3412,42 @@ function drawHomeInterior(c,i){
     for(let j=0;j<5;j++){const zz=z+.14+j*(dd-.28)/5,colors=[p.accent,p.trim,'#85a9aa','#e9b686','#b3bb83'];box(x-.09,zz,.12,.15,yy+.035,.25+(j%3)*.05,colors[j]);}
     box(x-.105,z+.04,.13,dd-.08,yy,.045,p.trim);
    }
+  }else if(type==='fridge'){
+   box(x,z,ww,dd,0,1.93,'#e6f0ec');box(x+.06,z+dd-.012,ww-.12,.035,1.24,.6,'#d3e7e7');
+   box(x+.06,z+dd-.012,ww-.12,.035,.08,1.10,'#eaf5ef');box(x+ww-.22,z+dd,.08,.08,1.33,.3,p.roof);box(x+ww-.22,z+dd,.08,.08,.79,.31,p.roof);
+  }else if(type==='counter'||type==='vanity'||type==='bathCabinet'){
+   box(x,z,ww,dd,.08,.76,p.wall);box(x-.025,z-.025,ww+.05,dd+.05,.84,.09,p.trim);
+   const num=ww>1.4?2:1;for(let j=0;j<num;j++){const sw=ww/num;box(x+j*sw+.06,z+dd-.025,sw-.12,.035,.16,.6,p.accent);
+    box(x+(j+.5)*sw-.06,z+dd+.012,.12,.065,.55,.045,p.roof);}
+   if(type==='vanity'||type==='counter'&&ww>1.5){
+    box(x+ww*.23,z+dd*.22,ww*.54,dd*.57,.93,.025,'#729aa1');box(x+ww*.30,z+dd*.27,ww*.40,dd*.44,.955,.022,'#b3e0e2');
+    box(x+ww*.47,z+.12,.08,.085,.93,.23,'#e0edf1');box(x+ww*.47,z+.12,.08,.24,1.14,.06,'#e0edf1');
+   }
+  }else if(type==='stove'){
+   box(x,z,ww,dd,.03,.87,'#ebeeeb');box(x,z,ww,dd,.90,.075,'#5d6869');
+   for(let j=0;j<4;j++)box(x+.14+(j%2)*ww*.46,z+.13+Math.floor(j/2)*dd*.45,.22,.22,.975,.028,'#a4b9b6');
+   box(x+.1,z+dd-.015,ww-.2,.045,.19,.48,'#3d5660');box(x+.20,z+dd+.04,ww-.4,.05,.65,.065,'#e4e8e3');
+  }else if(type==='kitchenTable'){
+   legs(x,z,ww,dd,.70,p.roof);box(x,z,ww,dd,.70,.12,p.trim);
+   box(x+.23,z+.22,.36,.25,.82,.075,p.accent);box(x+ww-.47,z+.24,.27,.28,.82,.09,'#aed69d');
+  }else if(type==='bath'){
+   box(x,z,ww,dd,.02,.55,'#f1fffc');box(x+.11,z+.14,ww-.22,dd-.28,.57,.035,'#94cad1');
+   box(x,z,ww,.12,.57,.10,'#fcfff9');box(x,z+dd-.12,ww,.12,.57,.10,'#fcfff9');
+   box(x,z+.12,.12,dd-.24,.57,.10,'#fcfff9');box(x+ww-.12,z+.12,.12,dd-.24,.57,.10,'#fcfff9');
+   box(x+ww*.48,z+.11,.08,.08,.67,.24,'#d1e6e9');box(x+ww*.48,z+.11,.08,.24,.86,.07,'#d1e6e9');
+  }else if(type==='toilet'){
+   box(x+.2,z+.28,ww-.4,dd-.45,.02,.4,'#f7fffc');box(x+.06,z+.37,ww-.12,dd-.39,.42,.23,'#ebfcfa');
+   box(x+.13,z+.48,ww-.26,dd-.64,.65,.025,'#a6cbd3');box(x+.065,z+.07,ww-.13,.34,.28,.77,'#f2fffe');
+   box(x+.1,z+.05,ww-.20,.38,1.05,.075,'#e8eeee');
+  }else if(type==='tv'){
+   box(x,z,ww,dd,0,.61,p.roof);box(x+.15,z+dd-.02,ww-.3,.04,.12,.31,p.accent);
+   box(x+ww*.45,z+.23,ww*.1,.28,.61,.23,'#3d4b50');box(x+.14,z+.22,ww-.28,.12,.83,1.13,'#32474d');
+   box(x+.21,z+.335,ww-.42,.025,.90,.99,'#658b99');
+   box(x+ww*.48,z+.345,ww*.04,.025,.855,.03,'#c9e4df');
+  }else if(type==='sideSofa'){
+   legs(x,z,ww,dd,.14,p.roof);box(x,z,ww,dd,.14,.34,p.accent);
+   box(x+.12,z+.16,ww-.25,dd-.32,.48,.12,p.trim);box(x,z,.17,dd,.48,.63,p.accent);
+   for(const zz of [z,z+dd-.18])box(x+.12,zz,ww-.12,.18,.48,.28,p.accent);
   }else if(type==='plant'){
    box(x,z,ww,dd,0,.37,p.roof);box(x-.03,z-.03,ww+.06,dd+.06,.34,.08,p.trim);
    box(x+ww*.44,z+dd*.44,.08,.08,.42,.52,'#5e946a');
@@ -3323,11 +3458,13 @@ function drawHomeInterior(c,i){
  faces.sort((a,b)=>b.depth-a.depth).forEach(f=>poly(f.pts,f.color,f.stroke,f.shade));
  c.restore();
 }
-function drawHomeWalkMap(a){
- const canvas=$('homeWalkMap'),c=canvas.getContext('2d'),{width:w,depth:d,p,colliders}=a.room,m=15,s=Math.min((canvas.width-m*2)/w,(canvas.height-m*2)/d),ox=(canvas.width-w*s)/2,oy=(canvas.height-d*s)/2;
+function drawHomeWalkMap(a,canvas=$('homeWalkMap'),labels=false){
+ const c=canvas.getContext('2d'),{width:w,depth:d,p,colliders}=a.room,m=15,s=Math.min((canvas.width-m*2)/w,(canvas.height-m*2)/d),ox=(canvas.width-w*s)/2,oy=(canvas.height-d*s)/2;
  c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle='#f9fdf5';c.fillRect(0,0,canvas.width,canvas.height);
  c.fillStyle=p.floor;c.fillRect(ox,oy,w*s,d*s);c.strokeStyle='#506c60';c.lineWidth=4;c.strokeRect(ox,oy,w*s,d*s);
- for(const b of colliders){c.fillStyle=b.type==='bed'||b.type==='chair'||b.type==='sofa'?p.accent:p.roof;c.fillRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);c.strokeStyle='#42635877';c.lineWidth=1.2;c.strokeRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);}
+ for(const b of colliders){c.fillStyle=b.type==='bed'||b.type==='chair'||b.type==='sofa'?p.accent:p.roof;c.fillRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);c.strokeStyle='#42635877';c.lineWidth=1.2;c.strokeRect(ox+b.x*s,oy+b.z*s,b.w*s,b.d*s);
+ if(labels){const names={bed:'Bed',dresser:'Dresser',bookcase:'Books',chair:'Chair',table:'Table',plant:'Plant',sofa:'Sofa',sideSofa:'Sofa',roundTable:'Table',fridge:'Fridge',counter:'Counter',stove:'Stove',kitchenTable:'Table',vanity:'Sink',bath:'Bath',toilet:'Toilet',bathCabinet:'Cabinet',tv:'TV'};c.font='bold 12px system-ui';c.fillStyle='#23473c';c.textAlign='center';c.strokeStyle='#fff9ed';c.lineWidth=3;c.lineJoin='round';c.strokeText(names[b.type]||b.type,ox+(b.x+b.w/2)*s,oy+(b.z+b.d/2)*s+4);c.fillText(names[b.type]||b.type,ox+(b.x+b.w/2)*s,oy+(b.z+b.d/2)*s+4);}
+ }
  c.fillStyle='#b9e6ee';c.fillRect(ox+(w/2-1.18)*s,oy-3,2.36*s,7);
  c.fillStyle=p.trim;c.fillRect(ox+(w/2-.46)*s,oy+d*s-4,.92*s,8);
  const [dx,dz]=HOME_DIRECTIONS[a.heading],x=ox+a.x*s,y=oy+a.z*s;
@@ -3335,13 +3472,13 @@ function drawHomeWalkMap(a){
 }
 function renderHomeWalkScene(){
  if(homeRoom!=='inside')return;const a=ensureHomeWalk(selectedHome);
- paintHome($('homeScene'),selectedHome,'inside');drawHomeWalkMap(a);
- $('homeFacing').textContent='Facing '+HOME_FACING[a.heading];$('homeWalkStatus').textContent=homeWalkMessage;
- $('homeScene').setAttribute('aria-label','Inside '+homePlan(selectedHome).name+', facing the '+HOME_FACING[a.heading]);
+ paintHome($('homeScene'),selectedHome,'inside');drawHomeWalkMap(a);if($('homeMapDialog').open)drawHomeWalkMap(a,$('homeMapLarge'),true);
+ $('homeFacing').textContent='Facing '+homeFacing(a);$('homeWalkStatus').textContent=homeWalkMessage;
+ $('homeScene').setAttribute('aria-label','Inside '+homePlan(selectedHome).name+' '+HOME_ROOMS[homeRoomId].name+', facing the '+homeFacing(a));
 }
 document.querySelectorAll('[data-home-move]').forEach(b=>b.addEventListener('click',()=>homeWalkMove(b.dataset.homeMove)));
 document.addEventListener('keydown',e=>{
- if(activeView!=='homes'||homeRoom!=='inside'||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ if(activeView!=='homes'||homeRoom!=='inside'||$('homeMapDialog').open||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
  const move={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'forward',ArrowDown:'back'}[e.key];if(!move)return;
  e.preventDefault();homeWalkMove(move);
 });
@@ -3360,7 +3497,7 @@ function renderHomes(){
  const n=visitedHomes.size,p=homePlan(selectedHome),w=WATERS[selectedHome];
  $('housesOwned').textContent=n+(n===1?' house unlocked':' houses unlocked');
  $('homeTitle').textContent=p.name;$('homeWater').textContent=w.icon+' '+w.name;$('homeDescription').textContent=p.description;
- $('homeWalkControls').hidden=homeRoom!=='inside';if(homeRoom==='inside'){renderHomeWalkScene();}else{$('homeScene').setAttribute('aria-label','Outside '+p.name+' at '+w.name);paintHome($('homeScene'),selectedHome,'outside');}
+ $('homeWalkControls').hidden=homeRoom!=='inside';$('homeRoomBar').hidden=homeRoom!=='inside';syncHomeActivities();if(homeRoom==='inside'){renderHomeWalkScene();}else{$('homeScene').setAttribute('aria-label','Outside '+p.name+' at '+w.name);paintHome($('homeScene'),selectedHome,'outside');}
  for(const [id,room] of [['homeOutside','outside'],['homeInside','inside']]){const b=$(id),on=homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeFishHere').textContent='🎣 Fish at '+w.name;
  const next=WATERS.findIndex((_,i)=>!visitedHomes.has(i));$('homeNext').textContent=next>=0?'Next: '+(waterUnlocked(next)?'Visit ':'Discover ')+WATERS[next].name:'Explore more waters to find more houses';
@@ -3377,12 +3514,118 @@ function renderHomes(){
  }));
 }
 $('homeOutside').onclick=()=>{homeRoom='outside';renderHomes();};
-$('homeInside').onclick=()=>{if(homeRoom!=='inside')resetHomeWalk(selectedHome);homeRoom='inside';renderHomes();};
+$('homeInside').onclick=()=>{if(homeRoom!=='inside'){homeRoomId='bedroom';resetHomeWalk(selectedHome);}homeRoom='inside';renderHomes();};
 $('homeEarlier').onclick=()=>{homePage=Math.max(0,homePage-1);renderHomes();};
 $('homeMore').onclick=()=>{homePage++;renderHomes();};
 $('homeFishHere').onclick=()=>{switchView('fishing');selectZone(selectedHome);};
 $('homesTab').onclick=()=>{ $('homeUnlockNotice').hidden=true;switchView('homes'); };
 $('homeUnlockNotice').onclick=()=>{$('homeUnlockNotice').hidden=true;switchView('homes');};
+
+const HOME_RECIPES=[
+ {name:'Pancakes',emoji:'🥞',items:['🥣 Flour','🥚 Egg','🥛 Milk'],steps:['Mix batter','Cook pancakes']},
+ {name:'Grilled cheese',emoji:'🥪',items:['🍞 Bread','🧀 Cheese','🧈 Butter'],steps:['Assemble sandwich','Grill sandwich']},
+ {name:'Fruit salad',emoji:'🍓',items:['🍓 Strawberry','🍌 Banana','🍇 Grapes','🍎 Apple'],steps:['Chop fruit','Toss salad']},
+ {name:'Veggie soup',emoji:'🍲',items:['🥕 Carrot','🥔 Potato','🌽 Corn','🥣 Broth'],steps:['Chop vegetables','Simmer soup']}
+];
+const kitchenStates=new Map(),brushStates=new Map();
+function kitchenState(){if(!kitchenStates.has(selectedHome))kitchenStates.set(selectedHome,{recipe:-1,added:new Set(),stage:0});return kitchenStates.get(selectedHome);}
+function brushState(){if(!brushStates.has(selectedHome))brushStates.set(selectedHome,{pasted:false,clean:new Set(),rinsed:false,point:null});return brushStates.get(selectedHome);}
+function activityButton(text,active,click){const b=document.createElement('button');b.type='button';b.textContent=text;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.onclick=click;return b;}
+function drawKitchen(){
+ const c=$('homeFoodCanvas').getContext('2d'),s=kitchenState(),r=HOME_RECIPES[s.recipe];
+ c.fillStyle='#f6e8d5';c.fillRect(0,0,600,340);c.fillStyle='#dcbd99';c.fillRect(0,66,600,274);
+ for(let y=80;y<340;y+=48){c.strokeStyle='#b58b6338';c.beginPath();c.moveTo(0,y);c.lineTo(600,y);c.stroke();}
+ houseRect(c,76,79,448,240,'#f9f4df','#d5bf92',22);
+ ellipse(c,300,197,184,102,'#cab99c');ellipse(c,300,186,180,101,'#fdfefd');ellipse(c,300,186,152,79,'#e9f4f4');
+ c.textAlign='center';c.textBaseline='middle';
+ if(r&&s.stage===2){c.font='110px sans-serif';c.fillText(r.emoji,300,183);c.font='bold 18px system-ui';c.fillStyle='#28564c';c.fillText(r.name+' is ready!',300,289);}
+ else if(r&&s.stage===1){c.font='92px sans-serif';c.fillText(s.recipe===2?'🥗':s.recipe===3?'🍲':s.recipe===0?'🥣':'🥪',300,180);}
+ else if(r){c.font='60px sans-serif';[...s.added].sort((a,b)=>a-b).forEach((n,i)=>c.fillText(r.items[n].split(' ')[0],230+(i%2)*140,147+Math.floor(i/2)*75));}
+ c.font='bold 22px system-ui';c.fillStyle='#624b38';c.fillText(r?r.name:'Your cooking board',300,35);
+}
+function renderKitchen(){
+ const s=kitchenState(),r=HOME_RECIPES[s.recipe];
+ $('homeRecipes').replaceChildren(...HOME_RECIPES.map((v,i)=>activityButton(v.emoji+' '+v.name,i===s.recipe,()=>{kitchenStates.set(selectedHome,{recipe:i,added:new Set(),stage:0});renderKitchen();})));
+ $('homeIngredients').replaceChildren(...(r?r.items.map((v,i)=>{const b=activityButton(v,s.added.has(i),()=>{s.added.add(i);renderKitchen();});b.disabled=s.added.has(i)||s.stage>0;return b;}):[]));
+ $('homeRecipePrompt').textContent=!r?'Pick something to make.':s.stage===2?'Your meal is ready!':s.stage===1?'Now '+r.steps[1].toLowerCase()+'.':'Add '+r.items.length+' ingredients ('+s.added.size+'/'+r.items.length+').';
+ $('homeCookStep').textContent=!r?'Choose a recipe':s.stage===2?'Ready!':r.steps[s.stage];
+ $('homeCookStep').disabled=!r||s.stage===2||s.added.size!==r.items.length;
+ $('homeCookStatus').textContent=!r?'':s.stage===2?'Delicious! You made '+r.name.toLowerCase()+'.':s.stage===1?'Prepared! Time for the last step.':'Tap the ingredients to put them on the board.';
+ drawKitchen();
+}
+$('homeCookStep').onclick=()=>{const s=kitchenState(),r=HOME_RECIPES[s.recipe];if(r&&s.added.size===r.items.length&&s.stage<2){s.stage++;renderKitchen();}};
+$('homeCookReset').onclick=()=>{kitchenStates.delete(selectedHome);renderKitchen();};
+const HOME_TEETH=Array.from({length:12},(_,i)=>({x:118.5+(i%6)*62,y:i<6?104:175,w:53,h:65}));
+function drawHomeTeeth(){
+ const c=$('homeTeethCanvas').getContext('2d'),s=brushState();
+ c.fillStyle='#e0f4f2';c.fillRect(0,0,600,340);
+ ellipse(c,300,169,226,133,'#e98291');ellipse(c,300,169,212,115,'#6f3946');
+ ellipse(c,300,223,126,42,'#dd7588');
+ HOME_TEETH.forEach((t,i)=>{houseRect(c,t.x,t.y,t.w,t.h,s.clean.has(i)?'#fffef9':'#f5da8d','#a97a75',15);if(!s.clean.has(i)){ellipse(c,t.x+17,t.y+32,8,5,'#dbac59');ellipse(c,t.x+35,t.y+47,6,4,'#dcac58');}});
+ if(s.pasted&&!s.rinsed&&s.point){const {x,y}=s.point;c.save();c.translate(x,y);c.rotate(-.37);houseRect(c,-18,-9,149,16,'#65a9ce','#397c9c',8);houseRect(c,-27,-12,52,25,'#ecf8ff','#6ba8b6',6);for(let i=0;i<6;i++)ellipse(c,-20+i*7,-12,5,8,'#ffffff');c.restore();}
+ if(s.rinsed){c.font='32px sans-serif';for(const [x,y] of [[115,82],[468,78],[70,195],[517,197],[305,268]])c.fillText('✨',x,y);}
+}
+function renderBrush(){
+ const s=brushState();$('homeBrushProgress').value=s.clean.size;$('homeToothpaste').disabled=s.pasted;$('homeBrushNext').disabled=!s.pasted||s.clean.size===12;$('homeRinse').disabled=s.clean.size!==12||s.rinsed;
+ $('homeBrushStatus').textContent=s.rinsed?'All clean and sparkly!':!s.pasted?'Put toothpaste on the toothbrush to begin.':s.clean.size===12?'All 12 teeth are brushed. Tap Rinse!':'Brush each tooth by tapping or dragging across it. '+s.clean.size+' of 12 clean.';
+ drawHomeTeeth();
+}
+$('homeToothpaste').onclick=()=>{brushState().pasted=true;renderBrush();};
+function cleanHomeTooth(i){const s=brushState();if(!s.pasted||s.rinsed||i<0||i>=12)return;const t=HOME_TEETH[i];s.clean.add(i);s.point={x:t.x+t.w/2,y:t.y+t.h/2};renderBrush();}
+$('homeBrushNext').onclick=()=>cleanHomeTooth(HOME_TEETH.findIndex((_,i)=>!brushState().clean.has(i)));
+$('homeRinse').onclick=()=>{const s=brushState();if(s.clean.size===12){s.rinsed=true;s.point=null;renderBrush();}};
+$('homeBrushReset').onclick=()=>{brushStates.delete(selectedHome);renderBrush();};
+let brushingPointer=null;
+function homeBrushPointer(e){const canvas=$('homeTeethCanvas'),r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;const i=HOME_TEETH.findIndex(t=>x>=t.x&&x<=t.x+t.w&&y>=t.y&&y<=t.y+t.h);if(i>=0)cleanHomeTooth(i);}
+$('homeTeethCanvas').onpointerdown=e=>{if(!brushState().pasted)return;brushingPointer=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);homeBrushPointer(e);};
+$('homeTeethCanvas').onpointermove=e=>{if(brushingPointer===e.pointerId)homeBrushPointer(e);};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('homeTeethCanvas').addEventListener(event,()=>{brushingPointer=null;});
+const HOME_SHOWS=[{title:'🐠 Underwater friends',seconds:20},{title:'🐸 Frogs at the pond',seconds:18},{title:'⛵ Sunset sailing',seconds:22}];
+const coveTV={index:0,time:0,playing:false,last:null,raf:null};
+function drawCoveTVFrame(){
+ const c=$('homeTVCanvas').getContext('2d'),t=coveTV.time;
+ const gradient=(a,b)=>{const g=c.createLinearGradient(0,0,0,340);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,600,340);};
+ if(coveTV.index===0){
+  gradient('#66dce4','#1a679c');ellipse(c,300,345,340,45,'#f1d6a0');
+  for(let j=0;j<7;j++){const x=j*97+15;c.strokeStyle=j%2?'#88d19f':'#8ad6bc';c.lineWidth=8;c.beginPath();c.moveTo(x,340);c.quadraticCurveTo(x+Math.sin(t+j)*26,265,x+Math.cos(t+j)*18,235);c.stroke();}
+  const colors=['#ffb151','#f8e38d','#cbb4f7','#fd8c99'];
+  for(let j=0;j<4;j++){const x=((t*(33+j*4)+j*162+90)%720)-60,y=73+j*50+Math.sin(t*2+j)*10;path(c,[[x-21,y],[x-49,y-18],[x-49,y+18]],colors[j]);ellipse(c,x,y,29,17,colors[j]);ellipse(c,x+19,y-4,5,5,'#fff');ellipse(c,x+21,y-4,2.5,2.5,'#25495a');}
+  for(let j=0;j<12;j++){const y=330-((t*(12+j%3*4)+j*49)%354);c.strokeStyle='#e2ffffab';c.lineWidth=2;c.beginPath();c.arc((j*83)%600,y,5+j%4,0,Math.PI*2);c.stroke();}
+ }else if(coveTV.index===1){
+  gradient('#e4f4cf','#7ac9c5');ellipse(c,300,306,365,160,'#76b9ab');for(let j=0;j<5;j++){const x=65+j*116;ellipse(c,x,248+(j%2)*30,50,15,'#50895a');}
+  const x=72+((t*38)%456),y=216-Math.abs(Math.sin(t*3.3))*69;ellipse(c,x,y,33,22,'#70b94c');ellipse(c,x-17,y-17,13,13,'#91c765');ellipse(c,x+17,y-17,13,13,'#91c765');ellipse(c,x-17,y-18,7,7,'#fff');ellipse(c,x+17,y-18,7,7,'#fff');ellipse(c,x-15,y-18,3,3,'#163e31');ellipse(c,x+19,y-18,3,3,'#163e31');c.strokeStyle='#275b37';c.lineWidth=2;c.beginPath();c.arc(x,y+1,13,.15,Math.PI-.15);c.stroke();for(let i=0;i<6;i++)ellipse(c,50+i*105,116+Math.sin(t+i)*12,8,4,'#e0f9d2');
+ }else{
+  gradient('#f9c1a8','#ffe6b1');ellipse(c,430,109,51,51,'#ffdb77');c.fillStyle='#8caec7';c.fillRect(0,190,600,150);for(let j=0;j<7;j++){c.strokeStyle='#e8f0ff99';c.lineWidth=2;c.beginPath();for(let x=0;x<=600;x+=12){const y=202+j*20+Math.sin(x/39+t*2+j)*4;x===0?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();}
+  const x=90+(t/22)*420,y=219+Math.sin(t*2)*5;path(c,[[x-53,y],[x+50,y],[x+28,y+26],[x-32,y+26]],'#945e44');c.fillStyle='#6b4d3b';c.fillRect(x-3,y-97,6,97);path(c,[[x-5,y-91],[x-50,y-8],[x-5,y-8]],'#fff9e7');path(c,[[x+4,y-79],[x+48,y-8],[x+4,y-8]],'#f1a28e');
+ }
+}
+function tvClock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
+function updateCoveTV(){const show=HOME_SHOWS[coveTV.index];$('homeTVTitle').textContent=show.title;$('homeTVSeek').max=show.seconds;$('homeTVSeek').value=coveTV.time;$('homeTVTime').textContent=tvClock(coveTV.time)+' / '+tvClock(show.seconds);$('homeTVPlay').textContent=coveTV.playing?'⏸ Pause':'▶ Play';drawCoveTVFrame();}
+function renderCoveTV(){$('homeTVShows').replaceChildren(...HOME_SHOWS.map((v,i)=>activityButton(v.title+' · '+tvClock(v.seconds),i===coveTV.index,()=>selectCoveShow(i))));updateCoveTV();}
+function pauseCoveTV(){if(coveTV.raf!==null)cancelAnimationFrame(coveTV.raf);coveTV.raf=null;coveTV.last=null;coveTV.playing=false;$('homeTVPlay').textContent='▶ Play';}
+function coveTVTick(now){if(!coveTV.playing)return;if(coveTV.last!==null)coveTV.time=Math.min(HOME_SHOWS[coveTV.index].seconds,coveTV.time+(now-coveTV.last)/1000);coveTV.last=now;if(coveTV.time>=HOME_SHOWS[coveTV.index].seconds){pauseCoveTV();updateCoveTV();return;}updateCoveTV();coveTV.raf=requestAnimationFrame(coveTVTick);}
+function playCoveTV(){if(coveTV.playing)return;if(coveTV.time>=HOME_SHOWS[coveTV.index].seconds)coveTV.time=0;coveTV.playing=true;coveTV.last=null;updateCoveTV();coveTV.raf=requestAnimationFrame(coveTVTick);}
+function selectCoveShow(i){pauseCoveTV();coveTV.index=i;coveTV.time=0;renderCoveTV();}
+$('homeTVPlay').onclick=()=>{if(coveTV.playing)pauseCoveTV();else playCoveTV();};
+$('homeTVSeek').oninput=()=>{coveTV.time=Number($('homeTVSeek').value);updateCoveTV();};
+$('homeTVReplay').onclick=()=>{pauseCoveTV();coveTV.time=0;playCoveTV();};
+$('homeTVNext').onclick=()=>{selectCoveShow((coveTV.index+1)%HOME_SHOWS.length);playCoveTV();};
+function syncHomeActivities(){
+ const inside=activeView==='homes'&&homeRoom==='inside',room=inside?homeRoomId:null;
+ if(room!=='living')pauseCoveTV();
+ for(const b of document.querySelectorAll('[data-home-room]')){const on=b.dataset.homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ $('homeMapRoomLabel').textContent=HOME_ROOMS[homeRoomId].name+' floor map';
+ const panels={kitchen:['homeKitchenActivity','🍳 Cook food'],bathroom:['homeBathActivity','🪥 Brush teeth'],living:['homeTVActivity','📺 Watch TV']};
+ for(const [id,[panel]] of Object.entries(panels))$(panel).hidden=room!==id;
+ $('homeActivities').hidden=!panels[room];$('homeActivityJump').hidden=!panels[room];
+ if(panels[room])$('homeActivityJump').textContent=panels[room][1];
+ if(room==='kitchen')renderKitchen();if(room==='bathroom')renderBrush();if(room==='living')renderCoveTV();
+}
+function chooseIndoorRoom(id){if(activeView!=='homes'||homeRoom!=='inside'||!HOME_ROOMS[id])return;if(homeRoomId!==id){homeRoomId=id;resetHomeWalk(selectedHome);}if($('homeMapDialog').open)$('homeMapDialog').close();renderHomes();}
+document.querySelectorAll('[data-home-room]').forEach(b=>b.onclick=()=>chooseIndoorRoom(b.dataset.homeRoom));
+$('homeMapOpen').onclick=()=>{if(homeRoom!=='inside')return;const dialog=$('homeMapDialog');if(!dialog.open)dialog.showModal();drawHomeWalkMap(ensureHomeWalk(selectedHome),$('homeMapLarge'),true);};
+$('homeMapClose').onclick=()=>$('homeMapDialog').close();
+$('homeActivityJump').onclick=()=>$('homeActivities').scrollIntoView({behavior:'smooth',block:'start'});
 
 initHomes();
 initFisherWardrobe();
