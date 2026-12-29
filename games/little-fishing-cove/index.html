@@ -287,6 +287,37 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .bobber-pickers label{display:grid;gap:4px;color:#305c50;font-weight:750;font-size:.9rem}
 .bobber-pickers input[type=color]{display:block;width:100%;min-width:0;height:44px;border:1px solid #aacfc4;background:white;padding:3px;border-radius:9px;cursor:pointer}
 @media(max-width:400px){.bobber-editor{grid-template-columns:64px minmax(0,1fr);gap:8px;padding:8px}.bobber-editor canvas{width:64px;height:64px}}
+/* Waters unlock a collection of homes, with individual exteriors and rooms. */
+.viewbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:620px){.viewbar{grid-template-columns:repeat(3,minmax(0,1fr))}.viewbar #factoryTab{grid-column:auto}}
+.home-tab-count{display:block;font-size:.74rem;font-weight:650;opacity:.86;margin-top:3px}
+.home-unlock-notice{width:100%;margin:3px 0 10px;padding:9px 12px;background:#fff2cb;border:1px solid #e7c476;color:#6c5027;font-weight:800;border-radius:11px;text-align:left;min-height:44px}
+.home-unlock-notice[hidden]{display:none}
+.home-page{color:#254f49}.home-page h2,.home-page h3{margin:0}.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:5px 0 13px}
+.home-head p{margin:4px 0 0;color:#537977;font-size:.93rem}.home-count{background:#deefe1;border:1px solid #c6dec9;border-radius:99px;padding:8px 12px;font-weight:800;font-size:.88rem}
+.home-preview{border:1px solid #c4dbcd;background:#f8fcf5;border-radius:19px;overflow:hidden;box-shadow:0 4px 0 #d2e3d6}
+.home-showcase{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(218px,.8fr);gap:0;align-items:stretch}
+.home-stage{min-width:0;display:flex;align-items:center;background:#dceee8}
+.home-stage canvas{width:100%;height:auto;aspect-ratio:900/530;touch-action:manipulation;display:block}
+.home-details{background:#f8fcf5;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:11px;min-width:0}
+.home-details h3{font-size:clamp(1.3rem,2.5vw,1.75rem);line-height:1.15;color:#28534a;overflow-wrap:anywhere}
+.home-water{font-size:.94rem;font-weight:800;color:#50786b}.home-description{font-size:.94rem;line-height:1.4;margin:0;color:#537268}
+.home-room-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.home-room-tabs button,.home-fish-btn,.home-pager button{min-height:44px;border:2px solid #c8dfcd;background:#edf5ee;border-radius:11px;padding:8px 9px;font-weight:800;color:#386458}
+.home-room-tabs button.active{background:#225a59;color:white;border-color:#225a59}
+.home-fish-btn{background:#225a59;color:white;border-color:#225a59;text-align:center}
+.home-collection-head{display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+.home-collection-head small{color:#52736a;font-weight:700}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-card{display:block;background:white;border:2px solid #c8ddce;border-radius:14px;overflow:hidden;text-align:left;padding:0;color:#31594f;min-width:0}
+.home-card canvas{width:100%;height:auto;aspect-ratio:900/530;touch-action:manipulation;background:#dceeed}
+.home-card.active{border-color:#2c8275;box-shadow:0 0 0 2px #9dd2be}
+.home-card:disabled{opacity:1;cursor:default;background:#f0f2ed;color:#6f7e73;border-color:#d8dfd7}.home-card:disabled canvas{filter:grayscale(.9) saturate(.45);opacity:.57}
+.home-card-copy{padding:10px 11px;display:grid;gap:3px}.home-card-copy strong{font-size:1rem;line-height:1.15;overflow-wrap:anywhere}.home-card-copy small{font-size:.8rem;color:#5b7569;line-height:1.25;overflow-wrap:anywhere}
+.home-pager{display:flex;gap:9px;align-items:center;justify-content:center;margin-top:12px;font-size:.85rem;font-weight:750}
+.home-pager[hidden]{display:none}
+@media(max-width:700px){.home-showcase{grid-template-columns:1fr}.home-details{padding:13px;gap:8px}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-card-copy{padding:9px 8px}.home-card-copy strong{font-size:.9rem}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -296,9 +327,10 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 <button type="button" class="arcade-example-open" data-example="little-fishing-cove" aria-haspopup="dialog" aria-controls="arcade-example-dialog">💡 Example</button>
 <main>
 <header><div class="mark">🎣</div><div><h1>Little Fishing Cove</h1><p>A little adventure under the water.</p></div><div class="stats"><div class="stat">🐟 <span id="total">0</span> caught</div><div class="stat">📖 <span id="unique">0</span>/<span id="fishTotal">12</span> discovered</div></div></header>
-<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button><div class="chest-counter" role="status" aria-atomic="true"><strong id="chestTotal">🎁 0 chests</strong><small id="chestNextProgress">0/3 to next water</small></div></div>
+<div class="viewbar" aria-label="Game area"><button id="fishingTab" class="active" aria-pressed="true">🎣 Fishing</button><button id="restaurantTab" aria-pressed="false">🍽️ Fish restaurant</button><button id="rodsTab" aria-pressed="false">🎣 My rods<small class="rod-tab-name" id="rodTabName">Bamboo Rod</small></button><button type="button" id="factoryTab" aria-pressed="false">🐚 Clam factory</button><div class="chest-counter" role="status" aria-atomic="true"><strong id="chestTotal">🎁 0 chests</strong><small id="chestNextProgress">0/3 to next water</small></div><button type="button" id="homesTab" aria-pressed="false">🏡 My houses<small class="home-tab-count" id="homeTabCount">1 house</small></button></div>
 <div id="fishingView" class="view-panel">
 <div class="modebar" aria-label="Who fishes?"><button id="humanMode" class="active" aria-pressed="true">🎣 I fish</button><button id="computerMode" aria-pressed="false">🤖 Computer fishes<small>Your assistant</small></button><button id="aiFishMode" aria-pressed="false">🐟 Computer moves fish</button><button id="friendMode" aria-pressed="false">👫 Play with a friend</button></div><div class="friendbar" id="friendBar" hidden><div class="friend-role"><strong>🎣 Player 1 · Fishing</strong>Move the bait and catch fish.<br>Caught: <span id="friendCaught">0</span></div><div class="friend-role second"><strong>🐟 Player 2 · Fish</strong>Drag fish away from the hook.<br>Escapes: <span id="friendEscapes">0</span></div></div><div class="difficultybar" id="difficultyBar" hidden><strong>Difficulty</strong><div class="level-buttons" role="group" aria-label="Difficulty level"><button type="button" data-level="easy" aria-pressed="false">Easy</button><button type="button" data-level="medium" class="active" aria-pressed="true">Medium</button><button type="button" data-level="hard" aria-pressed="false">Hard</button></div><span class="difficulty-note" id="difficultyNote"></span></div><nav class="locations water-picker" id="waterLocations" aria-label="Fishing areas"><button data-zone="0" class="active" aria-pressed="true">🌿 Lily Pond</button><button data-zone="1" aria-pressed="false">🌊 Crystal Lake</button><button data-zone="2" aria-pressed="false">🐚 Coral Bay</button></nav><div class="locations water-tools" role="group" aria-label="Customize fishing gear"><button type="button" class="decorate-button" id="fishingDecorateButton">✨ Decorate my fishing rod</button><button type="button" id="customizeFisher" aria-haspopup="dialog">👕 Customize my fisher</button></div>
+<button id="homeUnlockNotice" class="home-unlock-notice" type="button" hidden></button>
 <section class="world-explore" aria-label="Fishing adventure map">
  <button type="button" class="world-toggle" id="worldToggle" aria-expanded="false" aria-controls="worldMap"><span>🗺️ Explore more waters<small id="worldNext">Find treasure chests to unlock new places!</small></span><b id="worldCount">3 places open ▾</b></button>
  <div class="world-map" id="worldMap" hidden>
@@ -454,6 +486,25 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
  <div class="factory-panel" id="factoryTravel" hidden>
   <div class="factory-travel-layout"><div class="factory-stage"><h3>Choose a car</h3><div class="factory-cars" role="group" aria-label="Choose your car"><button type="button" data-car="0" class="active" aria-pressed="true">🚙 Blue</button><button type="button" data-car="1" aria-pressed="false">🚗 Coral</button><button type="button" data-car="2" aria-pressed="false">🚕 Yellow</button></div><canvas id="factoryTravelCanvas" width="520" height="275" aria-label="Your car on the road from the factory"></canvas><p id="factoryTravelStatus" class="factory-status" role="status"></p></div><div><h3>Where shall we go?</h3><p>Choose any fishing place you've unlocked.</p><div class="factory-destinations" id="factoryDestinations"></div></div></div>
  </div>
+</section>
+
+<section id="homesView" class="view-panel home-page" aria-label="My houses" hidden>
+ <div class="home-head"><div><h2>My houses</h2><p>Visit a new fishing place to unlock its house.</p></div><span id="housesOwned" class="home-count">1 house unlocked</span></div>
+ <div class="home-preview">
+  <div class="home-showcase">
+   <div class="home-stage"><canvas id="homeScene" width="900" height="530" aria-label="Your wooden cottage"></canvas></div>
+   <div class="home-details">
+    <div id="homeWater" class="home-water">🌿 Lily Pond</div>
+    <h3 id="homeTitle">Wooden Cottage</h3>
+    <p id="homeDescription" class="home-description">A small wooden cottage beside the pond.</p>
+    <div class="home-room-tabs" role="group" aria-label="Visit your house"><button id="homeOutside" class="active" type="button" aria-pressed="true">🌳 Outside</button><button id="homeInside" type="button" aria-pressed="false">🛋️ Go inside</button></div>
+    <button id="homeFishHere" class="home-fish-btn" type="button">🎣 Fish at Lily Pond</button>
+   </div>
+  </div>
+ </div>
+ <div class="home-collection-head"><h3>House collection</h3><small id="homeNext">Next: Visit Crystal Lake</small></div>
+ <div class="home-grid" id="homeGrid" aria-label="Choose a house to visit"></div>
+ <div class="home-pager" id="homePager" hidden><button id="homeEarlier" type="button">Earlier houses</button><span id="homePageLabel"></span><button id="homeMore" type="button">More houses</button></div>
 </section>
 
 </main>
@@ -902,7 +953,7 @@ function selectZone(index,collectLeaving=true){
  if(!Number.isInteger(index)||!WATERS[index]||!waterUnlocked(index))return;
  if(index!==zone){lastFishTap=null;fishTapStarts.clear();if(collectLeaving)claimWelcomeClams(zone,false);welcomeJustClaimed=-1;chestPull=null;stopSteer();zone=index;setNewWaterChestGate(index);clearTimeout(catchTimer);$('catchPopup').hidden=true;aim=580;aimDepth=330;linePointer=null;waitingFish=null;hooked=null;progress=0;assistantTarget=null;dragged=null;dragPointer=null;makePool();refreshTreasureStrip();setPhase('idle');}
  try{localStorage.setItem('littleFishingCove-water-v1',String(zone))}catch{}
- updateWaterSelection();refreshAdventure();refreshWelcomeChestUI();
+ recordWaterVisit(index);updateWaterSelection();refreshAdventure();refreshWelcomeChestUI();
 }
 document.querySelectorAll('[data-zone]').forEach(b=>b.addEventListener('click',()=>selectZone(Number(b.dataset.zone))));
 $('worldToggle').onclick=()=>setWorldMapOpen($('worldMap').hidden);
@@ -2698,7 +2749,7 @@ $('cookAction').addEventListener('click',()=>{
  clearDraft();saveCafe();feedback('');renderRestaurant();
 });
 function switchView(next){
- if(!['fishing','restaurant','rods','factory'].includes(next)||next===activeView)return;
+ if(!['fishing','restaurant','rods','factory','homes'].includes(next)||next===activeView)return;
  lastFishTap=null;fishTapStarts.clear();
  if(activeView==='factory'&&factoryDriving){factoryRideToken++;factoryDriving=false;factoryTravelNote='';}
  const now=performance.now(),wasFishing=activeView==='fishing';
@@ -2708,10 +2759,10 @@ function switchView(next){
  const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
  if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
  else{main.classList.remove('with-difficulty','with-friend');}
- for(const [view,tab] of [['fishing','fishingTab'],['restaurant','restaurantTab'],['rods','rodsTab'],['factory','factoryTab']]){
+ for(const [view,tab] of [['fishing','fishingTab'],['restaurant','restaurantTab'],['rods','rodsTab'],['factory','factoryTab'],['homes','homesTab']]){
   $(view+'View').hidden=next!==view;$(tab).classList.toggle('active',next===view);$(tab).setAttribute('aria-pressed',String(next===view));
  }
- if(next==='restaurant'){feedback('');renderRestaurant()}else if(next==='rods')renderRodGallery();else if(next==='factory')renderFactory();
+ if(next==='restaurant'){feedback('');renderRestaurant()}else if(next==='rods')renderRodGallery();else if(next==='factory')renderFactory();else if(next==='homes')renderHomes();
  window.scrollTo({top:0,behavior:'auto'});
 }
 $('assistantRodButton').addEventListener('click',()=>switchView('rods'));$('assistantPantryButton').addEventListener('click',()=>switchView('restaurant'));$('fishingTab').addEventListener('click',()=>switchView('fishing'));$('restaurantTab').addEventListener('click',()=>switchView('restaurant'));$('rodsTab').addEventListener('click',()=>switchView('rods'));
@@ -2949,6 +3000,221 @@ $('factoryPlantCoral').onclick=()=>plantFactoryCoral('coral');$('factoryPlantRai
 $('factoryTakeCoral').onclick=()=>takeFactoryCoral('coral');$('factoryTakeRainbow').onclick=()=>takeFactoryCoral('rainbowcoral');
 $('factoryTab').onclick=()=>switchView('factory');
 
+/* One home per distinct visited water, independent of the equipped rod. */
+const HOME_KEY='littleFishingCove-homes-v1',HOME_PAGE_SIZE=9;
+const HOME_PLANS=[
+ {name:'Wooden Cottage',description:'A little timber cottage with a single cozy room beside the lily pads.',style:'cottage',wall:'#b69267',roof:'#765c42',trim:'#e9d0a1',accent:'#82a77b',floor:'#b79570'},
+ {name:'Crystal Cabin',description:'A bright lakeside cabin with crystal-blue windows and a reading loft.',style:'chalet',wall:'#c4e0e3',roof:'#427c9c',trim:'#faf5df',accent:'#70bed5',floor:'#cba77c'},
+ {name:'Coral Beach House',description:'A sunny beach house with a striped porch, seashells and ocean views.',style:'beach',wall:'#ffe3d3',roof:'#d98377',trim:'#fff4da',accent:'#ed9885',floor:'#d6ab8a'},
+ {name:'Moonflower Villa',description:'A moonlit lavender villa with a flower garden and rounded windows.',style:'villa',wall:'#e4d5ef',roof:'#8170b0',trim:'#fff1ce',accent:'#b799df',floor:'#bfa9ce'},
+ {name:'Emerald Manor',description:'An elegant green manor with matching wings, lanterns and a garden.',style:'manor',wall:'#d1ebc9',roof:'#45896c',trim:'#f9ecc8',accent:'#76bd89',floor:'#b7c69c'},
+ {name:'Pearl Palace',description:'An ivory seaside palace with pearly towers and a sweeping entrance.',style:'palace',wall:'#fff1e5',roof:'#c497b7',trim:'#e9c58c',accent:'#e9c2dd',floor:'#d9c5bc'},
+ {name:'Sunset Mansion',description:'A luxurious orange-roofed mansion with a terrace facing the sunset.',style:'terrace',wall:'#ffdcaf',roof:'#cc7853',trim:'#fff4c7',accent:'#eca85d',floor:'#d6b18c'},
+ {name:'Sapphire Ocean Castle',description:'A blue seaside castle with tall towers and golden windows.',style:'castle',wall:'#cbdfee',roof:'#3e72b8',trim:'#efd89a',accent:'#79aef0',floor:'#aebfd4'},
+ {name:'Starlight Observatory',description:'A magical night-sky home with a domed observatory and starry windows.',style:'dome',wall:'#d9d7f5',roof:'#60559a',trim:'#f8dda1',accent:'#b7a6ee',floor:'#b9b0d4'},
+ {name:'Glacier Palace',description:'A sparkling ice-blue palace with pointed crystal towers and warm rooms.',style:'ice',wall:'#d7f1f7',roof:'#8dd1ed',trim:'#f7fdff',accent:'#b0e3f3',floor:'#b4d7e0'},
+ {name:'Rainbow Reef Estate',description:'A colorful waterfront estate with rainbow roofs and a beautiful garden.',style:'rainbow',wall:'#f7e2e8',roof:'#b09ae0',trim:'#fff3cc',accent:'#f0a8d5',floor:'#ddc3cc'}
+];
+function homePlan(i){
+ if(HOME_PLANS[i])return HOME_PLANS[i];
+ const w=WATERS[i],n=i-BASE_WATER_COUNT,profile=ENDLESS_WATER_PROFILES[n%ENDLESS_WATER_PROFILES.length],theme=themes[i];
+ const styles=['palace','terrace','dome','ice','beach','castle','villa','manor','dome','terrace','manor','rainbow'];
+ const style=styles[n%styles.length],suffix=['Palace','Villa','Observatory','Château','Beach House','Castle','Cottage','Manor','Observatory','Terrace','Mansion','Estate'][n%styles.length];
+ return {name:w.name+' '+suffix,description:'A special '+suffix.toLowerCase()+' inspired by '+w.name+', with '+profile.reward.plural.toLowerCase()+' and a beautiful waterfront room.',style,wall:theme.sky,roof:theme.deep,trim:'#fff0c9',accent:profile.reward.color,floor:theme.sand};
+}
+let visitedHomes=new Set([0]),selectedHome=0,homeRoom='outside',homePage=0,homeGridKey='';
+function saveHomes(){try{localStorage.setItem(HOME_KEY,JSON.stringify({visited:[...visitedHomes].sort((a,b)=>a-b),selected:selectedHome}))}catch{}}
+function refreshHomeTab(){const n=visitedHomes.size;$('homeTabCount').textContent=n+(n===1?' house':' houses');}
+function initHomes(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(HOME_KEY)||'null')}catch{}
+ if(Array.isArray(saved?.visited))for(const i of saved.visited)if(Number.isInteger(i)&&waterUnlocked(i))visitedHomes.add(i);
+ // Existing players keep homes for places they have genuinely visited before this update.
+ for(let i=0;i<WATERS.length;i++)if(waterUnlocked(i)&&(treasures.welcomeClamsClaimed[i]||treasures.chestCounts[i]>0||(i>=STARTING_WATER_COUNT&&treasures.chestGateInitialized[i])))visitedHomes.add(i);
+ for(let i=0;i<fishTypes.length;i++)if(Number(catches[i])>0&&waterUnlocked(fishTypes[i].zone))visitedHomes.add(fishTypes[i].zone);
+ try{const raw=localStorage.getItem('littleFishingCove-water-v1'),i=Number(raw);if(raw!==null&&Number.isInteger(i)&&waterUnlocked(i))visitedHomes.add(i)}catch{}
+ selectedHome=visitedHomes.has(saved?.selected)?saved.selected:Math.max(...visitedHomes);
+ homePage=Math.floor(selectedHome/HOME_PAGE_SIZE);saveHomes();refreshHomeTab();
+}
+function recordWaterVisit(i){
+ const notice=$('homeUnlockNotice');notice.hidden=true;
+ if(visitedHomes.has(i))return;
+ visitedHomes.add(i);selectedHome=i;homeRoom='outside';homePage=Math.floor(i/HOME_PAGE_SIZE);saveHomes();refreshHomeTab();
+ notice.textContent='🏡 New house unlocked: '+homePlan(i).name+'! Visit house';notice.hidden=false;
+}
+function houseRect(c,x,y,w,h,fill,stroke=null,round=0){
+ c.beginPath();c.roundRect(x,y,w,h,round);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2.6;c.stroke()}
+}
+function houseLine(c,x1,y1,x2,y2,color,width=2){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function houseWindow(c,x,y,w,h,p,arched=false){
+ const line='#4d665f';houseRect(c,x-4,y-4,w+8,h+8,p.trim,line,arched?15:3);
+ houseRect(c,x,y,w,h,'#bce6e7',null,arched?12:2);
+ path(c,[[x+3,y+h*.15],[x+w*.68,y+2],[x+3,y+h*.62]],'#fff8e666');
+ houseLine(c,x+w/2,y+1,x+w/2,y+h-1,p.trim,4);houseLine(c,x+1,y+h*.53,x+w-1,y+h*.53,p.trim,4);
+ houseRect(c,x-7,y+h,w+14,7,p.trim,line,2);
+}
+function houseFlower(c,x,y,color,s=1){
+ c.save();c.translate(x,y);c.scale(s,s);houseLine(c,0,0,0,-23,'#477e61',2.7);ellipse(c,-5,-9,6,3,'#68a779');ellipse(c,5,-14,6,3,'#68a779');
+ for(let k=0;k<5;k++){const a=k*Math.PI*2/5;ellipse(c,Math.cos(a)*5,-23+Math.sin(a)*5,4.5,4.5,color)}ellipse(c,0,-23,3.2,3.2,'#f9d87d');c.restore();
+}
+function houseTree(c,x,y,s,leaf,light){
+ c.save();c.translate(x,y);c.scale(s,s);
+ houseRect(c,-9,-70,18,70,'#876c4e',null,4);ellipse(c,0,-95,42,47,leaf);ellipse(c,-25,-114,27,34,light);ellipse(c,24,-118,28,37,leaf);ellipse(c,0,-142,27,28,light);c.restore();
+}
+function houseBackground(c,i,p){
+ const t=themes[i],w=WATERS[i],night=p.style==='dome'||i===3;
+ const sky=c.createLinearGradient(0,0,0,310);sky.addColorStop(0,t.skyTop);sky.addColorStop(1,t.sky);c.fillStyle=sky;c.fillRect(0,0,900,530);
+ ellipse(c,750,80,54,54,night?'#f1e6fc42':'#fff5c755');ellipse(c,750,80,35,35,night?'#fff2cf':t.sun);
+ if(night){for(let j=0;j<19;j++)ellipse(c,28+j*43,20+(j*31)%118,2,2,'#fff4d2');}
+ else for(const [x,y] of [[110,65],[270,105],[590,40]]){ellipse(c,x,y,46,13,'#fffdf3b0');ellipse(c,x-12,y-10,27,15,'#fffdf3b0');ellipse(c,x+21,y-6,23,12,'#fffdf3b0');}
+ c.fillStyle=t.far;c.beginPath();c.moveTo(0,227);for(let x=0;x<=900;x+=60)c.lineTo(x,145+Math.sin(x*.013+i)*30+Math.cos(x*.007)*19);c.lineTo(900,245);c.lineTo(0,245);c.closePath();c.fill();
+ if(w.kind!=='ocean'){c.fillStyle=t.near;c.beginPath();c.moveTo(0,258);for(let x=0;x<=900;x+=40)c.lineTo(x,201+Math.sin(x*.017+2)*20);c.lineTo(900,264);c.closePath();c.fill();}
+ const water=c.createLinearGradient(0,220,0,380);water.addColorStop(0,t.water);water.addColorStop(1,t.deep);c.fillStyle=water;c.fillRect(0,220,900,310);
+ for(let j=0;j<24;j++){const x=(j*83+16)%900,y=229+(j*19)%123;houseLine(c,x,y,x+24+(j%3)*8,y,'#f6fff694',2);}
+ const shore=c.createLinearGradient(0,329,0,530);shore.addColorStop(0,w.kind==='bay'||w.kind==='ocean'?'#ecd8b2':i===9?'#e3f3f4':'#b9d8a5');shore.addColorStop(1,w.kind==='bay'||w.kind==='ocean'?'#d4ba93':i===9?'#c9e4e9':'#9fc791');
+ c.beginPath();c.moveTo(0,394);c.bezierCurveTo(130,317,310,318,450,334);c.bezierCurveTo(640,317,785,319,900,387);c.lineTo(900,530);c.lineTo(0,530);c.closePath();c.fillStyle=shore;c.fill();
+ if(i!==0){for(const [x,y,s] of [[82,393,1.08],[823,397,1.03],[156,352,.6],[760,352,.58]])houseTree(c,x,y,s,t.plant,p.accent);}
+ else{houseTree(c,120,402,.95,'#548965','#81ac70');houseTree(c,779,393,.78,'#5b9068','#93b27c');}
+}
+function drawHomeExterior(c,i){
+ const p=homePlan(i),style=p.style,outline='#53655d';c.save();houseBackground(c,i,p);
+ const mansion=!['cottage','chalet','beach'].includes(style),fancy=['palace','castle','ice','rainbow','dome'].includes(style);
+ const x=style==='cottage'?310:mansion?251:278,y=style==='cottage'?267:style==='beach'?246:213,w=style==='cottage'?280:mansion?398:344,h=385-y;
+ // Path, foundation and shadow under the house.
+ path(c,[[435,382],[474,382],[569,530],[336,530]],i===0?'#d7bc91':p.trim);
+ ellipse(c,450,393,mansion?267:201,19,'#3d685b32');
+ function wing(wx,wy,ww,wh,roofType='gable',roof=p.roof){
+  houseRect(c,wx,wy,ww,wh,p.wall,outline,3);
+  houseRect(c,wx+6,wy+8,ww-12,wh-14,'#ffffff16',null,2);
+  if(roofType==='dome'){c.beginPath();c.moveTo(wx-12,wy);c.bezierCurveTo(wx-12,wy-73,wx+ww+12,wy-73,wx+ww+12,wy);c.closePath();c.fillStyle=roof;c.fill();c.strokeStyle=outline;c.lineWidth=3;c.stroke();houseLine(c,wx+ww/2,wy-55,wx+ww/2,wy-72,p.trim,3);ellipse(c,wx+ww/2,wy-72,4,4,p.trim);}
+  else if(roofType==='flat'){houseRect(c,wx-10,wy-13,ww+20,17,roof,outline,4);}
+  else if(roofType==='spire'){path(c,[[wx-12,wy],[wx+ww*.5,wy-98],[wx+ww+12,wy]],roof,outline,3);path(c,[[wx+ww*.5,wy-98],[wx+ww+12,wy],[wx+ww*.5,wy]],'#ffffff36');}
+  else {path(c,[[wx-15,wy],[wx+ww*.5,wy-66],[wx+ww+15,wy]],roof,outline,3);houseLine(c,wx+ww*.5,wy-65,wx+ww+14,wy,'#ffffff57',3);}
+  houseRect(c,wx-2,wy+wh-10,ww+4,11,p.trim,outline,2);
+ }
+ if(mansion){
+  const tower=fancy||style==='villa',wy=tower?228:255,ww=tower?112:135;
+  const roofType=style==='palace'||style==='dome'?'dome':style==='terrace'?'flat':style==='castle'||style==='ice'?'spire':'gable';
+  wing(x-ww*.83,wy,ww,385-wy,roofType,style==='rainbow'?'#e99e85':p.roof);
+  wing(x+w-ww*.17,wy,ww,385-wy,roofType,style==='rainbow'?'#8bc6c4':p.roof);
+  for(const bx of [x-ww*.83,x+w-ww*.17]){
+   houseWindow(c,bx+ww*.29,wy+20,ww*.42,45,p,fancy);
+   if(tower)houseWindow(c,bx+ww*.31,wy+89,ww*.38,45,p,true);
+   else{houseRect(c,bx+9,wy+76,ww-18,14,p.trim,outline,3);houseWindow(c,bx+ww*.3,wy+89,ww*.4,34,p);}
+  }
+ }
+ wing(x,y,w,h,style==='dome'?'dome':style==='terrace'?'flat':style==='ice'?'spire':'gable');
+ if(style==='cottage'){
+  // Plain timber planks and a modest chimney.
+  for(let yy=y+13;yy<378;yy+=17)houseLine(c,x+2,yy,x+w-2,yy,'#80664788',2);
+  houseRect(c,x+w-64,y-73,32,64,'#9b7554',outline,1);houseRect(c,x+w-69,y-77,42,9,'#775743',outline,2);
+ }
+ if(style==='chalet'){
+  path(c,[[x+26,y+8],[x+w/2,y-50],[x+w-26,y+8]],'#a4dce7',outline,3);houseLine(c,450,y-47,450,y+8,p.trim,4);
+  houseRect(c,x+14,y+21,w-28,11,p.trim,outline,2);
+ }
+ if(style==='beach'||style==='terrace'){
+  houseRect(c,x-13,y+53,w+26,14,p.trim,outline,2);
+  for(let j=0;j<8;j++){const bx=x-11+j*(w+22)/8;houseRect(c,bx,y+53,(w+22)/8,13,j%2?p.accent:'#fff5e0',null);}
+  for(const bx of [x-5,x+w-4])houseRect(c,bx,y+67,11,385-y-67,p.trim,outline,3);
+ }
+ if(mansion){
+  houseWindow(c,x+45,y+24,65,48,p,true);houseWindow(c,x+w-110,y+24,65,48,p,true);
+  houseWindow(c,x+w/2-23,y+18,46,48,p,true);
+  houseRect(c,x+19,y+88,w-38,9,p.trim,outline,2);
+  if(fancy){for(let k=0;k<5;k++)ellipse(c,x+48+k*(w-96)/4,y+91,5,5,p.accent);}
+ }else{
+  const wy=style==='cottage'?y+35:y+79;
+  houseWindow(c,x+32,wy,61,53,p,false);houseWindow(c,x+w-93,wy,61,53,p,false);
+ }
+ const doorW=style==='cottage'?52:70,doorH=style==='cottage'?79:mansion?83:77;
+ houseRect(c,450-doorW/2-5,385-doorH-6,doorW+10,doorH+9,p.trim,outline,style==='cottage'?2:20);
+ houseRect(c,450-doorW/2,385-doorH,doorW,doorH,p.roof,outline,style==='cottage'?2:17);
+ houseRect(c,450-doorW/2+8,385-doorH+11,doorW-16,23,'#d8ecdf',null,style==='cottage'?1:9);
+ ellipse(c,450+doorW/2-12,385-doorH*.40,3.8,3.8,'#f6d57f');
+ houseRect(c,450-doorW/2-14,385,doorW+28,10,p.trim,outline,4);
+ if(style!=='cottage'){for(const sx of [x+25,x+w-25]){houseRect(c,sx-4,362,8,20,p.roof,null,2);ellipse(c,sx,352,11,13,p.accent);houseFlower(c,sx,358,p.trim,.8);}}
+ if(style==='castle'||style==='ice'||style==='rainbow'){for(const [tx,ty] of [[x+12,y-35],[x+w-12,y-35]]){houseLine(c,tx,ty,tx,ty-34,p.trim,3);path(c,[[tx,ty-34],[tx+34,ty-23],[tx,ty-17]],p.accent);}}
+ if(style!=='cottage'){for(let j=0;j<7;j++){houseFlower(c,225+j*23,426+(j%3)*9,j%2?p.accent:p.trim,1.1);houseFlower(c,540+j*23,426+(j%3)*9,j%2?p.trim:p.accent,1.1);}}
+ else for(const gx of [253,652]){ellipse(c,gx,418,28,11,'#7fa36c');}
+ for(let j=0;j<13;j++){let gx=(j*77+25)%900,gy=472+(j*13)%51;if(Math.abs(gx-450)>123){houseLine(c,gx,gy,gx-4,gy-9,'#648f65',2);houseLine(c,gx,gy,gx+5,gy-8,'#648f65',2);}}
+ c.restore();
+}
+function drawHomeInterior(c,i){
+ const p=homePlan(i),t=themes[i],w=WATERS[i],simple=i===0,line='#53655d';
+ c.save();const wall=c.createLinearGradient(0,0,0,375);wall.addColorStop(0,p.wall);wall.addColorStop(1,'#f8edda');c.fillStyle=wall;c.fillRect(0,0,900,530);
+ c.fillStyle=p.floor;c.fillRect(0,355,900,175);
+ for(let j=0;j<8;j++)houseLine(c,450+(j-4)*75,355,450+(j-4)*190,530,'#58685c38',2);
+ for(let j=0;j<4;j++)houseLine(c,0,365+j*j*13,900,365+j*j*13,'#58685c38',2);
+ houseRect(c,0,340,900,16,p.trim,line,1);houseRect(c,0,0,900,16,p.trim,line,0);
+ // Big window onto the very same fishing water.
+ const wx=simple?335:315,wy=48,ww=simple?230:270,wh=187;
+ houseRect(c,wx-10,wy-10,ww+20,wh+20,p.trim,line,13);
+ c.save();c.beginPath();c.roundRect(wx,wy,ww,wh,9);c.clip();
+ const sky=c.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,t.skyTop);sky.addColorStop(1,t.sky);c.fillStyle=sky;c.fillRect(wx,wy,ww,wh);
+ ellipse(c,wx+ww*.76,wy+42,24,24,t.sun);path(c,[[wx,wy+111],[wx+55,wy+70],[wx+105,wy+107],[wx+161,wy+66],[wx+ww,wy+106],[wx+ww,wy+wh],[wx,wy+wh]],t.near);
+ c.fillStyle=t.water;c.fillRect(wx,wy+112,ww,wh-112);for(let j=0;j<9;j++)houseLine(c,wx+(j*33)%ww,wy+122+(j*11)%63,wx+(j*33)%ww+23,wy+122+(j*11)%63,'#fff7d99a',2);
+ c.restore();houseLine(c,wx+ww/2,wy,wx+ww/2,wy+wh,p.trim,7);houseLine(c,wx,wy+wh*.52,wx+ww,wy+wh*.52,p.trim,7);
+ houseRect(c,wx-17,wy+wh,ww+34,12,p.trim,line,3);
+ if(!simple){for(const sx of [wx-20,wx+ww+1]){houseRect(c,sx,wy-8,20,wh+12,p.accent,line,9);ellipse(c,sx+10,wy+wh*.75,15,5,p.trim);}}
+ // A welcoming rug, upgraded furnishings, bed and a chair.
+ ellipse(c,451,448,simple?128:189,simple?37:49,simple?'#849b77':p.accent);ellipse(c,451,448,simple?108:170,simple?28:40,'#fff7da85');
+ if(!simple){for(let j=0;j<8;j++)ellipse(c,451-117+j*33,449,10,5,p.roof);}
+ houseRect(c,89,237,248,142,'#9a7757',line,9);houseRect(c,92,238,241,109,p.trim,line,12);
+ houseRect(c,106,247,70,42,'#fff7e7',line,10);houseRect(c,177,247,144,90,p.accent,line,10);
+ houseRect(c,81,216,19,174,p.roof,line,5);houseRect(c,318,329,19,61,p.roof,line,5);
+ houseRect(c,680,239,126,100,p.accent,line,24);houseRect(c,664,307,158,63,p.accent,line,16);
+ houseRect(c,667,301,25,70,p.roof,line,11);houseRect(c,796,301,25,70,p.roof,line,11);
+ for(const a of [683,802])houseRect(c,a,366,12,24,'#846d50',line,2);
+ houseRect(c,706,105,70,10,p.roof,line,3);
+ for(let j=0;j<(simple?2:4);j++){const bx=710+j*15;houseRect(c,bx,74-j%2*9,11,31+j%2*9,j%2?p.accent:p.trim,line,1);}
+ if(!simple){houseRect(c,128,62,99,86,p.trim,line,7);houseRect(c,136,70,83,70,t.sky,null,3);
+  ellipse(c,177,104,29,20,p.accent);ellipse(c,169,96,12,7,'#ffffff7d');for(let k=0;k<3;k++)ellipse(c,151+k*25,129,3,3,p.roof);
+  houseRect(c,391,300,118,57,p.roof,line,10);houseRect(c,384,298,132,14,p.trim,line,7);
+  ellipse(c,450,297,27,8,'#f1e3d5');houseFlower(c,450,296,p.accent,1.2);
+ }else{houseRect(c,405,309,87,49,'#987856',line,7);houseRect(c,399,305,99,12,p.trim,line,5);}
+ // Potted plant with the home's themed color.
+ houseRect(c,570,340,40,42,p.roof,line,6);for(let j=0;j<4;j++)houseFlower(c,579+j*7,343,p.accent,1.4);
+ c.restore();
+}
+function paintHome(canvas,i,room='outside'){
+ const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width/900,canvas.height/530);
+ if(room==='inside')drawHomeInterior(c,i);else drawHomeExterior(c,i);c.restore();
+}
+function chooseHome(i){
+ if(!visitedHomes.has(i)||!waterUnlocked(i))return;
+ selectedHome=i;homeRoom='outside';homePage=Math.floor(i/HOME_PAGE_SIZE);saveHomes();renderHomes();
+ $('homeScene').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderHomes(){
+ if(!visitedHomes.has(selectedHome))selectedHome=0;
+ const n=visitedHomes.size,p=homePlan(selectedHome),w=WATERS[selectedHome];
+ $('housesOwned').textContent=n+(n===1?' house unlocked':' houses unlocked');
+ $('homeTitle').textContent=p.name;$('homeWater').textContent=w.icon+' '+w.name;$('homeDescription').textContent=p.description;
+ $('homeScene').setAttribute('aria-label',(homeRoom==='inside'?'Inside ':'Outside ')+p.name+' at '+w.name);paintHome($('homeScene'),selectedHome,homeRoom);
+ for(const [id,room] of [['homeOutside','outside'],['homeInside','inside']]){const b=$(id),on=homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ $('homeFishHere').textContent='🎣 Fish at '+w.name;
+ const next=WATERS.findIndex((_,i)=>!visitedHomes.has(i));$('homeNext').textContent=next>=0?'Next: '+(waterUnlocked(next)?'Visit ':'Discover ')+WATERS[next].name:'Explore more waters to find more houses';
+ const pages=Math.max(1,Math.ceil(WATERS.length/HOME_PAGE_SIZE));homePage=Math.min(homePage,pages-1);
+ $('homePager').hidden=pages<=1;$('homePageLabel').textContent='Page '+(homePage+1)+' of '+pages;$('homeEarlier').disabled=homePage===0;$('homeMore').disabled=homePage===pages-1;
+ const key=[homePage,selectedHome,[...visitedHomes].sort((a,b)=>a-b).join(','),unlockedWaterCount(unlockProgress()),WATERS.length].join('|');
+ if(key===homeGridKey)return;homeGridKey=key;
+ const start=homePage*HOME_PAGE_SIZE,grid=$('homeGrid');
+ grid.replaceChildren(...WATERS.slice(start,start+HOME_PAGE_SIZE).map((water,j)=>{
+  const i=start+j,h=homePlan(i),owned=visitedHomes.has(i),b=document.createElement('button');b.type='button';b.dataset.home=String(i);b.className='home-card'+(selectedHome===i?' active':'');b.disabled=!owned;b.setAttribute('aria-pressed',String(i===selectedHome));
+  const canvas=document.createElement('canvas');canvas.width=450;canvas.height=265;canvas.setAttribute('aria-hidden','true');paintHome(canvas,i);
+  const copy=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');copy.className='home-card-copy';title.textContent=h.name;detail.textContent=owned?(i===selectedHome?'✓ Visiting · ':'Visit house · ')+water.name:'🔒 '+(waterUnlocked(i)?'Visit ':'Discover ')+water.name;
+  copy.append(title,detail);b.append(canvas,copy);b.onclick=()=>chooseHome(i);return b;
+ }));
+}
+$('homeOutside').onclick=()=>{homeRoom='outside';renderHomes();};
+$('homeInside').onclick=()=>{homeRoom='inside';renderHomes();};
+$('homeEarlier').onclick=()=>{homePage=Math.max(0,homePage-1);renderHomes();};
+$('homeMore').onclick=()=>{homePage++;renderHomes();};
+$('homeFishHere').onclick=()=>{switchView('fishing');selectZone(selectedHome);};
+$('homesTab').onclick=()=>{ $('homeUnlockNotice').hidden=true;switchView('homes'); };
+$('homeUnlockNotice').onclick=()=>{$('homeUnlockNotice').hidden=true;switchView('homes');};
+
+initHomes();
 initFisherWardrobe();
 refreshRodLabels();
 updateBook();refreshDifficulty();refreshAssistantUI();refreshTreasureStrip();updateUI();refreshAdventure();
