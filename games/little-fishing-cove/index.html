@@ -441,17 +441,17 @@ const $=id=>document.getElementById(id);
 let activeView='fishing',viewPausedAt=0;
 const CHESTS_PER_WATER=3,BASE_WATER_COUNT=11,STARTING_WATER_COUNT=3;
 const WATERS=[
- {name:'Lily Pond',icon:'🌿',chests:0,depth:0,gift:'lily',chestGift:'lily',kind:'pond',color:'#b5e2c2'},
- {name:'Crystal Lake',icon:'🌊',chests:0,depth:0,gift:'crystal',chestGift:'crystal',kind:'lake',color:'#b1d8ef'},
- {name:'Coral Bay',icon:'🐚',chests:0,depth:0,gift:'coral',chestGift:'coral',kind:'bay',color:'#a7e3e4'},
- {name:'Moonflower Pond',icon:'🌙',chests:3,depth:1,gift:'lily',chestGift:'moonflower',kind:'pond',color:'#d4c8ea'},
- {name:'Emerald Lake',icon:'💚',chests:6,depth:2,gift:'crystal',chestGift:'emerald',kind:'lake',color:'#a0dec1'},
- {name:'Pearl Bay',icon:'🦪',chests:9,depth:3,gift:'coral',chestGift:'pearl',kind:'bay',color:'#f4d5dc'},
- {name:'Sunset Lagoon',icon:'🌅',chests:12,depth:4,gift:'coral',chestGift:'sunstone',kind:'bay',color:'#f4c28f'},
- {name:'Sapphire Ocean',icon:'🐋',chests:15,depth:5,gift:'coral',chestGift:'sapphire',kind:'ocean',color:'#90b8f0'},
- {name:'Starlight Pond',icon:'✨',chests:18,depth:6,gift:'lily',chestGift:'star',kind:'pond',color:'#c2b7ee'},
- {name:'Glacier Lake',icon:'❄️',chests:21,depth:7,gift:'crystal',chestGift:'ice',kind:'lake',color:'#bde7f4'},
- {name:'Rainbow Reef',icon:'🌈',chests:24,depth:8,gift:'coral',chestGift:'rainbowcoral',kind:'ocean',color:'#edc9f3'}
+ {name:'Lily Pond',icon:'🌿',chests:0,depth:0,gift:'lily',kind:'pond',color:'#b5e2c2'},
+ {name:'Crystal Lake',icon:'🌊',chests:0,depth:0,gift:'crystal',kind:'lake',color:'#b1d8ef'},
+ {name:'Coral Bay',icon:'🐚',chests:0,depth:0,gift:'coral',kind:'bay',color:'#a7e3e4'},
+ {name:'Moonflower Pond',icon:'🌙',chests:3,depth:1,gift:'moonflower',kind:'pond',color:'#d4c8ea'},
+ {name:'Emerald Lake',icon:'💚',chests:6,depth:2,gift:'emerald',kind:'lake',color:'#a0dec1'},
+ {name:'Pearl Bay',icon:'🦪',chests:9,depth:3,gift:'pearl',kind:'bay',color:'#f4d5dc'},
+ {name:'Sunset Lagoon',icon:'🌅',chests:12,depth:4,gift:'sunstone',kind:'bay',color:'#f4c28f'},
+ {name:'Sapphire Ocean',icon:'🐋',chests:15,depth:5,gift:'sapphire',kind:'ocean',color:'#90b8f0'},
+ {name:'Starlight Pond',icon:'✨',chests:18,depth:6,gift:'star',kind:'pond',color:'#c2b7ee'},
+ {name:'Glacier Lake',icon:'❄️',chests:21,depth:7,gift:'ice',kind:'lake',color:'#bde7f4'},
+ {name:'Rainbow Reef',icon:'🌈',chests:24,depth:8,gift:'rainbowcoral',kind:'ocean',color:'#edc9f3'}
 ];
 const fishTypes=[
 {name:'Goldfish',color:'#f8ad46',fin:'#e87a35',pattern:'plain',zone:0,weight:4},
@@ -582,18 +582,18 @@ const themes=[
 // Endless waters are deterministic: a saved zone index always regenerates the
 // same name, scenery, fish IDs and clam-cover type.
 const ENDLESS_WATER_PROFILES=[
- {name:'Aquamarine Archipelago',fish:'Aquamarine',icon:'🏝️',kind:'ocean',art:7,hue:178,gift:'coral',bonus:'sapphire'},
- {name:'Rose Quartz Lagoon',fish:'Rose Quartz',icon:'🌺',kind:'bay',art:5,hue:326,gift:'coral',bonus:'pearl'},
- {name:'Firefly Pond',fish:'Firefly',icon:'✨',kind:'pond',art:8,hue:78,gift:'lily',bonus:'star'},
- {name:'Turquoise Grotto',fish:'Turquoise',icon:'💎',kind:'lake',art:4,hue:166,gift:'crystal',bonus:'emerald'},
- {name:'Golden Shell Bay',fish:'Golden Shell',icon:'🐚',kind:'bay',art:6,hue:31,gift:'coral',bonus:'sunstone'},
- {name:'Amethyst Lake',fish:'Amethyst',icon:'💜',kind:'lake',art:4,hue:266,gift:'crystal',bonus:'crystal'},
- {name:'Cloud Mirror Pond',fish:'Cloud Mirror',icon:'☁️',kind:'pond',art:3,hue:208,gift:'lily',bonus:'moonflower'},
- {name:'Bluebell Cove',fish:'Bluebell',icon:'🪻',kind:'bay',art:5,hue:231,gift:'coral',bonus:'sapphire'},
- {name:'Silver Moon Ocean',fish:'Silver Moon',icon:'🌙',kind:'ocean',art:7,hue:222,gift:'coral',bonus:'pearl'},
- {name:'Jade Mist Lake',fish:'Jade Mist',icon:'🍃',kind:'lake',art:4,hue:143,gift:'crystal',bonus:'emerald'},
- {name:'Peach Blossom Pond',fish:'Peach Blossom',icon:'🌸',kind:'pond',art:3,hue:18,gift:'lily',bonus:'moonflower'},
- {name:'Opal Reef',fish:'Opal Reef',icon:'🪸',kind:'ocean',art:10,hue:295,gift:'coral',bonus:'rainbowcoral'}
+ {name:'Aquamarine Archipelago',fish:'Aquamarine',icon:'🏝️',kind:'ocean',art:7,hue:178,reward:{key:'aquamarine',name:'Aquamarine',plural:'Aquamarines',icon:'💎',color:'#6ed9d2',shape:'sapphire'}},
+ {name:'Rose Quartz Lagoon',fish:'Rose Quartz',icon:'🌺',kind:'bay',art:5,hue:326,reward:{key:'rosequartz',name:'Rose quartz',plural:'Rose quartz',icon:'💗',color:'#f1a7c3',shape:'crystal'}},
+ {name:'Firefly Pond',fish:'Firefly',icon:'✨',kind:'pond',art:8,hue:78,reward:{key:'firefly',name:'Firefly charm',plural:'Firefly charms',icon:'✨',color:'#f3ce62',shape:'firefly'}},
+ {name:'Turquoise Grotto',fish:'Turquoise',icon:'💎',kind:'lake',art:4,hue:166,reward:{key:'turquoise',name:'Turquoise',plural:'Turquoise gems',icon:'💎',color:'#4cc4ba',shape:'emerald'}},
+ {name:'Golden Shell Bay',fish:'Golden Shell',icon:'🐚',kind:'bay',art:6,hue:31,reward:{key:'goldenshell',name:'Golden shell',plural:'Golden shells',icon:'🐚',color:'#e8b551',shape:'clam'}},
+ {name:'Amethyst Lake',fish:'Amethyst',icon:'💜',kind:'lake',art:4,hue:266,reward:{key:'amethyst',name:'Amethyst',plural:'Amethysts',icon:'💜',color:'#a98ad7',shape:'sapphire'}},
+ {name:'Cloud Mirror Pond',fish:'Cloud Mirror',icon:'☁️',kind:'pond',art:3,hue:208,reward:{key:'cloudmirror',name:'Cloud mirror',plural:'Cloud mirrors',icon:'☁️',color:'#b9dbf1',shape:'cloud'}},
+ {name:'Bluebell Cove',fish:'Bluebell',icon:'🪻',kind:'bay',art:5,hue:231,reward:{key:'bluebell',name:'Bluebell',plural:'Bluebells',icon:'🪻',color:'#7d96e9',shape:'bluebell'}},
+ {name:'Silver Moon Ocean',fish:'Silver Moon',icon:'🌙',kind:'ocean',art:7,hue:222,reward:{key:'silvermoon',name:'Silver moon',plural:'Silver moons',icon:'🌙',color:'#c6d1e7',shape:'moon'}},
+ {name:'Jade Mist Lake',fish:'Jade Mist',icon:'🍃',kind:'lake',art:4,hue:143,reward:{key:'jade',name:'Jade',plural:'Jade gems',icon:'🍃',color:'#6ebd86',shape:'emerald'}},
+ {name:'Peach Blossom Pond',fish:'Peach Blossom',icon:'🌸',kind:'pond',art:3,hue:18,reward:{key:'peachblossom',name:'Peach blossom',plural:'Peach blossoms',icon:'🌸',color:'#f4ad9c',shape:'moonflower'}},
+ {name:'Opal Reef',fish:'Opal Reef',icon:'🪸',kind:'ocean',art:10,hue:295,reward:{key:'opal',name:'Opal',plural:'Opals',icon:'💎',color:'#d9def7',shape:'opal'}}
 ];
 function savedCountAt(existing,i){
  return existing?.chestCounts?.[i]!==undefined?Math.max(0,Math.floor(Number(existing.chestCounts[i])||0)):i<3&&Number(existing?.chests?.[i])>=24?1:0;
@@ -619,7 +619,7 @@ function ensureWaterCatalog(progress){
  while(WATERS.length<needed){
   const i=WATERS.length,n=i-BASE_WATER_COUNT,profile=ENDLESS_WATER_PROFILES[n%ENDLESS_WATER_PROFILES.length],series=Math.floor(n/ENDLESS_WATER_PROFILES.length),suffix=series?' '+(series+1):'';
   const hue=(profile.hue+series*17)%360,h=(shift,sat,light)=>'hsl('+((hue+shift+360)%360)+' '+sat+'% '+light+'%)';
-  WATERS.push({name:profile.name+suffix,icon:profile.icon,chests:(i-STARTING_WATER_COUNT+1)*CHESTS_PER_WATER,depth:i-2,gift:profile.gift,chestGift:profile.bonus,kind:profile.kind,color:h(0,54,80),art:profile.art});
+  WATERS.push({name:profile.name+suffix,icon:profile.icon,chests:(i-STARTING_WATER_COUNT+1)*CHESTS_PER_WATER,depth:i-2,gift:profile.reward.key,kind:profile.kind,color:h(0,54,80),art:profile.art});
   const moon=profile.art===8||profile.art===3;
   themes.push({sky:h(14,57,moon?78:88),skyTop:h(27,49,moon?58:72),far:h(-23,32,70),near:h(-37,35,57),water:h(0,59,65),deep:h(17,48,34),sand:h(-38,40,76),plant:h(-42,43,43),sun:moon?'#fff7dd':'#fff4bc',land:h(-35,40,62)});
   const kinds=profile.kind==='pond'?['Guppy','Koi','Minnow','Carp']:profile.kind==='lake'?['Perch','Trout','Bass','Sunfish']:['Goby','Tang','Butterflyfish','Angelfish'];
@@ -1541,9 +1541,10 @@ const TREASURES=[
  {key:'sapphire',name:'Sapphire',plural:'Sapphires',icon:'🔷',location:'Sapphire Ocean',zone:7},
  {key:'star',name:'Star gem',plural:'Star gems',icon:'⭐',location:'Starlight Pond',zone:8},
  {key:'ice',name:'Ice crystal',plural:'Ice crystals',icon:'❄️',location:'Glacier Lake',zone:9},
- {key:'rainbowcoral',name:'Rainbow coral',plural:'Rainbow coral',icon:'🌈',location:'Rainbow Reef',zone:10}
+ {key:'rainbowcoral',name:'Rainbow coral',plural:'Rainbow coral',icon:'🌈',location:'Rainbow Reef',zone:10},
+ ...ENDLESS_WATER_PROFILES.map((p,i)=>({...p.reward,location:p.name,zone:BASE_WATER_COUNT+i}))
 ],TREASURE_SLOT_COUNT=5,TREASURE_KEY='littleFishingCove-treasures-v1';
-const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',clam:'#e9ad8d',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae'};
+const TREASURE_COLORS={lily:'#65b96f',crystal:'#75d2ec',coral:'#f28e85',clam:'#e9ad8d',moonflower:'#bca4e9',emerald:'#40ba87',pearl:'#f0dce7',sunstone:'#f5b341',sapphire:'#4b84df',star:'#f1cf65',ice:'#a2d9ef',rainbowcoral:'#f28eae',...Object.fromEntries(ENDLESS_WATER_PROFILES.map(p=>[p.reward.key,p.reward.color]))};
 const PALETTE=[['Green','#65b96f'],['Blue','#75d2ec'],['Pink','#f28eae'],['Purple','#a58ae6'],['Yellow','#f1c650'],['Orange','#ee944f'],['Red','#e66a6a'],['White','#f5f2e8'],['Teal','#36b5ad'],['Midnight','#5266a2'],['Mint','#9ce3bd'],['Coral pink','#f28e85']];
 const validColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const normalizePercent=(value,fallback)=>Number.isFinite(Number(value))&&value!==null&&value!==undefined?Math.max(0,Math.min(100,Math.round(Number(value)))):fallback;
@@ -1563,19 +1564,17 @@ let customOpen=null,lastRemoval=null;
 const treasureDefaults=value=>Object.fromEntries(TREASURES.map(t=>[t.key,value]));
 const WELCOME_CLAM_COUNT=3,WELCOME_CHEST_X=220;
 /* Each raw clam remembers its water. The bag's clam count is reserved for rod-ready shells. */
-const CLAM_COVERS=['lily','crystal','coral','moonflower','emerald',null,'sunstone','sapphire','star','ice','rainbowcoral',null];
 const CLAM_ORIGIN_LEGACY=BASE_WATER_COUNT;
 const waterClamOrigin=i=>i<BASE_WATER_COUNT?i:i+1;
 const clamOriginWater=i=>i===CLAM_ORIGIN_LEGACY?-1:i>CLAM_ORIGIN_LEGACY?i-1:i;
 function coverKeyForOrigin(i){
  const water=clamOriginWater(i);
  if(water<0)return null;
- if(water<BASE_WATER_COUNT)return CLAM_COVERS[water];
- const gift=WATERS[water]?.chestGift;
+ const gift=WATERS[water]?.gift;
  return gift==='pearl'?null:gift||null;
 }
 const FACTORY_STATIONS=['open','craft','frogs','coral','travel'];
-const FACTORY_GEMS=new Set(['crystal','emerald','sunstone','sapphire','star','ice']);
+const FACTORY_GEMS=new Set(['crystal','emerald','sunstone','sapphire','star','ice','aquamarine','rosequartz','turquoise','amethyst','jade','opal']);
 const FACTORY_CAR_COLORS=['#529ed3','#e78683','#e8bb58'];
 const nonnegativeInt=v=>Math.max(0,Math.min(1000000,Math.floor(Number(v)||0)));
 function emptyFactory(){return {version:1,raw:Array(WATERS.length+1).fill(0),pieces:0,pending:null,glueDrops:0,frogPads:0,coralGarden:{coral:0,rainbowcoral:0},car:0};}
@@ -1631,7 +1630,7 @@ try{
   if(existing.waterProgressVersion!==1)treasuresMigrationNeeded=true;
   // Reward previously collected chests once with their new location bonus, too.
   if(existing.chestRewardVersion!==1){
-   WATERS.forEach((w,i)=>{treasures.bag[w.chestGift]+=5*treasures.chestCounts[i]});
+   WATERS.forEach((w,i)=>{treasures.bag[w.gift]+=5*treasures.chestCounts[i]});
    treasuresMigrationNeeded=true;
   }
   for(const [key,values] of Object.entries(existing.rods||{}))if(canEquipRod(Number(key))&&Array.isArray(values))treasures.rods[key]=Array.from({length:TREASURE_SLOT_COUNT},(_,i)=>normalizeDecoration(values[i]));
@@ -1642,9 +1641,9 @@ function rodDecorations(index){return treasures.rods[index]||Array(TREASURE_SLOT
 function saveTreasures(){try{localStorage.setItem(TREASURE_KEY,JSON.stringify(treasures))}catch{}}
 if(treasuresMigrationNeeded)saveTreasures();
 function refreshTreasureStrip(){
- const gift=TREASURES.find(t=>t.key===WATERS[zone].gift);$('zoneTreasureHint').textContent='Find '+gift.plural.toLowerCase()+' at '+WATERS[zone].name+'!';
+ const gift=TREASURES.find(t=>t.key===WATERS[zone].gift);$('zoneTreasureHint').textContent='Catch fish at '+WATERS[zone].name+' to find '+gift.plural.toLowerCase()+'!';
  const raw=document.createElement('span');raw.textContent='🦪 Unopened clams: '+factoryRawTotal();
- $('fishingTreasures').replaceChildren(raw,...TREASURES.filter(t=>t.zone===undefined||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
+ $('fishingTreasures').replaceChildren(raw,...TREASURES.filter(t=>t.zone===undefined||t.key===gift.key||treasures.bag[t.key]>0).map(t=>{const e=document.createElement('span');e.textContent=t.icon+' '+t.plural+': '+treasures.bag[t.key];return e}));
 }
 const CHEST_X=765,CHEST_BOTTOM=503;
 const CHEST_REQUIRED_CUSTOMERS=CHEST_REQUIRED_INDEX*10;
@@ -1684,7 +1683,7 @@ function refreshWelcomeChestUI(){
 $('welcomeChestTarget').onclick=()=>claimWelcomeClams();
 $('welcomeChestAction').onclick=()=>{if(welcomeChestAvailable())claimWelcomeClams();else if(welcomeJustClaimed===zone)openFactory(true);};
 function chestRewards(i=zone){
- const reward={lily:5,crystal:5,coral:5},bonus=WATERS[i].chestGift;
+ const reward={lily:5,crystal:5,coral:5},bonus=WATERS[i].gift;
  reward[bonus]=(reward[bonus]||0)+5;
  return Object.entries(reward).map(([key,n])=>({treasure:treasureByKey(key),n}));
 }
@@ -1748,7 +1747,7 @@ function refreshAdventure(){
    const icon=document.createElement('span');icon.className='world-icon';icon.textContent=w.icon;icon.setAttribute('aria-hidden','true');
    art.append(makeWaterPreview(i),icon);
    if(!open){const lock=document.createElement('span');lock.className='world-lock';lock.textContent='🔒 Locked';lock.setAttribute('aria-hidden','true');art.append(lock);}
-   const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.chestGift);reward.textContent=gift.icon+' Chest bonus: '+gift.plural;copy.append(name,detail,reward);b.append(art,copy);b.onclick=()=>selectZone(i);return b;
+   const copy=document.createElement('span');copy.className='world-text';const name=document.createElement('strong');name.textContent=w.name;const detail=document.createElement('small');detail.textContent=open?'4 fish · '+(treasures.chestCounts[i]||0)+' chests found':'Unlock at '+waterTarget(w)+' chests';const reward=document.createElement('small');reward.className='world-reward';const gift=treasureByKey(w.gift);reward.textContent=gift.icon+' Fishing gifts: '+gift.plural;copy.append(name,detail,reward);b.append(art,copy);b.onclick=()=>selectZone(i);return b;
   }));
  }
  updateWaterSelection();
@@ -1867,6 +1866,7 @@ function shiftTreasureHue(hex,offset){
  return 'hsl('+h+','+(sat*100)+'%,'+(l*100)+'%)';
 }
 function paintTreasureShape(c,key,color,x,y,r){
+ key=treasureByKey(key)?.shape||key;
  const outline=shadeColor(color,-.48),light=shadeColor(color,.55),mid=shadeColor(color,-.2);
  c.save();c.translate(x,y);c.scale(r/12,r/12);c.lineJoin='round';c.lineCap='round';
  if(key==='lily'){
@@ -1908,6 +1908,23 @@ function paintTreasureShape(c,key,color,x,y,r){
   path(c,[[0,-13],[0,2],[-11,-2]],shadeColor(color,.3),outline,.8);
   path(c,[[0,2],[11,-2],[7,9],[0,13]],mid,outline,.8);
   path(c,[[0,2],[-11,-2],[-7,9],[0,13]],color,outline,.8);
+ }else if(key==='firefly'){
+  c.shadowColor=color;c.shadowBlur=9;ellipse(c,0,5,5.5,7,color);c.shadowBlur=0;
+  ellipse(c,-5,-2,4,7,light);ellipse(c,5,-2,4,7,light);ellipse(c,0,-6,4,4,outline);
+  ellipse(c,0,5,3.4,4,'#fff6ad');c.strokeStyle=outline;c.lineWidth=1.4;
+  for(const side of [-1,1]){c.beginPath();c.moveTo(side*2,-8);c.lineTo(side*5,-12);c.stroke();}
+ }else if(key==='cloud'){
+  c.beginPath();c.moveTo(-9,8);c.bezierCurveTo(-18,8,-15,-2,-9,-2);c.bezierCurveTo(-9,-12,3,-15,7,-6);c.bezierCurveTo(16,-7,17,6,9,8);c.closePath();c.fillStyle=light;c.fill();c.strokeStyle=outline;c.lineWidth=1.5;c.stroke();
+  c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.moveTo(-8,2);c.quadraticCurveTo(0,-1,7,2);c.stroke();
+ }else if(key==='bluebell'){
+  c.strokeStyle='#52866e';c.lineWidth=2;c.beginPath();c.moveTo(0,12);c.quadraticCurveTo(-3,1,4,-11);c.stroke();
+  for(const [dx,dy] of [[-5,-5],[4,0],[-7,3]]){c.save();c.translate(dx,dy);c.beginPath();c.moveTo(-5,4);c.quadraticCurveTo(-3,-6,0,-6);c.quadraticCurveTo(3,-6,5,4);c.quadraticCurveTo(0,1,-5,4);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=outline;c.lineWidth=1;c.stroke();c.restore();}
+ }else if(key==='moon'){
+  c.beginPath();c.arc(0,0,12,-1.14,1.14,true);c.quadraticCurveTo(-11,0,5,-11);c.closePath();c.fillStyle=light;c.fill();c.strokeStyle=outline;c.lineWidth=1.3;c.stroke();
+ }else if(key==='opal'){
+  const g=c.createRadialGradient(-3,-5,1,0,0,13);g.addColorStop(0,'#fffdf6');g.addColorStop(.5,color);g.addColorStop(1,mid);
+  c.beginPath();c.ellipse(0,0,10,13,0,0,Math.PI*2);c.fillStyle=g;c.fill();c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
+  for(const [dx,dy,h] of [[-4,-5,0],[3,-3,80],[-3,3,160],[3,6,250]]){ellipse(c,dx,dy,2.5,2,shiftTreasureHue(color,h));}
  }else if(key==='ice'){
   for(const [stroke,width] of [[outline,3.5],[color,2.4],[light,1.1]]){c.strokeStyle=stroke;c.lineWidth=width;for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-12);c.moveTo(0,-7);c.lineTo(-4,-10);c.moveTo(0,-7);c.lineTo(4,-10);c.stroke();c.restore();}}
   ellipse(c,0,0,2.4,2.4,light);
@@ -2023,14 +2040,14 @@ function renderWorkshop(message){
  $('treasureChoices').replaceChildren(...displayTreasures.map(t=>{
   const card=document.createElement('div');card.className='treasure-color-card'+(t.zone!==undefined||t.welcome?' special':'');card.dataset.treasureCard=t.key;
   const b=document.createElement('button');b.type='button';b.className='treasure-choice';b.disabled=treasures.bag[t.key]<=0||emptyCount===0;b.setAttribute('aria-label','Add '+t.name+' ('+treasures.bag[t.key]+' available)');
-  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.welcome?'Craft in factory':t.zone!==undefined?'Lift chest':'Find more';const place=document.createElement('small');place.textContent=t.welcome?'Clam factory':t.key==='pearl'?'Clam factory or Pearl Bay':t.zone!==undefined?'Chest at '+t.location:treasures.bag[t.key]<=0?'Fish at '+t.location:t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
+  const name=document.createElement('span');name.textContent=t.name;const stock=document.createElement('span');stock.className='treasure-stock';stock.textContent=treasures.bag[t.key]+' available';const action=document.createElement('span');action.className='add-treasure-label';action.textContent=emptyCount===0?'Rod full':treasures.bag[t.key]>0?'＋ Add '+t.name.toLowerCase():t.welcome?'Craft in factory':'Find more';const place=document.createElement('small');place.textContent=t.welcome?'Clam factory':t.key==='pearl'?'Clam factory or Pearl Bay':'Fish at '+t.location;b.append(treasureIcon({key:t.key,color:treasures.colors[t.key],opacity:treasures.opacities[t.key],transparency:treasures.transparencies[t.key]}),name,stock,action,place);
   b.onclick=()=>changeDecoration(t.key);
   const palette=document.createElement('div');palette.className='color-palette';palette.setAttribute('role','group');palette.setAttribute('aria-label',t.name+' color palette');
   for(const [label,color] of PALETTE){const swatch=document.createElement('button');swatch.type='button';swatch.className='color-swatch'+(treasures.colors[t.key]===color?' selected':'');swatch.style.setProperty('--swatch',color);swatch.textContent=treasures.colors[t.key]===color?'✓':'';swatch.setAttribute('aria-label',label+' '+t.name);swatch.setAttribute('aria-pressed',String(treasures.colors[t.key]===color));swatch.onclick=()=>setTreasureColor(t.key,color);palette.append(swatch)}
   const custom=document.createElement('button');custom.type='button';custom.className='custom-color-button';custom.textContent='🎨 Make your own color';custom.setAttribute('aria-label','Make your own color for '+t.name);custom.setAttribute('aria-expanded',String(customOpen===t.key));custom.onclick=()=>{customOpen=customOpen===t.key?null:t.key;renderWorkshop()};
   card.append(b,palette,custom);if(customOpen===t.key)card.append(makeColorPanel(t));card.append(makeAppearancePanel(t,'opacity'),makeAppearancePanel(t,'transparency'));return card;
  }));
- if(displayTreasures.length>3){const h=document.createElement('h4');h.className='treasure-special-heading';h.textContent='🎁 Special chest decorations';$('treasureChoices').insertBefore(h,$('treasureChoices').children[3]);}
+ if(displayTreasures.length>3){const h=document.createElement('h4');h.className='treasure-special-heading';h.textContent='🎁 Special water decorations';$('treasureChoices').insertBefore(h,$('treasureChoices').children[3]);}
  const canUndo=lastRemoval?.rod===equippedRod&&!slots[lastRemoval.spot]&&treasures.bag[lastRemoval.decoration.key]>0;
  $('undoRemovalBar').hidden=!canUndo;
  if(canUndo)$('undoRemovalDescription').textContent=TREASURES.find(t=>t.key===lastRemoval.decoration.key).name+' removed from spot '+(lastRemoval.spot+1)+'.';
