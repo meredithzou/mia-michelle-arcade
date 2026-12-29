@@ -381,6 +381,27 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .tv-scene-strip{display:flex;gap:6px;overflow-x:auto;padding:5px 0}.tv-scene-strip button{min-width:90px;flex:0 0 auto}
 @media(max-width:700px){.tv-studio-grid{grid-template-columns:1fr}.tv-list .tv-thumb{flex-basis:56px}.tv-studio{padding:10px}}
 
+#homeTVWatch[hidden],#homeTVMake[hidden],#homeTVResume[hidden],#homeTVObjectControls[hidden]{display:none}
+.tv-heading .tv-header-actions{display:flex;gap:7px;flex-wrap:wrap}.tv-heading #homeTVResume{width:auto;margin:0;padding-inline:12px}
+.frame-editor{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:14px;margin-top:12px;align-items:start}
+.frame-stage,.frame-tools{min-width:0}.frame-stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 7px}.frame-stage-head strong{font-size:1.03rem}.frame-stage-head span{font-size:.8rem;font-weight:800;color:#37645c;background:#d7efdd;padding:5px 9px;border-radius:9px}
+#homeTVScenePreview{display:block;touch-action:none;cursor:crosshair;border:2px solid #7eaaa0;background:#e6f3ec}
+#homeTVFrameTip{font-size:.84rem;line-height:1.45;margin:7px 0 12px}
+.frame-timeline{padding:10px;background:#e3efe8;border:1px solid #a8c9bb;border-radius:12px}
+#homeTVFrameMarks{display:block;width:100%;height:28px;aspect-ratio:auto;border:0;border-radius:4px;background:#beced0;cursor:pointer}
+#homeTVFrameSeek{width:100%;accent-color:#226e65;min-height:30px;margin:3px 0}
+.frame-counter-row{display:flex;align-items:center;gap:6px}.frame-counter-row button{flex:1}.frame-num-label{display:flex;align-items:center;gap:5px;font-size:.85rem;font-weight:800}
+.frame-num-label input{width:78px;font:inherit;padding:8px;border:1px solid #abc5b7;border-radius:8px;color:#31594f;background: white}
+.frame-options{display:grid;gap:7px;margin:9px 0;font-size:.84rem;font-weight:700}.frame-options label{display:flex;align-items:center;gap:7px}.frame-options input{width:20px;height:20px;accent-color:#225a59}
+.frame-length{display:flex;align-items:end;gap:7px;flex-wrap:wrap}.frame-length label{flex:1;min-width:135px;margin:0}.frame-length p{font-size:.82rem;flex-basis:100%;margin:0}
+.frame-tools{background:#fff;padding:11px;border:1px solid #c4dbcd;border-radius:12px}.frame-tools h4{font-size:.92rem;margin:13px 0 6px}
+.frame-add-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end}.frame-add-line label{margin:5px 0}.frame-add-line button{margin:5px 0}
+.frame-objects{display:flex;gap:5px;flex-wrap:wrap;min-height:30px;max-height:150px;overflow:auto}.frame-objects button{min-height:38px;font-size:.81rem}.frame-objects small{font-size:.8rem;color:#5b776a;align-self:center}
+.frame-tools #homeTVObjectControls{border-top:1px solid #bcd5ca;margin-top:9px;padding-top:8px}.frame-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.frame-nudge button{font-size:1.2rem}.frame-tools input[type=range]{padding:0;min-height:30px;accent-color:#225a59}
+.frame-bottom{border-top:1px solid #bed7ca;margin-top:13px;padding-top:5px}.frame-bottom .activity-row{max-width:660px;margin:auto}.frame-bottom .activity-row button{width:auto;flex:1}
+#homeTVEraseFrame:disabled,#homeTVPrevKey:disabled,#homeTVNextKey:disabled{opacity:.48}
+@media(max-width:720px){.frame-editor{grid-template-columns:1fr}.frame-counter-row button{font-size:.8rem}.frame-timeline{padding:7px}.frame-num-label input{width:62px}.frame-stage-head strong{font-size:.9rem}.frame-stage-head span{font-size:.72rem}.frame-bottom .activity-row button{min-width:145px}}
+
 </style>
 <link rel="stylesheet" href="../../shared/arcade-nav.css?v=6af3b9ba5701">
 <link rel="stylesheet" href="../../shared/arcade-examples.css?v=6f370884e962">
@@ -603,8 +624,8 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
    </div></div>
  </div>
  <div class="home-activity-panel" id="homeTVActivity" hidden>
-  <div class="tv-heading"><h3>📺 Cove TV</h3><button id="homeTVMake" type="button" class="activity-primary">🎬 Make my own video</button></div>
-  <div class="activity-layout"><div><canvas id="homeTVCanvas" width="600" height="340" aria-label="Cove TV animated video"></canvas>
+  <div class="tv-heading"><h3>📺 Cove TV</h3><div class="tv-header-actions"><button id="homeTVMake" type="button" class="activity-primary">🎬 Make my own video</button><button id="homeTVResume" type="button" hidden>Continue my draft</button></div></div>
+  <div class="activity-layout" id="homeTVWatch"><div><canvas id="homeTVCanvas" width="600" height="340" aria-label="Cove TV animated video"></canvas>
     <div class="home-tv-controls"><button id="homeTVPlay" type="button">▶ Play</button><input id="homeTVSeek" type="range" min="0" max="32" step=".1" value="0" aria-label="Video position"><span id="homeTVTime">0:00 / 0:32</span></div>
     <div class="activity-row"><button id="homeTVReplay" type="button">Replay</button><button id="homeTVNext" type="button">Next video</button></div>
     <p id="homeTVChapter" class="tv-chapter"></p>
@@ -615,20 +636,44 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
    </div>
   </div>
   <section class="tv-studio" id="homeTVStudio" aria-label="Make your own video" hidden>
-   <div class="tv-heading"><h3>🎬 My video studio</h3><button type="button" id="homeTVStudioClose">Close</button></div>
-   <label class="tv-field">Video name<input id="homeTVName" type="text" maxlength="60" placeholder="My amazing adventure"></label>
+   <div class="tv-heading"><h3>🎬 Animation studio</h3><button type="button" id="homeTVStudioClose">Back to TV</button></div>
+   <label class="tv-field">Movie name<input id="homeTVName" type="text" maxlength="60" placeholder="My amazing adventure"></label>
    <div class="tv-scene-strip" id="homeTVScenes" aria-label="Choose a scene"></div>
-   <div class="activity-row"><button id="homeTVAddScene" type="button">+ Add scene</button><button id="homeTVRemoveScene" type="button">Remove scene</button><button id="homeTVMoveScene" type="button">Move scene earlier</button></div>
-   <div class="tv-studio-grid"><div>
-    <label class="tv-field">Place<select id="homeTVPlace"></select></label>
-    <div class="tv-field-pair"><label class="tv-field">Main character<select id="homeTVHero"></select></label><label class="tv-field">Friend<select id="homeTVFriend"></select></label></div>
-    <label class="tv-field">What happens?<select id="homeTVAction"></select></label>
-    <label class="tv-field">Caption or dialogue<input id="homeTVCaption" type="text" maxlength="100" placeholder="We found a magical treasure!"></label>
-    <label class="tv-field">How long?<select id="homeTVDuration"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="12">12 seconds</option></select></label>
-   </div><div><canvas id="homeTVScenePreview" width="600" height="340" aria-label="Preview of the selected scene"></canvas>
-    <button class="activity-primary" id="homeTVPreview" type="button">▶ Preview whole video</button>
-    <button class="activity-primary" id="homeTVSave" type="button">💾 Save video &amp; watch</button>
-    <p id="homeTVStudioStatus" role="status" class="activity-status"></p></div></div>
+   <div class="activity-row"><button id="homeTVAddScene" type="button">+ New scene</button><button id="homeTVRemoveScene" type="button">Remove scene</button><button id="homeTVMoveScene" type="button">Move scene earlier</button></div>
+   <div class="frame-editor">
+    <div class="frame-stage">
+     <div class="frame-stage-head"><strong id="homeTVFrameLabel">Frame 1 / 120</strong><span id="homeTVFrameBadge">Saved frame</span></div>
+     <canvas id="homeTVScenePreview" width="600" height="340" aria-label="Animation stage. Drag characters and props to arrange this frame."></canvas>
+     <button class="activity-primary" id="homeTVPreview" type="button">▶ Preview whole movie</button>
+     <p id="homeTVFrameTip">Add characters and props, then drag them into place. Each change saves this frame.</p>
+     <div class="frame-timeline">
+      <canvas id="homeTVFrameMarks" width="600" height="28" aria-label="Saved frame markers; tap to jump to a frame"></canvas>
+      <input id="homeTVFrameSeek" type="range" min="1" max="120" value="1" step="1" aria-label="Frame timeline">
+      <div class="frame-counter-row"><button type="button" id="homeTVFramePrev">◀ Previous</button><label class="frame-num-label">Frame <input id="homeTVFrameNumber" type="number" min="1" max="120" value="1" inputmode="numeric"></label><button type="button" id="homeTVFrameNext">Next ▶</button></div>
+      <div class="activity-row"><button id="homeTVPrevKey" type="button">Previous saved frame</button><button id="homeTVNextKey" type="button">Next saved frame</button></div>
+      <div class="activity-row"><button id="homeTVCapture" type="button">📷 Capture frame &amp; next</button><button id="homeTVEraseFrame" type="button">Remove saved frame</button></div>
+     </div>
+     <div class="frame-options"><label><input type="checkbox" id="homeTVSmooth" checked> Smooth moves between saved frames</label><label><input type="checkbox" id="homeTVOnion" checked> Show previous pose while editing</label></div>
+     <div class="frame-length"><label class="tv-field">Scene length (frames)<input id="homeTVFrameCount" type="number" min="1" max="7200" step="1" inputmode="numeric" value="120"></label><button type="button" id="homeTVExtend">+ 24 frames</button><p id="homeTVFrameLength"></p></div>
+    </div>
+    <div class="frame-tools">
+     <label class="tv-field">Background<select id="homeTVPlace"></select></label>
+     <label class="tv-field">Dialogue / caption<input id="homeTVCaption" type="text" maxlength="100" placeholder="What do they say?"></label>
+     <div class="frame-add-line"><label class="tv-field">Character<select id="homeTVHero"></select></label><button id="homeTVAddCharacter" type="button">+ Add</button></div>
+     <div class="frame-add-line"><label class="tv-field">Prop<select id="homeTVProp"></select></label><button id="homeTVAddProp" type="button">+ Add</button></div>
+     <h4>Objects on this frame</h4><div id="homeTVObjects" class="frame-objects" aria-label="Select an object"></div>
+     <div id="homeTVObjectControls" hidden>
+      <div class="frame-nudge" aria-label="Move selected object">
+       <button id="homeTVNudgeLeft" type="button" aria-label="Move left">←</button><button id="homeTVNudgeUp" type="button" aria-label="Move up">↑</button><button id="homeTVNudgeDown" type="button" aria-label="Move down">↓</button><button id="homeTVNudgeRight" type="button" aria-label="Move right">→</button>
+      </div>
+      <label class="tv-field">Size <input id="homeTVObjectSize" type="range" min="0.3" max="2.5" step=".05" value="1"></label>
+      <label class="tv-field">Turn <input id="homeTVObjectAngle" type="range" min="-180" max="180" step="5" value="0"></label>
+      <label class="tv-field">Expression<select id="homeTVMood"><option value="happy">😊 Happy</option><option value="surprise">😲 Surprised</option></select></label>
+      <div class="activity-row"><button id="homeTVFlip" type="button">Flip</button><button id="homeTVBringFront" type="button">Bring front</button><button id="homeTVRemoveObject" type="button">Remove</button></div>
+     </div>
+    </div>
+   </div>
+   <div class="frame-bottom"><p id="homeTVStudioStatus" role="status" class="activity-status"></p><div class="activity-row"><button class="activity-primary" id="homeTVSave" type="button">💾 Save movie &amp; watch</button></div></div>
   </section>
  </div>
 </section>
@@ -2894,7 +2939,7 @@ function switchView(next){
  const now=performance.now(),wasFishing=activeView==='fishing';
  if(wasFishing&&next!=='fishing'){if(chestPull){chestPull=null;setPhase('idle')}viewPausedAt=now;stopSteer();if(dragged)dragged.heldUntil=now;dragged=null;dragPointer=null;linePointer=null;}
  if(!wasFishing&&next==='fishing'){const paused=now-viewPausedAt;waitUntil+=paused;computerDue+=paused;recastAt+=paused;phaseStart+=paused;}
- if(activeView==='homes'&&next!=='homes'){pauseCoveTV();if($('homeMapDialog').open)$('homeMapDialog').close();}
+ if(activeView==='homes'&&next!=='homes'){pauseCoveTV();stopTVStudioPreview();if($('homeMapDialog').open)$('homeMapDialog').close();}
  activeView=next;
  const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
  if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
@@ -3642,7 +3687,43 @@ const HOME_SHOWS=[
  tvScene('kitchen','bear','robot','dance','They land safely with a whole cupcake party!')]}
 ];
 const TV_SAVE_KEY='littleFishingCove-my-videos-v1';
-function tvCleanScene(s){return tvScene(TV_PLACES[s?.place]?s.place:'pond',TV_CAST[s?.hero]&&s.hero!=='none'?s.hero:'frog',TV_CAST[s?.friend]?s.friend:'none',TV_ACTIONS[s?.action]?s.action:'explore',String(s?.caption??'').slice(0,100),[5,8,12].includes(Number(s?.seconds))?Number(s.seconds):8);}
+const TV_FPS=24,TV_MAX_FRAMES=7200,TV_MAX_OBJECTS=24;
+const TV_PROPS={gem:'💎 Gem',chest:'🧰 Treasure chest',boat:'⛵ Sailboat',cupcake:'🧁 Cupcake',star:'⭐ Star',flower:'🌸 Flower',balloon:'🎈 Balloon',lily:'🍃 Lily pad',rocket:'🚀 Rocket',cloud:'☁️ Cloud',tree:'🌳 Tree',rock:'🪨 Rock',heart:'💗 Heart',fishbowl:'🫧 Bubble'};
+const TV_STAGE_PLACES={blank:'⬜ Blank stage',...TV_PLACES};
+function frameBound(v,min,max,defaultValue){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):defaultValue;}
+function frameCleanObject(o,i){const kind=Object.hasOwn(TV_CAST,o?.kind)&&o.kind!=='none'?o.kind:Object.hasOwn(TV_PROPS,o?.kind)?o.kind:null;if(!kind)return null;return {id:String(o?.id||'object-'+i).slice(0,70),kind,x:frameBound(o.x,0,600,300),y:frameBound(o.y,0,340,170),size:frameBound(o.size,.3,2.5,1),angle:frameBound(o.angle,-180,180,0),flip:o.flip===-1?-1:1,mood:o.mood==='surprise'?'surprise':'happy'};}
+function frameCleanPose(p){
+ const place=Object.hasOwn(TV_STAGE_PLACES,p?.place)?p.place:'blank',used=new Set();
+ const objects=(Array.isArray(p?.objects)?p.objects:[]).slice(0,TV_MAX_OBJECTS).map(frameCleanObject).filter(o=>o&&!used.has(o.id)&&used.add(o.id));
+ return {place,caption:String(p?.caption??'').slice(0,100),objects};
+}
+function frameCopy(p){return {place:p.place,caption:p.caption,objects:p.objects.map(o=>({...o}))};}
+function frameEmptyPose(){return {place:'blank',caption:'',objects:[]};}
+function frameManualScene(count=120,pose=frameEmptyPose()){
+ const n=Math.round(frameBound(count,1,TV_MAX_FRAMES,120));return {place:pose.place,hero:'frog',friend:'none',action:'explore',caption:pose.caption,seconds:n/TV_FPS,manual:{frameCount:n,smooth:true,keys:[{frame:0,pose:frameCopy(pose)}]}};
+}
+function tvCleanScene(s){
+ if(s?.manual&&Array.isArray(s.manual.keys)){
+  const n=Math.round(frameBound(s.manual.frameCount,1,TV_MAX_FRAMES,120)),unique=new Map();
+  for(const k of s.manual.keys.slice(0,TV_MAX_FRAMES)){if(!Number.isInteger(k?.frame)||k.frame<0||k.frame>=n)continue;unique.set(k.frame,{frame:k.frame,pose:frameCleanPose(k.pose)});}
+  if(!unique.has(0))unique.set(0,{frame:0,pose:frameEmptyPose()});
+  const keys=[...unique.values()].sort((a,b)=>a.frame-b.frame),scene=frameManualScene(n,keys[0].pose);scene.manual.keys=keys;scene.manual.smooth=s.manual.smooth!==false;return scene;
+ }
+ return tvScene(TV_PLACES[s?.place]?s.place:'pond',TV_CAST[s?.hero]&&s.hero!=='none'?s.hero:'frog',TV_CAST[s?.friend]?s.friend:'none',TV_ACTIONS[s?.action]?s.action:'explore',String(s?.caption??'').slice(0,100),[5,8,12].includes(Number(s?.seconds))?Number(s.seconds):8);
+}
+function frameKeyIndex(keys,frame){let lo=0,hi=keys.length;while(lo<hi){const mid=(lo+hi)>>1;if(keys[mid].frame<=frame)lo=mid+1;else hi=mid;}return Math.max(0,lo-1);}
+function framePoseAt(scene,frame){
+ const {keys,smooth,frameCount}=scene.manual;frame=Math.round(frameBound(frame,0,frameCount-1,0));const i=frameKeyIndex(keys,frame),a=keys[i],b=keys[i+1];
+ if(!smooth||!b||a.frame===frame)return frameCopy(a.pose);
+ const f=(frame-a.frame)/(b.frame-a.frame),end=new Map(b.pose.objects.map(o=>[o.id,o])),mix=(x,y)=>x+(y-x)*f;
+ return {place:a.pose.place,caption:a.pose.caption,objects:a.pose.objects.map(o=>{const q=end.get(o.id);return !q?{...o}:{...o,x:mix(o.x,q.x),y:mix(o.y,q.y),size:mix(o.size,q.size),angle:mix(o.angle,q.angle)};})};
+}
+function frameSetPose(scene,frame,pose){
+ const keys=scene.manual.keys,i=frameKeyIndex(keys,frame),entry={frame,pose:frameCleanPose(pose)};
+ if(keys[i].frame===frame)keys[i]=entry;else keys.splice(i+1,0,entry);
+ if(frame===0){scene.place=entry.pose.place;scene.caption=entry.pose.caption;}
+ return entry.pose;
+}
 function loadMyTVVideos(){try{const a=JSON.parse(localStorage.getItem(TV_SAVE_KEY)||'[]');return Array.isArray(a)?a.filter(v=>v&&typeof v.id==='string'&&v.id.startsWith('my-')&&Array.isArray(v.scenes)&&v.scenes.length).map(v=>({id:v.id,title:String(v.title||'My video').slice(0,60),icon:'🎬',description:'Your original cartoon',scenes:v.scenes.slice(0,8).map(tvCleanScene)})):[];}catch{return [];}}
 let myTVVideos=loadMyTVVideos(),tvDraft=null,tvDraftIndex=0,tvPreview=null,tvDeletePending=false;
 const allTVShows=()=>[...HOME_SHOWS,...myTVVideos];
@@ -3730,7 +3811,35 @@ function tvText(c,caption){
  if(line)lines.push(line);if(lines.length>3)lines=lines.slice(0,3);const h=lines.length*21+16,y=334-h;houseRect(c,14,y,572,h,'#193b49e8',null,10);
  c.fillStyle='#fffef7';lines.forEach((s,i)=>c.fillText(s,300,y+9+10+i*21,550));
 }
+function frameDrawProp(c,o){
+ switch(o.kind){
+  case 'gem':path(c,[[0,-34],[28,-9],[20,8],[0,32],[-20,8],[-28,-9]],'#72e5df','#e5fffa',2);path(c,[[0,-34],[0,32],[28,-9]],'#b4a5f1');break;
+  case 'chest':tvChest(c,0,0,o.mood==='surprise');break;
+  case 'boat':tvBoat(c,0,24,0);break;
+  case 'cupcake':tvCupcake(c,0,-6,.9,0);break;
+  case 'star':tvStar(c,0,0,36,'#ffe080',0);break;
+  case 'flower':for(let i=0;i<6;i++)ellipse(c,Math.cos(i*Math.PI/3)*19,Math.sin(i*Math.PI/3)*19,13,13,'#fa9bc2');ellipse(c,0,0,13,13,'#ffdc79');break;
+  case 'balloon':ellipse(c,0,-16,25,34,'#f78caa');ellipse(c,-9,-28,7,12,'#ffcad8');path(c,[[0,16],[-5,24],[5,24]],'#e6658e');c.strokeStyle='#a95a83';c.lineWidth=2;c.beginPath();c.moveTo(0,24);c.quadraticCurveTo(15,36,-2,60);c.stroke();break;
+  case 'lily':ellipse(c,0,0,44,21,'#60a66e');path(c,[[0,0],[43,-9],[38,9]],'#bddde3');ellipse(c,-4,-16,11,9,'#fbb6d3');break;
+  case 'rocket':ellipse(c,0,-8,23,45,'#fff0d3');path(c,[[0,-64],[-23,-24],[23,-24]],'#ed7e99');path(c,[[-17,24],[-32,43],[-10,32]],'#d06c91');path(c,[[17,24],[32,43],[10,32]],'#d06c91');ellipse(c,0,-13,13,13,'#70b7d5');path(c,[[-12,33],[12,33],[0,58]],'#f9b454');break;
+  case 'cloud':tvCloud(c,0,0,1.2,'#fffdf4');break;
+  case 'tree':houseRect(c,-10,5,20,44,'#a77555',null,5);ellipse(c,0,-18,38,37,'#63ac79');ellipse(c,-16,-25,23,22,'#91c78d');break;
+  case 'rock':path(c,[[-38,19],[-41,-3],[-22,-28],[18,-24],[37,-1],[32,21]],'#9caab3','#73899a',2);path(c,[[-22,-28],[18,-24],[5,-5],[-37,5]],'#c8d5da');break;
+  case 'heart':c.fillStyle='#ee8aaa';c.beginPath();c.moveTo(0,30);c.bezierCurveTo(-65,-10,-23,-55,0,-24);c.bezierCurveTo(23,-55,65,-10,0,30);c.fill();break;
+  case 'fishbowl':ellipse(c,0,0,32,32,'#b5f4ff77');c.strokeStyle='#f3ffff';c.lineWidth=3;c.beginPath();c.arc(0,0,32,0,Math.PI*2);c.stroke();ellipse(c,-14,-14,7,9,'#fffefa');break;
+ }
+}
+function frameDrawObject(c,o){c.save();c.translate(o.x,o.y);c.rotate(o.angle*Math.PI/180);c.scale(o.size*o.flip,o.size);if(Object.hasOwn(TV_PROPS,o.kind))frameDrawProp(c,o);else tvCharacter(c,o.kind,0,0,1,1,0,o.mood);c.restore();}
+function frameDrawPose(canvas,pose,{onion=null,selected=null,editor=false}={}){
+ const c=canvas.getContext('2d');c.save();c.setTransform(canvas.width/600,0,0,canvas.height/340,0,0);c.clearRect(0,0,600,340);
+ if(pose.place==='blank')tvGradient(c,'#f1fcff','#c9e8e9');else tvBackground(c,pose.place,0);
+ if(onion){c.save();c.globalAlpha=.23;for(const o of onion.objects)frameDrawObject(c,o);c.restore();}
+ for(const o of pose.objects)frameDrawObject(c,o);
+ if(editor&&selected){const o=pose.objects.find(v=>v.id===selected);if(o){c.save();c.translate(o.x,o.y);c.rotate(o.angle*Math.PI/180);c.strokeStyle='#fff';c.lineWidth=4;c.setLineDash([6,4]);c.strokeRect(-52*o.size,-68*o.size,104*o.size,126*o.size);c.strokeStyle='#207b73';c.lineWidth=2;c.strokeRect(-52*o.size,-68*o.size,104*o.size,126*o.size);c.restore();}}
+ tvText(c,pose.caption);c.restore();
+}
 function drawTVScene(canvas,s,t,index,total){
+ if(s.manual){frameDrawPose(canvas,framePoseAt(s,Math.min(s.manual.frameCount-1,Math.floor(t*TV_FPS))));return;}
  const c=canvas.getContext('2d'),dur=s.seconds,p=tvClamp(t/dur),sin=Math.sin,action=s.action; c.save();c.setTransform(canvas.width/600,0,0,canvas.height/340,0,0);c.clearRect(0,0,600,340);
  tvBackground(c,s.place,t);
  let x=168,y=195+sin(t*3)*7,fx=424,fy=199+sin(t*3+1)*7,scale=1.13,fs=1.02,flip=1,ff=-1,mood='happy';
@@ -3754,7 +3863,7 @@ function drawTVScene(canvas,s,t,index,total){
 }
 function drawCoveTVFrame(){const show=currentTVShow(),f=tvAt(show,coveTV.time);drawTVScene($('homeTVCanvas'),f.scene,f.time,f.index,show.scenes.length);}
 function tvClock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
-function updateCoveTV(){const show=currentTVShow(),length=tvLength(show),f=tvAt(show,coveTV.time);$('homeTVTitle').textContent=show.title;$('homeTVDescription').textContent=show.description||'Your cartoon preview';$('homeTVSeek').max=length;$('homeTVSeek').value=coveTV.time;$('homeTVTime').textContent=tvClock(coveTV.time)+' / '+tvClock(length);$('homeTVChapter').textContent='Scene '+(f.index+1)+' of '+show.scenes.length+' · '+TV_ACTIONS[f.scene.action];$('homeTVPlay').textContent=coveTV.playing?'⏸ Pause':'▶ Play';drawCoveTVFrame();}
+function updateCoveTV(){const show=currentTVShow(),length=tvLength(show),f=tvAt(show,coveTV.time);$('homeTVTitle').textContent=show.title;$('homeTVDescription').textContent=show.description||'Your cartoon preview';$('homeTVSeek').max=length;$('homeTVSeek').value=coveTV.time;$('homeTVTime').textContent=tvClock(coveTV.time)+' / '+tvClock(length);$('homeTVChapter').textContent='Scene '+(f.index+1)+' of '+show.scenes.length+' · '+(f.scene.manual?'Frame '+Math.min(f.scene.manual.frameCount,Math.floor(f.time*TV_FPS)+1)+' / '+f.scene.manual.frameCount:TV_ACTIONS[f.scene.action]);$('homeTVPlay').textContent=coveTV.playing?'⏸ Pause':'▶ Play';drawCoveTVFrame();}
 function tvShowCard(show,i){const b=activityButton('',!tvPreview&&i===coveTV.index,()=>{selectCoveShow(i);playCoveTV();});const image=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');image.className='tv-thumb';image.textContent=show.icon;copy.className='tv-copy';title.textContent=show.title;meta.textContent=tvClock(tvLength(show))+' · '+show.scenes.length+' scenes';copy.append(title,meta);b.append(image,copy);return b;}
 function renderCoveTV(){const all=allTVShows();if(coveTV.index>=all.length)coveTV.index=0;$('homeTVShows').replaceChildren(...HOME_SHOWS.map(tvShowCard));$('homeTVMyVideos').replaceChildren(...myTVVideos.map((v,i)=>tvShowCard(v,i+HOME_SHOWS.length)));$('homeTVMyHeading').hidden=myTVVideos.length===0;$('homeTVManage').hidden=!!tvPreview||coveTV.index<HOME_SHOWS.length;tvDeletePending=false;$('homeTVDelete').textContent='Delete video';updateCoveTV();}
 function pauseCoveTV(){if(coveTV.raf!==null)cancelAnimationFrame(coveTV.raf);coveTV.raf=null;coveTV.last=null;coveTV.playing=false;$('homeTVPlay').textContent='▶ Play';}
@@ -3766,28 +3875,120 @@ $('homeTVSeek').oninput=()=>{coveTV.time=tvClamp(Number($('homeTVSeek').value),0
 $('homeTVReplay').onclick=()=>{pauseCoveTV();coveTV.time=0;playCoveTV();};
 $('homeTVNext').onclick=()=>{selectCoveShow((coveTV.index+1)%allTVShows().length);playCoveTV();};
 function tvSelectOptions(id,choices,excludeNone=false){$(id).replaceChildren(...Object.entries(choices).filter(([k])=>!(excludeNone&&k==='none')).map(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v;return o;}));}
-tvSelectOptions('homeTVPlace',TV_PLACES);tvSelectOptions('homeTVHero',TV_CAST,true);tvSelectOptions('homeTVFriend',TV_CAST);tvSelectOptions('homeTVAction',TV_ACTIONS);
-const tvFields={homeTVPlace:'place',homeTVHero:'hero',homeTVFriend:'friend',homeTVAction:'action',homeTVCaption:'caption',homeTVDuration:'seconds'};
+tvSelectOptions('homeTVPlace',TV_STAGE_PLACES);tvSelectOptions('homeTVHero',TV_CAST,true);tvSelectOptions('homeTVProp',TV_PROPS);
+let editorFrame=0,editorSelected=null,editorDrag=null,editorPreviewRAF=null,editorPreviewStart=null,editorPreviewLast=-1,editorOnion=true,editorNotice='';
 function tvDraftScene(){return tvDraft.scenes[tvDraftIndex];}
-function updateTVScenePreview(){if(!tvDraft)return;const s=tvDraftScene();drawTVScene($('homeTVScenePreview'),s,s.seconds*.68,tvDraftIndex,tvDraft.scenes.length);}
-function renderTVStudio(){if(!tvDraft)return;const s=tvDraftScene();$('homeTVName').value=tvDraft.title;for(const [id,key] of Object.entries(tvFields))$(id).value=s[key];$('homeTVScenes').replaceChildren(...tvDraft.scenes.map((sc,i)=>activityButton((TV_PLACES[sc.place].split(' ')[0])+' Scene '+(i+1),i===tvDraftIndex,()=>{tvDraftIndex=i;renderTVStudio();})));$('homeTVAddScene').disabled=tvDraft.scenes.length>=8;$('homeTVRemoveScene').disabled=tvDraft.scenes.length<=1;$('homeTVMoveScene').disabled=tvDraftIndex===0;$('homeTVStudioStatus').textContent=tvDraft.scenes.length+' scene'+(tvDraft.scenes.length===1?'':'s')+' · '+tvClock(tvLength(tvDraft));updateTVScenePreview();}
-function openTVStudio(video=null){pauseCoveTV();tvDraft=video?JSON.parse(JSON.stringify(video)):{id:null,title:'',icon:'🎬',description:'Your original cartoon',scenes:[tvScene('pond','frog','rabbit','jump','Once upon a time...')]};tvDraftIndex=0;$('homeTVStudio').hidden=false;renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}
-$('homeTVMake').onclick=()=>openTVStudio();
+function editorScene(){return tvDraftScene();}
+function editorPose(){return framePoseAt(editorScene(),editorFrame);}
+function editorMakeObject(kind,x=300,y=171){return {id:'obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),kind,x,y,size:1,angle:0,flip:1,mood:'happy'};}
+function editorObjectName(o){return TV_PROPS[o.kind]||TV_CAST[o.kind]||o.kind;}
+function editorExact(){const k=editorScene().manual.keys;return k[frameKeyIndex(k,editorFrame)].frame===editorFrame;}
+function editorMutate(change,refresh=true){if(!tvDraft)return;stopTVStudioPreview(false);const p=editorPose();change(p);frameSetPose(editorScene(),editorFrame,p);editorNotice='';if(refresh)renderEditorFrame();}
+function editorSetObject(change,refresh=true){editorMutate(p=>{const o=p.objects.find(v=>v.id===editorSelected);if(o)change(o,p);},refresh);}
+function editorSeek(f){if(!tvDraft)return;stopTVStudioPreview(false);editorFrame=Math.round(frameBound(f,0,editorScene().manual.frameCount-1,0));editorNotice='';renderEditorFrame();}
+function editorJumpKey(dir){const keys=editorScene().manual.keys;const k=dir>0?keys.find(k=>k.frame>editorFrame):[...keys].reverse().find(k=>k.frame<editorFrame);if(k)editorSeek(k.frame);}
+function editorFrameSeconds(s){const n=s.manual.frameCount/TV_FPS;return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})+' seconds';}
+function editorDrawMarks(){
+ const cv=$('homeTVFrameMarks'),c=cv.getContext('2d'),m=editorScene().manual,n=m.frameCount;
+ c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#bfd4cc';c.fillRect(0,0,600,28);
+ const x=f=>8+(n===1?0:f/(n-1))*584;
+ c.strokeStyle='#8ea8a0';c.lineWidth=1;for(let i=0;i<=10;i++){const a=8+i*58.4;c.beginPath();c.moveTo(a,18);c.lineTo(a,28);c.stroke();}
+ c.fillStyle='#226e65';for(const k of m.keys){c.fillRect(x(k.frame)-1,4,3,20);}
+ c.strokeStyle='#f06f6c';c.lineWidth=3;c.beginPath();c.moveTo(x(editorFrame),0);c.lineTo(x(editorFrame),28);c.stroke();
+}
+function updateTVScenePreview(){if(!tvDraft)return;const p=editorPose(),keys=editorScene().manual.keys,i=frameKeyIndex(keys,editorFrame),prior=keys[i].frame===editorFrame?keys[i-1]:keys[i];frameDrawPose($('homeTVScenePreview'),p,{selected:editorSelected,editor:true,onion:editorOnion&&editorFrame>0&&prior?prior.pose:null});}
+function editorRenderObjects(p){
+ if(!p.objects.some(o=>o.id===editorSelected))editorSelected=null;
+ const list=$('homeTVObjects');
+ if(!p.objects.length){const n=document.createElement('small');n.textContent='No objects yet. Add one above.';list.replaceChildren(n);}
+ else list.replaceChildren(...p.objects.map((o,i)=>activityButton(editorObjectName(o)+' '+(p.objects.filter(x=>x.kind===o.kind).length>1?i+1:''),o.id===editorSelected,()=>{stopTVStudioPreview(false);editorSelected=o.id;renderEditorFrame();})));
+ const selected=p.objects.find(o=>o.id===editorSelected);$('homeTVObjectControls').hidden=!selected;
+ if(selected){$('homeTVObjectSize').value=selected.size;$('homeTVObjectAngle').value=selected.angle;$('homeTVMood').value=selected.mood;}
+ $('homeTVAddCharacter').disabled=p.objects.length>=TV_MAX_OBJECTS;$('homeTVAddProp').disabled=p.objects.length>=TV_MAX_OBJECTS;
+}
+function renderEditorFrame({preserveCaption=false}={}){
+ if(!tvDraft)return;const s=editorScene(),m=s.manual,p=editorPose(),n=m.frameCount,exact=editorExact();
+ $('homeTVFrameLabel').textContent='Frame '+(editorFrame+1).toLocaleString()+' / '+n.toLocaleString();$('homeTVFrameBadge').textContent=exact?'Saved frame':m.smooth?'In-between frame':'Held frame';
+ $('homeTVFrameSeek').max=n;$('homeTVFrameSeek').value=editorFrame+1;$('homeTVFrameNumber').max=n;$('homeTVFrameNumber').value=editorFrame+1;$('homeTVFrameCount').value=n;
+ $('homeTVFramePrev').disabled=editorFrame===0;$('homeTVFrameNext').disabled=editorFrame===n-1;$('homeTVPrevKey').disabled=!m.keys.some(k=>k.frame<editorFrame);$('homeTVNextKey').disabled=!m.keys.some(k=>k.frame>editorFrame);$('homeTVEraseFrame').disabled=!exact||editorFrame===0;
+ $('homeTVCapture').disabled=editorFrame===TV_MAX_FRAMES-1;$('homeTVExtend').disabled=n>=TV_MAX_FRAMES;
+ $('homeTVSmooth').checked=m.smooth;$('homeTVOnion').checked=editorOnion;$('homeTVPlace').value=p.place;if(!preserveCaption)$('homeTVCaption').value=p.caption;
+ $('homeTVFrameLength').textContent=editorFrameSeconds(s)+' at '+TV_FPS+' frames per second · '+m.keys.length.toLocaleString()+' saved pose'+(m.keys.length===1?'':'s')+'.';
+ const total=tvDraft.scenes.reduce((sum,v)=>sum+v.manual.frameCount,0);
+ $('homeTVStudioStatus').textContent=editorNotice||tvDraft.scenes.length+' scene'+(tvDraft.scenes.length===1?'':'s')+' · '+total.toLocaleString()+' total frames · '+tvClock(tvLength(tvDraft));
+ editorRenderObjects(p);editorDrawMarks();updateTVScenePreview();
+}
+function renderTVStudio(){if(!tvDraft)return;$('homeTVName').value=tvDraft.title;$('homeTVScenes').replaceChildren(...tvDraft.scenes.map((sc,i)=>activityButton('Scene '+(i+1)+' · '+sc.manual.frameCount+' frames',i===tvDraftIndex,()=>{stopTVStudioPreview(false);tvDraftIndex=i;editorFrame=0;editorSelected=null;editorNotice='';renderTVStudio();})));$('homeTVAddScene').disabled=tvDraft.scenes.length>=8;$('homeTVRemoveScene').disabled=tvDraft.scenes.length<=1;$('homeTVMoveScene').disabled=tvDraftIndex===0;renderEditorFrame();}
+function editorSetLength(value){
+ if(!tvDraft)return;stopTVStudioPreview(false);const s=editorScene(),m=s.manual,last=m.keys[m.keys.length-1].frame+1,desired=Math.round(frameBound(value,1,TV_MAX_FRAMES,m.frameCount)),n=Math.max(last,desired);
+ editorNotice=n>desired?'Remove later saved frames before shortening the scene.':'';m.frameCount=n;s.seconds=n/TV_FPS;editorFrame=Math.min(editorFrame,n-1);renderTVStudio();
+}
+function editorAddObject(kind){if(!tvDraft||editorPose().objects.length>=TV_MAX_OBJECTS)return;const count=editorPose().objects.length,o=editorMakeObject(kind,120+(count%4)*114,133+(Math.floor(count/4)%3)*60);editorSelected=o.id;editorMutate(p=>p.objects.push(o));}
+function editorShow(open){$('homeTVWatch').hidden=open;$('homeTVMake').hidden=open;$('homeTVStudio').hidden=!open;$('homeTVResume').hidden=open||!tvDraft;if(open){renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}}
+function editorFromLegacy(s){const pose={place:s.place,caption:s.caption,objects:[editorMakeObject(s.hero,160,176)]};if(s.friend!=='none')pose.objects.push(editorMakeObject(s.friend,435,176));return frameManualScene(Math.round(s.seconds*TV_FPS),pose);}
+function openTVStudio(video=null){
+ pauseCoveTV();stopTVStudioPreview(false);const legacy=video&&video.scenes.some(s=>!s.manual);
+ if(video){tvDraft={...JSON.parse(JSON.stringify(video)),id:legacy?null:video.id,title:legacy?video.title+' (new edit)':video.title,scenes:video.scenes.map(s=>s.manual?tvCleanScene(s):editorFromLegacy(s))};}
+ else tvDraft={id:null,title:'',icon:'🎬',description:'Your original animation',scenes:[frameManualScene()]};
+ tvDraftIndex=0;editorFrame=0;editorSelected=null;editorNotice=legacy?'This older cartoon is a new editable copy. The original is kept.':'';
+ editorShow(true);
+}
+$('homeTVMake').onclick=()=>{if(tvDraft){if(!$('homeTVMake').dataset.confirmNew){$('homeTVMake').dataset.confirmNew='yes';$('homeTVMake').textContent='Tap again for a new movie';return;}}delete $('homeTVMake').dataset.confirmNew;$('homeTVMake').textContent='🎬 Make my own video';openTVStudio();};
+$('homeTVResume').onclick=()=>{delete $('homeTVMake').dataset.confirmNew;$('homeTVMake').textContent='🎬 Make my own video';pauseCoveTV();if(tvDraft)editorShow(true);};
 $('homeTVEdit').onclick=()=>{const show=currentTVShow();if(show.id?.startsWith('my-'))openTVStudio(show);};
 $('homeTVName').oninput=()=>{if(tvDraft)tvDraft.title=$('homeTVName').value;};
-for(const [id,key] of Object.entries(tvFields)){$(id).addEventListener(id==='homeTVCaption'?'input':'change',()=>{if(!tvDraft)return;tvDraftScene()[key]=key==='seconds'?Number($(id).value):$(id).value;if(key==='caption')updateTVScenePreview();else renderTVStudio();});}
-$('homeTVAddScene').onclick=()=>{if(!tvDraft||tvDraft.scenes.length>=8)return;tvDraft.scenes.push({...tvDraftScene(),caption:''});tvDraftIndex=tvDraft.scenes.length-1;renderTVStudio();};
-$('homeTVRemoveScene').onclick=()=>{if(!tvDraft||tvDraft.scenes.length<=1)return;tvDraft.scenes.splice(tvDraftIndex,1);tvDraftIndex=Math.min(tvDraftIndex,tvDraft.scenes.length-1);renderTVStudio();};
-$('homeTVMoveScene').onclick=()=>{if(!tvDraft||tvDraftIndex===0)return;const a=tvDraft.scenes,i=tvDraftIndex;[a[i-1],a[i]]=[a[i],a[i-1]];tvDraftIndex--;renderTVStudio();};
+$('homeTVPlace').onchange=()=>editorMutate(p=>p.place=$('homeTVPlace').value);
+$('homeTVCaption').oninput=()=>{const v=$('homeTVCaption').value;editorMutate(p=>p.caption=v,false);renderEditorFrame({preserveCaption:true});};
+$('homeTVAddCharacter').onclick=()=>editorAddObject($('homeTVHero').value);
+$('homeTVAddProp').onclick=()=>editorAddObject($('homeTVProp').value);
+$('homeTVFrameSeek').oninput=()=>editorSeek(Number($('homeTVFrameSeek').value)-1);
+$('homeTVFrameNumber').onchange=()=>editorSeek(Number($('homeTVFrameNumber').value)-1);
+$('homeTVFrameMarks').onclick=e=>{if(!tvDraft)return;const r=e.currentTarget.getBoundingClientRect(),f=frameBound((e.clientX-r.left)/r.width,0,1,0);editorSeek(Math.round(f*(editorScene().manual.frameCount-1)));};
+$('homeTVFramePrev').onclick=()=>editorSeek(editorFrame-1);$('homeTVFrameNext').onclick=()=>editorSeek(editorFrame+1);$('homeTVPrevKey').onclick=()=>editorJumpKey(-1);$('homeTVNextKey').onclick=()=>editorJumpKey(1);
+$('homeTVFrameCount').onchange=()=>editorSetLength($('homeTVFrameCount').value);$('homeTVExtend').onclick=()=>editorSetLength(editorScene().manual.frameCount+24);
+$('homeTVSmooth').onchange=()=>{stopTVStudioPreview(false);editorScene().manual.smooth=$('homeTVSmooth').checked;renderEditorFrame();};
+$('homeTVOnion').onchange=()=>{stopTVStudioPreview(false);editorOnion=$('homeTVOnion').checked;updateTVScenePreview();};
+$('homeTVCapture').onclick=()=>{if(!tvDraft||editorFrame>=TV_MAX_FRAMES-1)return;stopTVStudioPreview(false);let s=editorScene();frameSetPose(s,editorFrame,editorPose());if(editorFrame===s.manual.frameCount-1){s.manual.frameCount++;s.seconds=s.manual.frameCount/TV_FPS;}editorFrame++;editorNotice='Captured! Move something to make your next frame.';renderTVStudio();};
+$('homeTVEraseFrame').onclick=()=>{if(!tvDraft||editorFrame===0)return;stopTVStudioPreview(false);const s=editorScene();s.manual.keys=s.manual.keys.filter(k=>k.frame!==editorFrame);editorNotice='Saved pose removed. The frame is still part of the movie.';renderEditorFrame();};
+for(const [id,dx,dy] of [['homeTVNudgeLeft',-10,0],['homeTVNudgeRight',10,0],['homeTVNudgeUp',0,-10],['homeTVNudgeDown',0,10]])$(id).onclick=()=>editorSetObject(o=>{o.x=frameBound(o.x+dx,0,600,300);o.y=frameBound(o.y+dy,0,340,170);});
+$('homeTVObjectSize').oninput=()=>editorSetObject(o=>o.size=Number($('homeTVObjectSize').value));
+$('homeTVObjectAngle').oninput=()=>editorSetObject(o=>o.angle=Number($('homeTVObjectAngle').value));
+$('homeTVMood').onchange=()=>editorSetObject(o=>o.mood=$('homeTVMood').value);
+$('homeTVFlip').onclick=()=>editorSetObject(o=>o.flip=-o.flip);
+$('homeTVBringFront').onclick=()=>editorSetObject((o,p)=>{p.objects=p.objects.filter(v=>v.id!==o.id);p.objects.push(o);});
+$('homeTVRemoveObject').onclick=()=>editorMutate(p=>{p.objects=p.objects.filter(o=>o.id!==editorSelected);editorSelected=null;});
+function editorCanvasPoint(e){const r=$('homeTVScenePreview').getBoundingClientRect();return {x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*340/r.height};}
+$('homeTVScenePreview').onpointerdown=e=>{if(!tvDraft)return;stopTVStudioPreview(false);const p=editorCanvasPoint(e),objects=editorPose().objects;
+ const o=[...objects].reverse().find(o=>{const a=-o.angle*Math.PI/180,dx=p.x-o.x,dy=p.y-o.y,x=(dx*Math.cos(a)-dy*Math.sin(a))/o.size,y=(dx*Math.sin(a)+dy*Math.cos(a))/o.size;return Math.abs(x)<65&&y>-77&&y<70;});
+ editorSelected=o?.id||null;renderEditorFrame();if(!o)return;editorDrag={id:e.pointerId,dx:p.x-o.x,dy:p.y-o.y,x:p.x,y:p.y};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
+};
+$('homeTVScenePreview').onpointermove=e=>{if(!editorDrag||editorDrag.id!==e.pointerId)return;const p=editorCanvasPoint(e);if(Math.abs(p.x-editorDrag.x)+Math.abs(p.y-editorDrag.y)<.7)return;editorDrag.x=p.x;editorDrag.y=p.y;editorSetObject(o=>{o.x=frameBound(p.x-editorDrag.dx,0,600,300);o.y=frameBound(p.y-editorDrag.dy,0,340,170);},false);updateTVScenePreview();};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('homeTVScenePreview').addEventListener(event,()=>{if(editorDrag){editorDrag=null;renderEditorFrame();}});
+$('homeTVAddScene').onclick=()=>{if(!tvDraft||tvDraft.scenes.length>=8)return;stopTVStudioPreview(false);tvDraft.scenes.push(frameManualScene());tvDraftIndex=tvDraft.scenes.length-1;editorFrame=0;editorSelected=null;editorNotice='';renderTVStudio();};
+$('homeTVRemoveScene').onclick=()=>{if(!tvDraft||tvDraft.scenes.length<=1)return;stopTVStudioPreview(false);tvDraft.scenes.splice(tvDraftIndex,1);tvDraftIndex=Math.min(tvDraftIndex,tvDraft.scenes.length-1);editorFrame=0;editorSelected=null;editorNotice='';renderTVStudio();};
+$('homeTVMoveScene').onclick=()=>{if(!tvDraft||tvDraftIndex===0)return;stopTVStudioPreview(false);const a=tvDraft.scenes,i=tvDraftIndex;[a[i-1],a[i]]=[a[i],a[i-1]];tvDraftIndex--;renderTVStudio();};
+function stopTVStudioPreview(refresh=true){const running=editorPreviewRAF!==null;if(running)cancelAnimationFrame(editorPreviewRAF);editorPreviewRAF=null;editorPreviewStart=null;editorPreviewLast=-1;$('homeTVPreview').textContent='▶ Preview whole movie';if(running&&refresh&&tvDraft)renderEditorFrame();}
+function editorPreviewTick(now){
+ if(editorPreviewRAF===null||!tvDraft)return;if(editorPreviewStart===null)editorPreviewStart=now;const t=(now-editorPreviewStart)/1000,len=tvLength(tvDraft);
+ if(t>=len){stopTVStudioPreview(false);editorNotice='Preview finished! Keep editing or save your movie.';renderEditorFrame();return;}
+ const f=tvAt(tvDraft,t),frame=Math.min(f.scene.manual.frameCount-1,Math.floor(f.time*TV_FPS)),k=f.index*TV_MAX_FRAMES+frame;
+ if(k!==editorPreviewLast){drawTVScene($('homeTVScenePreview'),f.scene,f.time,f.index,tvDraft.scenes.length);$('homeTVFrameLabel').textContent='Playing scene '+(f.index+1)+' · Frame '+(frame+1);$('homeTVFrameBadge').textContent='Preview';editorPreviewLast=k;}
+ editorPreviewRAF=requestAnimationFrame(editorPreviewTick);
+}
+$('homeTVPreview').onclick=()=>{if(!tvDraft)return;if(editorPreviewRAF!==null){stopTVStudioPreview();return;}pauseCoveTV();$('homeTVPreview').textContent='■ Stop preview';editorPreviewStart=null;editorPreviewLast=-1;editorPreviewRAF=requestAnimationFrame(editorPreviewTick);};
 function saveTVCollection(){try{localStorage.setItem(TV_SAVE_KEY,JSON.stringify(myTVVideos));return true;}catch{return false;}}
-$('homeTVStudioClose').onclick=()=>{$('homeTVStudio').hidden=true;tvDraft=null;if(tvPreview){selectCoveShow(coveTV.index);}};
-$('homeTVPreview').onclick=()=>{if(!tvDraft)return;pauseCoveTV();tvPreview=JSON.parse(JSON.stringify({...tvDraft,title:tvDraft.title.trim()||'My video (preview)',description:'Preview · not saved yet'}));coveTV.time=0;renderCoveTV();playCoveTV();$('homeTVCanvas').scrollIntoView({behavior:'smooth',block:'center'});};
-$('homeTVSave').onclick=()=>{if(!tvDraft)return;const v={...tvDraft,id:tvDraft.id||'my-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:tvDraft.title.trim()||'My video',scenes:tvDraft.scenes.map(tvCleanScene)};const old=myTVVideos.findIndex(x=>x.id===v.id);if(old<0)myTVVideos.push(v);else myTVVideos[old]=v;const persisted=saveTVCollection();tvDraft=null;$('homeTVStudio').hidden=true;selectCoveShow(HOME_SHOWS.length+(old<0?myTVVideos.length-1:old));if(!persisted)$('homeTVDescription').textContent='Video saved for this visit only (device storage unavailable).';playCoveTV();$('homeTVCanvas').scrollIntoView({behavior:'smooth',block:'center'});};
-$('homeTVDelete').onclick=()=>{const show=currentTVShow();if(!show.id?.startsWith('my-'))return;if(!tvDeletePending){tvDeletePending=true;$('homeTVDelete').textContent='Tap again to delete';return;}myTVVideos=myTVVideos.filter(v=>v.id!==show.id);saveTVCollection();if(tvDraft?.id===show.id){tvDraft=null;$('homeTVStudio').hidden=true;}selectCoveShow(0);};
+$('homeTVStudioClose').onclick=()=>{stopTVStudioPreview();editorShow(false);renderCoveTV();$('homeTVActivity').scrollIntoView({behavior:'smooth',block:'start'});};
+$('homeTVSave').onclick=()=>{
+ if(!tvDraft)return;stopTVStudioPreview(false);const v={...tvDraft,id:tvDraft.id||'my-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:tvDraft.title.trim()||'My animation',scenes:tvDraft.scenes.map(tvCleanScene)};
+ const original=myTVVideos,old=myTVVideos.findIndex(x=>x.id===v.id);myTVVideos=[...myTVVideos];if(old<0)myTVVideos.push(v);else myTVVideos[old]=v;
+ if(!saveTVCollection()){myTVVideos=original;editorNotice='Device storage is full or unavailable. Your draft is still here.';renderEditorFrame();return;}
+ tvDraft=null;editorShow(false);selectCoveShow(HOME_SHOWS.length+(old<0?myTVVideos.length-1:old));playCoveTV();$('homeTVCanvas').scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('homeTVDelete').onclick=()=>{const show=currentTVShow();if(!show.id?.startsWith('my-'))return;if(!tvDeletePending){tvDeletePending=true;$('homeTVDelete').textContent='Tap again to delete';return;}myTVVideos=myTVVideos.filter(v=>v.id!==show.id);saveTVCollection();if(tvDraft?.id===show.id){tvDraft=null;editorShow(false);}selectCoveShow(0);};
 
 function syncHomeActivities(){
  const inside=activeView==='homes'&&homeRoom==='inside',room=inside?homeRoomId:null;
- if(room!=='living')pauseCoveTV();
+ if(room!=='living'){pauseCoveTV();stopTVStudioPreview();}
  for(const b of document.querySelectorAll('[data-home-room]')){const on=b.dataset.homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeMapRoomLabel').textContent=HOME_ROOMS[homeRoomId].name+' floor map';
  const panels={kitchen:['homeKitchenActivity','🍳 Cook food'],bathroom:['homeBathActivity','🪥 Brush teeth'],living:['homeTVActivity','📺 Watch TV']};
