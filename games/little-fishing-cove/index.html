@@ -266,6 +266,9 @@
 .locations.water-tools{display:flex;flex-wrap:wrap;margin-top:0;gap:7px}
 .locations.water-tools button{flex:1;min-width:135px;min-height:44px}
 @media(max-width:550px){.locations.water-picker{gap:5px}.locations.water-tools{gap:5px}.locations.water-tools button{min-width:0;flex:1}}
+/* Double-tap belongs to the game, not the browser. Keep pinch zoom and scrolling outside the lake. */
+html,body,.board,#fishInfoDialog{touch-action:manipulation}
+#lake{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* Fish identification card — same artwork as the swimming fish. */
 #fishInfoDialog{position:fixed;width:min(310px,calc(100% - 32px));max-width:none;border:2px solid #bcdcd5;border-radius:21px;background:#f7fbf3;color:#1f514e;box-shadow:0 16px 48px #153b4555;padding:16px;text-align:center;overflow:visible}
 #fishInfoDialog::backdrop{background:#183f4b65}
@@ -788,6 +791,13 @@ function nearestMovableFish(pt,radius){
  const target=pool.filter(f=>!(f===waitingFish&&phase==='reel')).map(f=>({f,d:Math.hypot(f.x-pt.x,f.y-pt.y)})).sort((a,b)=>a.d-b.d)[0];
  return target&&target.d<radius?target:null;
 }
+// On touch browsers (including iPad WebViews), cancel native touch gestures on
+// the lake explicitly. Pointer events still handle aiming, dragging and fish cards.
+// Keep this confined to the canvas so controls, scrolling and pinch zoom elsewhere work.
+function preventLakeTouchGesture(e){if(e.cancelable)e.preventDefault();}
+canvas.addEventListener('touchstart',preventLakeTouchGesture,{passive:false});
+canvas.addEventListener('touchend',preventLakeTouchGesture,{passive:false});
+canvas.addEventListener('dblclick',preventLakeTouchGesture);
 // Track actual short taps, not drags. Pointer events work for touch, mouse and pen.
 const fishTapStarts=new Map();let lastFishTap=null;
 function fishAtPoint(pt){
@@ -845,7 +855,7 @@ canvas.addEventListener('pointerup',e=>{
  const now=performance.now(),prev=lastFishTap,near=prev&&Math.hypot(a.x-prev.x,a.y-prev.y)<=25;
  const same=prev&&prev.fish&&(a.fish===prev.fish||(near&&(!a.fish||a.fish.id===prev.fish.id)));
  if(same&&now-prev.time<=550&&a.zone===prev.zone&&a.mode===prev.mode&&a.pointerType===prev.pointerType&&pool.includes(prev.fish)){
-  lastFishTap=null;showFishInfo(prev.fish);return;
+  if(e.cancelable)e.preventDefault();lastFishTap=null;showFishInfo(prev.fish);return;
  }
  lastFishTap=a.fish?{...a,time:now}:null;
 });
