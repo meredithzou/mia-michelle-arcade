@@ -372,7 +372,16 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .tv-list{display:grid;gap:7px;margin:8px 0}.tv-list button{display:flex;text-align:left;gap:9px;align-items:center;justify-content:flex-start;padding:7px;width:100%}
 .tv-list .tv-thumb{display:grid;place-items:center;flex:0 0 66px;min-height:46px;line-height:1.2;font-size:26px;border-radius:8px;background:linear-gradient(145deg,#bbe8e3,#63a8cb)}
 .tv-list .tv-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.tv-copy small{font-size:.75rem;font-weight:600;opacity:.85}.tv-copy strong{font-size:.91rem}
-#homeTVMyHeading{font-size:.96rem;margin:12px 0 0}.tv-chapter{font-size:.82rem}.tv-studio{margin-top:15px;padding:14px;border:2px solid #c4dbcd;border-radius:14px;background:#f1f8f3}
+#homeTVMyHeading{font-size:1rem;margin:12px 0 0}
+#homeTVMyPanel[hidden],#homeTVShows[hidden],#homeTVLibraryTabs[hidden],#homeTVLibraryStatus:empty{display:none}
+#homeTVLibraryTabs{display:flex;flex-wrap:wrap;gap:7px}
+#homeTVLibraryTabs button{min-height:42px}
+.tv-saved-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;border:1px solid #c4dbcd;border-radius:12px;padding:6px;background:#f5faf7}
+.tv-list .tv-saved-card .tv-delete-button,.tv-list .tv-saved-card .tv-confirm-button{background:#fff0ed;border-color:#c86b65;color:#8e2929;width:auto;min-height:44px;justify-content:center;text-align:center;font-size:.84rem;font-weight:800}
+.tv-saved-card .tv-delete-confirm{grid-column:1/-1;background:#fff0ed;border-radius:8px;padding:9px;display:grid;gap:7px;color:#802828;overflow-wrap:anywhere;font-size:.9rem}
+.tv-delete-confirm .activity-row{margin:0}
+#homeTVLibraryStatus{font-size:.88rem;font-weight:700;color:#3f6559;margin-top:7px}
+@media(max-width:440px){.tv-saved-card{grid-template-columns:minmax(0,1fr)}.tv-list .tv-saved-card .tv-delete-button{width:100%}}.tv-chapter{font-size:.82rem}.tv-studio{margin-top:15px;padding:14px;border:2px solid #c4dbcd;border-radius:14px;background:#f1f8f3}
 .tv-studio[hidden],#homeTVManage[hidden],#homeTVMyHeading[hidden]{display:none}
 .tv-studio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin-top:10px;align-items:start}
 .tv-field{display:grid;gap:4px;font-size:.86rem;font-weight:800;margin:8px 0;min-width:0}
@@ -633,15 +642,16 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
    </div></div>
  </div>
  <div class="home-activity-panel" id="homeTVActivity" hidden>
-  <div class="tv-heading"><h3>📺 Cove TV</h3><div class="tv-header-actions"><button id="homeTVMake" type="button" class="activity-primary">🎬 Make my own video</button><button id="homeTVResume" type="button" hidden>Continue my draft</button></div></div>
+  <div class="tv-heading"><h3>📺 Cove TV</h3><div id="homeTVLibraryTabs" aria-label="Video libraries"><button type="button" id="homeTVAllButton" aria-pressed="true" class="active">Cove shows</button><button type="button" id="homeTVMyButton" aria-pressed="false">🎬 My Videos (0)</button></div><div class="tv-header-actions"><button id="homeTVMake" type="button" class="activity-primary">🎬 Make my own video</button><button id="homeTVResume" type="button" hidden>Continue my draft</button></div></div>
   <div class="activity-layout" id="homeTVWatch"><div><canvas id="homeTVCanvas" width="600" height="340" aria-label="Cove TV animated video"></canvas>
     <div class="home-tv-controls"><button id="homeTVPlay" type="button">▶ Play</button><input id="homeTVSeek" type="range" min="0" max="32" step=".1" value="0" aria-label="Video position"><span id="homeTVTime">0:00 / 0:32</span></div>
     <div class="activity-row"><button id="homeTVReplay" type="button">Replay</button><button id="homeTVNext" type="button">Next video</button></div>
     <p id="homeTVChapter" class="tv-chapter"></p>
    </div><div><p id="homeTVTitle" class="activity-status"></p><p id="homeTVDescription"></p>
     <div class="tv-list" id="homeTVShows" aria-label="Choose a video"></div>
-    <h4 id="homeTVMyHeading" hidden>My videos</h4><div class="tv-list" id="homeTVMyVideos" aria-label="My saved videos"></div>
-    <div class="activity-row" id="homeTVManage" hidden><button id="homeTVEdit" type="button">Edit my video</button><button id="homeTVDelete" type="button">Delete video</button></div>
+    <section id="homeTVMyPanel" hidden><h4 id="homeTVMyHeading">My Videos</h4><p id="homeTVMyEmpty" hidden>No saved videos yet. Make a video, then press Save movie &amp; watch.</p><div class="tv-list" id="homeTVMyVideos" aria-label="My saved videos"></div>
+    <div class="activity-row" id="homeTVManage" hidden><button id="homeTVEdit" type="button">Edit my video</button></div></section>
+    <p id="homeTVLibraryStatus" role="status" aria-live="polite"></p>
    </div>
   </div>
   <section class="tv-studio" id="homeTVStudio" aria-label="Make your own video" hidden>
@@ -3764,7 +3774,7 @@ function frameSetPose(scene,frame,pose){
  return entry.pose;
 }
 function loadMyTVVideos(){try{const a=JSON.parse(localStorage.getItem(TV_SAVE_KEY)||'[]');return Array.isArray(a)?a.filter(v=>v&&typeof v.id==='string'&&v.id.startsWith('my-')&&Array.isArray(v.scenes)&&v.scenes.length).map(v=>({id:v.id,title:String(v.title||'My video').slice(0,60),icon:'🎬',description:'Your original cartoon',scenes:v.scenes.slice(0,8).map(tvCleanScene)})):[];}catch{return [];}}
-let myTVVideos=loadMyTVVideos(),tvDraft=null,tvDraftIndex=0,tvPreview=null,tvDeletePending=false;
+let myTVVideos=loadMyTVVideos(),tvDraft=null,tvDraftIndex=0,tvPreview=null,tvDeletePending=null,tvLibraryMine=false;
 const allTVShows=()=>[...HOME_SHOWS,...myTVVideos];
 const coveTV={index:0,time:0,playing:false,last:null,raf:null};
 const currentTVShow=()=>tvPreview||allTVShows()[coveTV.index]||HOME_SHOWS[0];
@@ -3956,11 +3966,36 @@ function drawCoveTVFrame(){const show=currentTVShow(),f=tvAt(show,coveTV.time);d
 function tvClock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
 function updateCoveTV(){const show=currentTVShow(),length=tvLength(show),f=tvAt(show,coveTV.time);$('homeTVTitle').textContent=show.title;$('homeTVDescription').textContent=show.description||'Your cartoon preview';$('homeTVSeek').max=length;$('homeTVSeek').value=coveTV.time;$('homeTVTime').textContent=tvClock(coveTV.time)+' / '+tvClock(length);$('homeTVChapter').textContent='Scene '+(f.index+1)+' of '+show.scenes.length+' · '+(f.scene.manual?'Frame '+Math.min(f.scene.manual.frameCount,Math.floor(f.time*TV_FPS)+1)+' / '+f.scene.manual.frameCount:TV_ACTIONS[f.scene.action]);$('homeTVPlay').textContent=coveTV.playing?'⏸ Pause':'▶ Play';drawCoveTVFrame();}
 function tvShowCard(show,i){const b=activityButton('',!tvPreview&&i===coveTV.index,()=>{selectCoveShow(i);playCoveTV();});const image=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');image.className='tv-thumb';image.textContent=show.icon;copy.className='tv-copy';title.textContent=show.title;meta.textContent=tvClock(tvLength(show))+' · '+show.scenes.length+' scenes';copy.append(title,meta);b.append(image,copy);return b;}
-function renderCoveTV(){const all=allTVShows();if(coveTV.index>=all.length)coveTV.index=0;$('homeTVShows').replaceChildren(...HOME_SHOWS.map(tvShowCard));$('homeTVMyVideos').replaceChildren(...myTVVideos.map((v,i)=>tvShowCard(v,i+HOME_SHOWS.length)));$('homeTVMyHeading').hidden=myTVVideos.length===0;$('homeTVManage').hidden=!!tvPreview||coveTV.index<HOME_SHOWS.length;tvDeletePending=false;$('homeTVDelete').textContent='Delete video';updateCoveTV();}
+function tvSavedCard(show,i){
+ const row=document.createElement('div');row.className='tv-saved-card';
+ const card=tvShowCard(show,i+HOME_SHOWS.length);
+ const del=activityButton('🗑 Delete my video',false,()=>{tvDeletePending=show.id;$('homeTVLibraryStatus').textContent='';renderTVLibrary();});
+ del.className='tv-delete-button';del.removeAttribute('aria-pressed');del.setAttribute('aria-label','Delete my video: '+show.title);row.append(card,del);
+ if(tvDeletePending===show.id){
+  const confirm=document.createElement('div'),question=document.createElement('strong'),actions=document.createElement('div');
+  confirm.className='tv-delete-confirm';question.textContent='Delete “'+show.title+'”? You cannot undo this.';
+  actions.className='activity-row';const yes=activityButton('Yes, delete',false,()=>deleteSavedTV(show.id)),no=activityButton('Cancel',false,()=>{tvDeletePending=null;renderTVLibrary();});
+  yes.className='tv-confirm-button';yes.removeAttribute('aria-pressed');no.removeAttribute('aria-pressed');actions.append(yes,no);confirm.append(question,actions);row.append(confirm);
+ }
+ return row;
+}
+function renderTVLibrary(){
+ $('homeTVShows').hidden=tvLibraryMine;$('homeTVMyPanel').hidden=!tvLibraryMine;
+ $('homeTVMyButton').textContent='🎬 My Videos ('+myTVVideos.length+')';
+ for(const [id,on] of [['homeTVAllButton',!tvLibraryMine],['homeTVMyButton',tvLibraryMine]]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on));}
+ $('homeTVShows').replaceChildren(...HOME_SHOWS.map(tvShowCard));
+ $('homeTVMyVideos').replaceChildren(...myTVVideos.map(tvSavedCard));
+ $('homeTVMyEmpty').hidden=myTVVideos.length!==0;
+ $('homeTVManage').hidden=!!tvPreview||coveTV.index<HOME_SHOWS.length;
+}
+function renderCoveTV(){const all=allTVShows();if(coveTV.index>=all.length)coveTV.index=0;renderTVLibrary();updateCoveTV();}
+function setTVLibrary(mine){tvLibraryMine=mine;tvDeletePending=null;$('homeTVLibraryStatus').textContent='';renderTVLibrary();}
+$('homeTVAllButton').onclick=()=>setTVLibrary(false);
+$('homeTVMyButton').onclick=()=>setTVLibrary(true);
 function pauseCoveTV(){if(coveTV.raf!==null)cancelAnimationFrame(coveTV.raf);coveTV.raf=null;coveTV.last=null;coveTV.playing=false;$('homeTVPlay').textContent='▶ Play';}
 function coveTVTick(now){if(!coveTV.playing)return;const length=tvLength(currentTVShow());if(coveTV.last!==null)coveTV.time=Math.min(length,coveTV.time+(now-coveTV.last)/1000);coveTV.last=now;if(coveTV.time>=length){pauseCoveTV();updateCoveTV();return;}updateCoveTV();coveTV.raf=requestAnimationFrame(coveTVTick);}
 function playCoveTV(){if(coveTV.playing)return;if(coveTV.time>=tvLength(currentTVShow()))coveTV.time=0;coveTV.playing=true;coveTV.last=null;updateCoveTV();coveTV.raf=requestAnimationFrame(coveTVTick);}
-function selectCoveShow(i){pauseCoveTV();tvPreview=null;coveTV.index=i;coveTV.time=0;renderCoveTV();}
+function selectCoveShow(i){pauseCoveTV();tvPreview=null;coveTV.index=i;coveTV.time=0;tvLibraryMine=i>=HOME_SHOWS.length;tvDeletePending=null;$('homeTVLibraryStatus').textContent='';renderCoveTV();}
 $('homeTVPlay').onclick=()=>{if(coveTV.playing)pauseCoveTV();else playCoveTV();};
 $('homeTVSeek').oninput=()=>{coveTV.time=tvClamp(Number($('homeTVSeek').value),0,tvLength(currentTVShow()));updateCoveTV();};
 $('homeTVReplay').onclick=()=>{pauseCoveTV();coveTV.time=0;playCoveTV();};
@@ -4015,7 +4050,7 @@ function editorSetLength(value){
  editorNotice=n>desired?'Remove later saved frames before shortening the scene.':'';m.frameCount=n;s.seconds=n/TV_FPS;editorFrame=Math.min(editorFrame,n-1);renderTVStudio();
 }
 function editorAddObject(kind){if(!tvDraft||editorPose().objects.length>=TV_MAX_OBJECTS)return;const count=editorPose().objects.length,o=editorMakeObject(kind,120+(count%4)*114,133+(Math.floor(count/4)%3)*60);let number=0;for(const k of editorScene().manual.keys)for(const obj of k.pose.objects)if(obj.kind===kind)number=Math.max(number,obj.number||0);o.number=number+1;editorSelected=o.id;editorMutate(p=>p.objects.push(o));}
-function editorShow(open){$('homeTVWatch').hidden=open;$('homeTVMake').hidden=open;$('homeTVStudio').hidden=!open;$('homeTVResume').hidden=open||!tvDraft;if(open){renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}}
+function editorShow(open){$('homeTVLibraryTabs').hidden=open;$('homeTVWatch').hidden=open;$('homeTVMake').hidden=open;$('homeTVStudio').hidden=!open;$('homeTVResume').hidden=open||!tvDraft;if(open){renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}}
 function editorFromLegacy(s){const pose={place:s.place,caption:s.caption,objects:[editorMakeObject(s.hero,160,176)]};if(s.friend!=='none')pose.objects.push(editorMakeObject(s.friend,435,176));return frameManualScene(Math.round(s.seconds*TV_FPS),pose);}
 function openTVStudio(video=null){
  pauseCoveTV();stopTVStudioPreview(false);const legacy=video&&video.scenes.some(s=>!s.manual);
@@ -4092,7 +4127,17 @@ $('homeTVSave').onclick=()=>{
  if(!saveTVCollection()){myTVVideos=original;editorNotice='Device storage is full or unavailable. Your draft is still here.';renderEditorFrame();return;}
  tvDraft=null;editorShow(false);selectCoveShow(HOME_SHOWS.length+(old<0?myTVVideos.length-1:old));playCoveTV();$('homeTVCanvas').scrollIntoView({behavior:'smooth',block:'center'});
 };
-$('homeTVDelete').onclick=()=>{const show=currentTVShow();if(!show.id?.startsWith('my-'))return;if(!tvDeletePending){tvDeletePending=true;$('homeTVDelete').textContent='Tap again to delete';return;}myTVVideos=myTVVideos.filter(v=>v.id!==show.id);saveTVCollection();if(tvDraft?.id===show.id){tvDraft=null;editorShow(false);}selectCoveShow(0);};
+function deleteSavedTV(id){
+ if(tvDeletePending!==id)return;
+ const index=myTVVideos.findIndex(v=>v.id===id);if(index<0)return;
+ const deleted=myTVVideos[index],original=myTVVideos,currentlySelected=coveTV.index===HOME_SHOWS.length+index;
+ myTVVideos=myTVVideos.filter(v=>v.id!==id);
+ if(!saveTVCollection()){myTVVideos=original;tvDeletePending=null;$('homeTVLibraryStatus').textContent='Could not delete this video. Please try again.';renderTVLibrary();return;}
+ if(tvDraft?.id===id){tvDraft=null;editorShow(false);}
+ if(currentlySelected){pauseCoveTV();tvPreview=null;coveTV.time=0;coveTV.index=myTVVideos.length?HOME_SHOWS.length+Math.min(index,myTVVideos.length-1):0;}
+ else if(coveTV.index>HOME_SHOWS.length+index)coveTV.index--;
+ tvDeletePending=null;tvLibraryMine=true;renderCoveTV();$('homeTVLibraryStatus').textContent='Deleted “'+deleted.title+'”.';
+}
 
 function syncHomeActivities(){
  const inside=activeView==='homes'&&homeRoom==='inside',room=inside?homeRoomId:null;
