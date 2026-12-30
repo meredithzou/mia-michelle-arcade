@@ -419,7 +419,11 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .frame-speech{margin-top:10px;border:1px solid #b9d6d1;border-radius:12px;background:#edf9f7;padding:9px}
 .frame-speech p{font-size:.83rem;margin:6px 0;line-height:1.4}
 .frame-speech #homeTVSpeech{margin:0;min-height:44px}
-.frame-speech #homeTVSpeechEditor[hidden],.frame-speech #homeTVLegacyCaption[hidden]{display:none}
+.frame-speech #homeTVSpeechEditor[hidden],.frame-speech #homeTVLegacyCaption[hidden],.frame-speech #homeTVSpeechTiming[hidden]{display:none}
+.frame-speech .speech-timing{margin:8px 0;padding:8px;border:1px solid #b9d6d1;border-radius:9px;background:#fff}
+.frame-speech .speech-timing strong{font-size:.87rem;color:#245f59}
+.frame-speech .speech-timing .activity-row button{min-width:95px;font-size:.84rem;min-height:44px}
+.frame-speech #homeTVSpeechEndStatus{font-weight:700;color:#39665c;margin-bottom:0}
 .frame-speech textarea{display:block;width:100%;min-width:0;font:inherit;font-size:1rem;padding:9px;border:1px solid #a1c4b6;border-radius:10px;background:white;color:#31594f;resize:vertical}
 .frame-speech #homeTVSpeakerLabel{font-size:.93rem;color:#245f59}
 .frame-speech #homeTVLegacyCaption{border-top:1px solid #b9d6d1;margin-top:8px;padding-top:6px}
@@ -691,6 +695,7 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
       <p id="homeTVSpeechHint">Tap a character on the stage or in the list to choose who speaks.</p>
       <div id="homeTVSpeechEditor" hidden>
        <label class="tv-field"><span id="homeTVSpeakerLabel">Character says…</span><textarea id="homeTVSpeechText" rows="2" maxlength="100" placeholder="Hello!"></textarea></label>
+       <div class="speech-timing" id="homeTVSpeechTiming" hidden><strong>When should the speech bubble disappear?</strong><div class="activity-row"><button type="button" id="homeTVSpeech3Steps">Hide after 3 steps</button><button type="button" id="homeTVSpeech3Secs">Hide after 3 seconds</button><button type="button" id="homeTVSpeechStay">Keep talking</button></div><p id="homeTVSpeechEndStatus" role="status"></p></div>
        <div class="activity-row"><button id="homeTVSpeechDone" type="button">Done</button><button id="homeTVSpeechRemove" type="button">Remove speech bubble</button></div>
       </div>
       <div id="homeTVLegacyCaption" hidden>
@@ -3734,7 +3739,8 @@ function frameBound(v,min,max,defaultValue){const n=Number(v);return Number.isFi
 function frameIsCharacter(o){return !!o&&Object.hasOwn(TV_CAST,o.kind)&&o.kind!=='none';}
 function frameCleanObject(o,i){
  const kind=Object.hasOwn(TV_CAST,o?.kind)&&o.kind!=='none'?o.kind:Object.hasOwn(TV_PROPS,o?.kind)?o.kind:null;if(!kind)return null;
- return {id:String(o?.id||'object-'+i).slice(0,70),kind,x:frameBound(o.x,0,600,300),y:frameBound(o.y,0,340,170),size:frameBound(o.size,.3,2.5,1),angle:frameBound(o.angle,-180,180,0),flip:o.flip===-1?-1:1,mood:o.mood==='surprise'?'surprise':'happy',number:Math.round(frameBound(o.number,0,1000000,0)),speech:Object.hasOwn(TV_CAST,kind)?String(o.speech??'').slice(0,100):''};
+ const speech=Object.hasOwn(TV_CAST,kind)?String(o.speech??'').slice(0,100):'';
+ return {id:String(o?.id||'object-'+i).slice(0,70),kind,x:frameBound(o.x,0,600,300),y:frameBound(o.y,0,340,170),size:frameBound(o.size,.3,2.5,1),angle:frameBound(o.angle,-180,180,0),flip:o.flip===-1?-1:1,mood:o.mood==='surprise'?'surprise':'happy',number:Math.round(frameBound(o.number,0,1000000,0)),speech,speechEnd:speech.trim()&&Number.isInteger(o.speechEnd)?Math.max(1,Math.min(TV_MAX_FRAMES,o.speechEnd)):null};
 }
 function frameNumberObjects(objects){
  const used=new Map();
@@ -3770,11 +3776,15 @@ function tvCleanScene(s){
  return tvScene(TV_PLACES[s?.place]?s.place:'pond',TV_CAST[s?.hero]&&s.hero!=='none'?s.hero:'frog',TV_CAST[s?.friend]?s.friend:'none',TV_ACTIONS[s?.action]?s.action:'explore',String(s?.caption??'').slice(0,100),[5,8,12].includes(Number(s?.seconds))?Number(s.seconds):8);
 }
 function frameKeyIndex(keys,frame){let lo=0,hi=keys.length;while(lo<hi){const mid=(lo+hi)>>1;if(keys[mid].frame<=frame)lo=mid+1;else hi=mid;}return Math.max(0,lo-1);}
+function frameVisibleSpeech(p,frame){
+ for(const o of p.objects)if(o.speechEnd!==null&&o.speechEnd!==undefined&&frame>=o.speechEnd){o.speech='';o.speechEnd=null;}
+ return p;
+}
 function framePoseAt(scene,frame){
  const {keys,smooth,frameCount}=scene.manual;frame=Math.round(frameBound(frame,0,frameCount-1,0));const i=frameKeyIndex(keys,frame),a=keys[i],b=keys[i+1];
- if(!smooth||!b||a.frame===frame)return frameCopy(a.pose);
+ if(!smooth||!b||a.frame===frame)return frameVisibleSpeech(frameCopy(a.pose),frame);
  const f=(frame-a.frame)/(b.frame-a.frame),end=new Map(b.pose.objects.map(o=>[o.id,o])),mix=(x,y)=>x+(y-x)*f;
- return {place:a.pose.place,caption:a.pose.caption,objects:a.pose.objects.map(o=>{const q=end.get(o.id);return !q?{...o}:{...o,x:mix(o.x,q.x),y:mix(o.y,q.y),size:mix(o.size,q.size),angle:mix(o.angle,q.angle)};})};
+ return frameVisibleSpeech({place:a.pose.place,caption:a.pose.caption,objects:a.pose.objects.map(o=>{const q=end.get(o.id);return !q?{...o}:{...o,x:mix(o.x,q.x),y:mix(o.y,q.y),size:mix(o.size,q.size),angle:mix(o.angle,q.angle)};})},frame);
 }
 function frameSetPose(scene,frame,pose){
  const keys=scene.manual.keys,i=frameKeyIndex(keys,frame),entry={frame,pose:frameCleanPose(pose)};
@@ -4076,7 +4086,7 @@ let editorFrame=0,editorSelected=null,editorDrag=null,editorPreviewRAF=null,edit
 function tvDraftScene(){return tvDraft.scenes[tvDraftIndex];}
 function editorScene(){return tvDraftScene();}
 function editorPose(){return framePoseAt(editorScene(),editorFrame);}
-function editorMakeObject(kind,x=300,y=171){return {id:'obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),kind,x,y,size:1,angle:0,flip:1,mood:'happy',number:0,speech:''};}
+function editorMakeObject(kind,x=300,y=171){return {id:'obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),kind,x,y,size:1,angle:0,flip:1,mood:'happy',number:0,speech:'',speechEnd:null};}
 function editorObjectName(o){return (TV_PROPS[o.kind]||TV_CAST[o.kind]||o.kind)+' '+(o.number||1);}
 function editorExact(){const k=editorScene().manual.keys;return k[frameKeyIndex(k,editorFrame)].frame===editorFrame;}
 function editorMutate(change,refresh=true){if(!tvDraft)return;stopTVStudioPreview(false);const p=editorPose();change(p);frameSetPose(editorScene(),editorFrame,p);editorNotice='';if(refresh)renderEditorFrame();}
@@ -4141,16 +4151,38 @@ function editorRenderSpeech(p,{preserveSpeech=false}={}){
  $('homeTVSpeech').disabled=!speaker;$('homeTVSpeech').textContent=speaker?'💬 '+(speaker.speech.trim()?'Edit speech bubble':'Add speech bubble'):'💬 Add speech bubble';
  $('homeTVSpeechHint').textContent=speaker?name+' is selected. The bubble will follow this character.':'Tap a character on the stage or in the list to choose who speaks.';
  $('homeTVSpeechEditor').hidden=!open;
- if(speaker){$('homeTVSpeakerLabel').textContent=name+' says…';if(!preserveSpeech)$('homeTVSpeechText').value=speaker.speech;$('homeTVSpeechRemove').disabled=!speaker.speech.trim();}
+ if(speaker){
+  $('homeTVSpeakerLabel').textContent=name+' says…';if(!preserveSpeech)$('homeTVSpeechText').value=speaker.speech;$('homeTVSpeechRemove').disabled=!speaker.speech.trim();
+  const speaking=!!speaker.speech.trim(),end=speaker.speechEnd;
+  $('homeTVSpeechTiming').hidden=!speaking;
+  $('homeTVSpeechEndStatus').textContent=end==null?'The bubble stays until you remove it or change the speech.':end>=editorScene().manual.frameCount?'The bubble disappears after frame '+end+' (if you extend this scene).':'The bubble disappears on frame '+(end+1)+' — '+(end-editorFrame)+' step'+(end-editorFrame===1?'':'s')+' from here.';
+ }
  $('homeTVLegacyCaption').hidden=!p.caption.trim();$('homeTVLegacyText').textContent=p.caption;$('homeTVMoveCaption').disabled=!speaker||!!speaker.speech.trim();
 }
 $('homeTVSpeech').onclick=()=>{
  if(!tvDraft)return;const o=editorPose().objects.find(o=>o.id===editorSelected);if(!frameIsCharacter(o))return;stopTVStudioPreview(false);editorSpeechFor=o.id;renderEditorFrame();$('homeTVSpeechText').focus();
 };
-$('homeTVSpeechText').oninput=()=>{if(!tvDraft||editorSpeechFor!==editorSelected)return;const v=$('homeTVSpeechText').value;editorSetObject(o=>{if(frameIsCharacter(o))o.speech=v;},false);renderEditorFrame({preserveSpeech:true});};
+$('homeTVSpeechText').oninput=()=>{if(!tvDraft||editorSpeechFor!==editorSelected)return;const v=$('homeTVSpeechText').value;editorSetObject(o=>{if(frameIsCharacter(o)){if(!o.speech.trim()||!v.trim())o.speechEnd=null;o.speech=v;}},false);renderEditorFrame({preserveSpeech:true});};
+function editorSetSpeechDuration(steps){
+ if(!tvDraft||editorSpeechFor!==editorSelected)return;
+ const current=editorPose().objects.find(o=>o.id===editorSelected);if(!frameIsCharacter(current)||!current.speech.trim())return;
+ const end=steps===null?null:Math.min(TV_MAX_FRAMES,editorFrame+steps),oldEnd=current.speechEnd??null;
+ // Apply to matching copies of this same line on already saved movement frames.
+ // Leave a later, different line or character untouched.
+ for(const key of editorScene().manual.keys){
+  if(key.frame<=editorFrame)continue;
+  const o=key.pose.objects.find(v=>v.id===current.id);
+  if(!o||o.speech!==current.speech||(o.speechEnd??null)!==oldEnd)break;
+  o.speechEnd=end;
+ }
+ editorSetObject(o=>{o.speechEnd=end;});
+}
+$('homeTVSpeech3Steps').onclick=()=>editorSetSpeechDuration(3);
+$('homeTVSpeech3Secs').onclick=()=>editorSetSpeechDuration(TV_FPS*3);
+$('homeTVSpeechStay').onclick=()=>editorSetSpeechDuration(null);
 $('homeTVSpeechDone').onclick=()=>{editorSpeechFor=null;renderEditorFrame();};
-$('homeTVSpeechRemove').onclick=()=>{editorSetObject(o=>{o.speech='';});editorSpeechFor=null;renderEditorFrame();};
-$('homeTVMoveCaption').onclick=()=>{if(!tvDraft)return;const o=editorPose().objects.find(o=>o.id===editorSelected);if(!frameIsCharacter(o)||o.speech.trim())return;editorSpeechFor=o.id;editorSetObject((object,p)=>{object.speech=p.caption;p.caption='';});};
+$('homeTVSpeechRemove').onclick=()=>{editorSetObject(o=>{o.speech='';o.speechEnd=null;});editorSpeechFor=null;renderEditorFrame();};
+$('homeTVMoveCaption').onclick=()=>{if(!tvDraft)return;const o=editorPose().objects.find(o=>o.id===editorSelected);if(!frameIsCharacter(o)||o.speech.trim())return;editorSpeechFor=o.id;editorSetObject((object,p)=>{object.speech=p.caption;object.speechEnd=null;p.caption='';});};
 $('homeTVRemoveCaption').onclick=()=>editorMutate(p=>p.caption='');
 $('homeTVAddCharacter').onclick=()=>editorAddObject($('homeTVHero').value);
 $('homeTVAddProp').onclick=()=>editorAddObject($('homeTVProp').value);
