@@ -361,6 +361,21 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .home-activity .activity-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .home-activity .activity-row button{flex:1;min-width:92px}
 #homeTeethCanvas{touch-action:none;cursor:crosshair}
+.home-bath-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.home-bath-tabs button{flex:1}
+.home-bath-panel[hidden]{display:none}
+#homeBracesCanvas{cursor:pointer;touch-action:manipulation}
+.home-brace-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0}
+.home-brace-colors button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;min-height:54px;padding:5px 2px}
+.home-brace-colors button .brace-swatch{width:24px;height:24px;border:1px solid #56766f;border-radius:50%;display:block}
+.home-brace-colors button.active .brace-swatch{outline:2px solid white;outline-offset:2px}
+.home-brace-custom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;font-weight:750}
+.home-brace-custom input{width:64px;height:44px;border:1px solid #c5ddce;padding:3px;background:white;border-radius:9px}
+.home-brace-crystals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.home-brace-crystals button{font-size:.85rem;min-height:44px}
+#homeBedroomCanvas{cursor:pointer}
+#homeSleepButton{background:#545a9a;border-color:#545a9a}
+#homeWakeButton{background:#f8dd96;color:#64491b;border-color:#d9b86d}
+
 .home-activity progress{width:100%;height:12px;accent-color:#4c9878}
 #homeTVCanvas{border:8px solid #34484b;background:#233a43;border-radius:15px}
 .home-tv-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;margin-top:7px}
@@ -636,6 +651,14 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
   </div>
  </div>
  <section class="home-activity" id="homeActivities" aria-label="Room activity" hidden>
+ <div class="home-activity-panel" id="homeBedroomActivity" hidden>
+  <h3>🛏️ Your cozy bedroom</h3>
+  <div class="activity-layout"><div><canvas id="homeBedroomCanvas" width="600" height="340" aria-label="Your bed in the daytime"></canvas></div>
+   <div><p id="homeSleepStatus" class="activity-status" role="status">Ready for a little rest?</p>
+    <button class="activity-primary" id="homeSleepButton" type="button">🌙 Go to sleep</button>
+    <button class="activity-primary" id="homeWakeButton" type="button" disabled>☀️ Wake up</button>
+   </div></div>
+ </div>
  <div class="home-activity-panel" id="homeKitchenActivity" hidden>
   <h3>🍳 Cook in your kitchen</h3>
   <div class="activity-layout"><div>
@@ -647,13 +670,34 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
   </div><div><canvas id="homeFoodCanvas" width="600" height="340" aria-label="Your food preparation"></canvas><p id="homeCookStatus" class="activity-status" role="status"></p></div></div>
  </div>
  <div class="home-activity-panel" id="homeBathActivity" hidden>
-  <h3>🪥 Brush your teeth</h3>
+  <h3>🪥 Bathroom</h3>
+  <div class="home-bath-tabs" role="group" aria-label="Bathroom activities">
+   <button id="homeBrushTab" type="button" class="active" aria-pressed="true">🪥 Brush teeth</button>
+   <button id="homeBracesTab" type="button" aria-pressed="false">💎 Crystal braces</button>
+  </div>
+  <div id="homeBrushPanel" class="home-bath-panel">
   <div class="activity-layout"><div><canvas id="homeTeethCanvas" width="600" height="340" aria-label="Tap or drag over the teeth to clean them"></canvas><progress id="homeBrushProgress" value="0" max="12" aria-label="Teeth cleaned"></progress></div>
    <div><p id="homeBrushStatus" class="activity-status" role="status">Put toothpaste on the toothbrush to begin.</p>
     <button class="activity-primary" id="homeToothpaste" type="button">Add toothpaste</button>
     <div class="activity-row"><button id="homeBrushNext" type="button" disabled>Brush a tooth</button><button id="homeRinse" type="button" disabled>Rinse</button></div>
     <button class="activity-primary" id="homeBrushReset" type="button">Start again</button>
    </div></div>
+  </div>
+  <div id="homeBracesPanel" class="home-bath-panel" hidden>
+   <div class="activity-layout">
+    <div><canvas id="homeBracesCanvas" width="600" height="340" aria-label="Teeth with customizable crystal braces. Tap a tooth to place a crystal."></canvas>
+     <p id="homeBracesStatus" class="activity-status" role="status">Tap a tooth or put on all the braces.</p>
+     <div class="activity-row"><button id="homeBracesAll" type="button">💎 Put on all braces</button><button id="homeBracesRemove" type="button" disabled>Take off braces</button></div>
+    </div>
+    <div>
+     <p><strong>Wire color</strong></p>
+     <div id="homeBracesColors" class="home-brace-colors" role="group" aria-label="Brace wire colors"></div>
+     <label class="home-brace-custom" for="homeBracesCustomColor">Choose any wire color <input id="homeBracesCustomColor" type="color" value="#a878dc"></label>
+     <p><strong>Crystal brackets</strong></p>
+     <div id="homeBracesCrystals" class="home-brace-crystals" role="group" aria-label="Crystal bracket types"></div>
+    </div>
+   </div>
+  </div>
  </div>
  <div class="home-activity-panel" id="homeTVActivity" hidden>
   <div class="tv-heading"><h3>📺 Cove TV</h3><div id="homeTVLibraryTabs" aria-label="Video libraries"><button type="button" id="homeTVAllButton" aria-pressed="true" class="active">Cove shows</button><button type="button" id="homeTVMyButton" aria-pressed="false">🎬 My Videos (0)</button></div><div class="tv-header-actions"><button id="homeTVMake" type="button" class="activity-primary">🎬 Make my own video</button><button id="homeTVResume" type="button" hidden>Continue my draft</button></div></div>
@@ -2988,7 +3032,7 @@ function switchView(next){
  const now=performance.now(),wasFishing=activeView==='fishing';
  if(wasFishing&&next!=='fishing'){if(chestPull){chestPull=null;setPhase('idle')}viewPausedAt=now;stopSteer();if(dragged)dragged.heldUntil=now;dragged=null;dragPointer=null;linePointer=null;}
  if(!wasFishing&&next==='fishing'){const paused=now-viewPausedAt;waitUntil+=paused;computerDue+=paused;recastAt+=paused;phaseStart+=paused;}
- if(activeView==='homes'&&next!=='homes'){pauseCoveTV();stopTVStudioPreview();if($('homeMapDialog').open)$('homeMapDialog').close();}
+ if(activeView==='homes'&&next!=='homes'){homeSleeping=false;pauseCoveTV();stopTVStudioPreview();if($('homeMapDialog').open)$('homeMapDialog').close();}
  activeView=next;
  const main=document.querySelector('main');main.classList.toggle('restaurant-open',next!=='fishing');
  if(next==='fishing'){main.classList.toggle('with-friend',mode==='friend');refreshDifficulty();refreshAssistantUI();refreshChestUI();}
@@ -3684,13 +3728,146 @@ function renderKitchen(){
 }
 $('homeCookStep').onclick=()=>{const s=kitchenState(),r=HOME_RECIPES[s.recipe];if(r&&s.added.size===r.items.length&&s.stage<2){s.stage++;renderKitchen();}};
 $('homeCookReset').onclick=()=>{kitchenStates.delete(selectedHome);renderKitchen();};
+// Sleep is a pretend bedroom activity, separate from fishing health.
+let homeSleeping=false;
+function drawHomeBedroom(){
+ const c=$('homeBedroomCanvas').getContext('2d'),night=homeSleeping,p=homePlan(selectedHome);
+ c.save();c.clearRect(0,0,600,340);
+ const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,night?'#29375c':'#faeddb');sky.addColorStop(1,night?'#46516e':'#f8e1c2');
+ c.fillStyle=sky;c.fillRect(0,0,600,340);
+ c.fillStyle=night?'#4c464f':'#cea97f';c.fillRect(0,242,600,98);
+ for(let x=-100;x<700;x+=91)houseLine(c,300+(x-300)*.64,242,x,340,night?'#393b4c':'#b9936d',1.4);
+ // The window changes from sunshine to a starry sky.
+ houseRect(c,365,26,193,125,night?'#b9bac7':p.trim,'#6e685f',7);
+ houseRect(c,373,34,177,109,night?'#1f2d55':'#9edcf0',null,4);
+ if(night){
+  ellipse(c,510,65,22,22,'#ffec9f');ellipse(c,519,56,19,19,'#1f2d55');
+  for(const [x,y] of [[393,48],[420,66],[452,47],[472,90],[536,115],[403,111],[448,127]]){houseLine(c,x-3,y,x+3,y,'#fff7ca',1.5);houseLine(c,x,y-3,x,y+3,'#fff7ca',1.5);}
+ }else{ellipse(c,501,67,24,24,'#ffd15a');ellipse(c,415,100,31,10,'#eafaff');ellipse(c,437,93,21,14,'#eafaff');}
+ houseLine(c,462,35,462,143,night?'#b9bac7':p.trim,5);houseLine(c,373,88,550,88,night?'#b9bac7':p.trim,4);
+ houseRect(c,343,20,22,137,night?'#6b648c':'#b78ac2',null,8);houseRect(c,555,20,24,137,night?'#6b648c':'#b78ac2',null,8);
+ // Bed frame, mattress and pillow. The character is on the mattress.
+ ellipse(c,277,286,224,31,night?'#222e484d':'#976e5440');
+ houseRect(c,71,106,32,184,night?'#796575':'#946a4b','#715c50',8);
+ houseRect(c,83,170,387,111,night?'#796575':'#a77d57','#715c50',12);
+ houseRect(c,95,264,20,43,night?'#74606f':'#946a4b',null,4);houseRect(c,441,264,20,43,night?'#74606f':'#946a4b',null,4);
+ houseRect(c,90,146,376,100,night?'#e4def0':'#fff9eb',night?'#a8a2b6':'#bd9d80',17);
+ houseRect(c,106,153,105,77,night?'#e4e2f1':'#fffdfa',night?'#b7adc8':'#d6cbbb',20);
+ if(night){
+  const long=fisherHair().endsWith('-long'),curly=fisherHair().startsWith('curly');
+  const hair='#57402e',skin='#e9b989';
+  if(long)houseRect(c,109,158,91,72,hair,null,31);
+  ellipse(c,164,188,34,32,hair);
+  if(curly)for(let k=0;k<8;k++){const a=k*Math.PI/4;ellipse(c,163+27*Math.cos(a),186+25*Math.sin(a),10,10,hair);}
+  ellipse(c,164,190,27,28,skin);ellipse(c,139,192,5,7,skin);
+  path(c,[[139,168],[149,158],[171,160],[191,176],[166,170],[151,179]],hair);
+  houseLine(c,151,190,157,193,'#5c453d',2.8);houseLine(c,172,193,178,190,'#5c453d',2.8);
+  ellipse(c,149,200,5,3,'#db8c84');ellipse(c,180,200,5,3,'#db8c84');
+  c.beginPath();c.arc(164,201,7,.12,Math.PI-.12);c.strokeStyle='#8b6158';c.lineWidth=2;c.stroke();
+  houseRect(c,192,175,92,52,fisherLook.top,null,21);
+ }
+ // A soft quilt stretches over the sleeping body, leaving the head and pillow visible.
+ const q=night?'#838bc9':p.accent;
+ houseRect(c,205,night?166:162,256,83,q,night?'#666d9d':'#7e9c90',17);
+ c.save();c.beginPath();c.roundRect(205,night?166:162,256,83,17);c.clip();
+ for(let x=200;x<480;x+=42)for(let y=165;y<265;y+=30){path(c,[[x,y],[x+21,y+15],[x,y+30],[x-21,y+15]],null,night?'#b7bee172':'#ffffff75',1.4);}
+ c.restore();houseRect(c,203,night?166:162,19,83,night?'#abb3e1':'#ffffffa0',null,8);
+ // Bedside table and lamp.
+ houseRect(c,483,201,82,16,night?'#9a8292':'#a77d57',null,4);houseRect(c,490,217,68,72,night?'#756373':'#b68961',null,5);
+ houseRect(c,500,228,48,24,night?'#877383':'#d2af86',null,4);ellipse(c,524,240,4,4,night?'#b7a8ba':'#87603d');
+ houseLine(c,524,202,524,170,night?'#cba57d':'#946c4d',5);ellipse(c,524,202,17,5,night?'#b29575':'#946c4d');
+ path(c,[[507,143],[540,143],[551,174],[497,174]],night?'#968eb2':'#ffe6a5',night?'#b3a1bc':'#b38c59',2);
+ if(night){c.font='bold 25px system-ui';c.fillStyle='#f3ecff';c.fillText('z',202,144);c.font='bold 33px system-ui';c.fillText('Z',228,124);c.font='bold 40px system-ui';c.fillText('Z',259,93);}
+ c.restore();
+}
+function renderBedroom(message){
+ $('homeSleepButton').disabled=homeSleeping;$('homeWakeButton').disabled=!homeSleeping;
+ $('homeSleepStatus').textContent=message||(homeSleeping?'Good night! You are tucked in and dreaming.':'Ready for a little rest?');
+ $('homeBedroomCanvas').setAttribute('aria-label',homeSleeping?'Your character sleeping in bed under a quilt at night':'Your cozy empty bed in the daytime');
+ drawHomeBedroom();
+}
+function setHomeSleeping(on){homeSleeping=on;renderBedroom(on?'Good night! You are tucked in and dreaming.':'Good morning! You woke up refreshed.');}
+$('homeSleepButton').onclick=()=>setHomeSleeping(true);
+$('homeWakeButton').onclick=()=>setHomeSleeping(false);
+$('homeBedroomCanvas').onclick=()=>setHomeSleeping(!homeSleeping);
+
 const HOME_TEETH=Array.from({length:12},(_,i)=>({x:118.5+(i%6)*62,y:i<6?104:175,w:53,h:65}));
+// Crystal brackets and the colored wire belong to your character, not a house.
+const BRACE_COLORS=[['Lavender','#a878dc'],['Pink','#ee6b98'],['Ocean','#318adc'],['Mint','#34b88e'],['Red','#e34452'],['Gold','#e7ae32'],['Silver','#a9b7cd'],['Purple','#703cb7']];
+const BRACE_CRYSTALS={clear:['Clear quartz','#d6eefb','#8eafcc'],rose:['Rose quartz','#f5b8d2','#b7689a'],amethyst:['Amethyst','#c6b4f8','#8565c4'],aqua:['Aquamarine','#a4e7eb','#3f9bac']};
+const BRACE_KEY='littleFishingCove-crystal-braces-v1';
+let bathActivity='brush',homeBraces={teeth:new Set(),wire:BRACE_COLORS[0][1],gem:'clear'};
+try{
+ const data=JSON.parse(localStorage.getItem(BRACE_KEY)||'null');
+ if(data){homeBraces.teeth=new Set(Array.isArray(data.teeth)?data.teeth.filter(i=>Number.isInteger(i)&&i>=0&&i<12):[]);if(/^#[0-9a-f]{6}$/i.test(data.wire))homeBraces.wire=data.wire.toLowerCase();if(Object.hasOwn(BRACE_CRYSTALS,data.gem))homeBraces.gem=data.gem;}
+}catch{}
+function saveHomeBraces(){try{localStorage.setItem(BRACE_KEY,JSON.stringify({...homeBraces,teeth:[...homeBraces.teeth]}));}catch{}}
+function drawCrystalBracket(c,x,y,gem){
+ const [,base,edge]=BRACE_CRYSTALS[gem],a=15;
+ const points=[[x-a,y-8],[x-8,y-a],[x+8,y-a],[x+a,y-8],[x+a,y+8],[x+8,y+a],[x-8,y+a],[x-a,y+8]];
+ path(c,points,base,edge,2);
+ path(c,[points[0],points[1],points[2],[x+7,y-6],[x-7,y-6]],'#ffffffde');
+ path(c,[points[2],points[3],points[4],[x+7,y+6],[x+7,y-6]],shadeFisher(base,-.20));
+ path(c,[points[4],points[5],points[6],[x-7,y+6],[x+7,y+6]],shadeFisher(base,-.10));
+ path(c,[points[6],points[7],points[0],[x-7,y-6],[x-7,y+6]],shadeFisher(base,.25));
+ path(c,[[x-7,y-6],[x+7,y-6],[x+7,y+6],[x-7,y+6]],shadeFisher(base,.44),edge,1);
+}
+function drawCrystalBraces(c){
+ c.save();c.lineCap='round';
+ for(const i of homeBraces.teeth){const t=HOME_TEETH[i];drawCrystalBracket(c,t.x+t.w/2,t.y+t.h/2,homeBraces.gem);}
+ for(let row=0;row<2;row++){
+  const chosen=[...homeBraces.teeth].filter(i=>Math.floor(i/6)===row).sort((a,b)=>a-b);if(!chosen.length)continue;
+  const t=HOME_TEETH[chosen[0]],last=HOME_TEETH[chosen.at(-1)],y=t.y+t.h/2;
+  houseLine(c,t.x+t.w/2-12,y,last.x+last.w/2+12,y,shadeFisher(homeBraces.wire,-.4),7);
+  houseLine(c,t.x+t.w/2-12,y-1,last.x+last.w/2+12,y-1,homeBraces.wire,4.5);
+  for(const i of chosen){const tt=HOME_TEETH[i],x=tt.x+tt.w/2;
+   houseLine(c,x-12,y-9,x-4,y-9,'#fff',2);houseLine(c,x-8,y-13,x-8,y-5,'#fff',2);}
+ }
+ c.restore();
+}
+function drawBracesPreview(){
+ const c=$('homeBracesCanvas').getContext('2d');
+ c.fillStyle='#e3f2f4';c.fillRect(0,0,600,340);
+ ellipse(c,300,169,226,133,'#e98291');ellipse(c,300,169,212,115,'#6f3946');ellipse(c,300,223,126,42,'#dd7588');
+ HOME_TEETH.forEach(t=>houseRect(c,t.x,t.y,t.w,t.h,'#fffef9','#a97a75',15));
+ drawCrystalBraces(c);
+}
+function renderHomeBraces(){
+ const s=homeBraces,n=s.teeth.size;
+ $('homeBracesStatus').textContent=n===12?'All 12 teeth sparkle with crystal braces!':n===0?'Tap a tooth or put on all the braces.':n+' of 12 crystal brackets placed. Tap another tooth.';
+ $('homeBracesAll').disabled=n===12;$('homeBracesRemove').disabled=n===0;
+ $('homeBracesCustomColor').value=s.wire;
+ for(const b of $('homeBracesColors').children){const on=b.dataset.wire===s.wire;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ for(const b of $('homeBracesCrystals').children){const on=b.dataset.gem===s.gem;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ drawBracesPreview();
+}
+function updateHomeBraces(){saveHomeBraces();renderHomeBraces();drawHomeTeeth();}
+for(const [name,color] of BRACE_COLORS){
+ const b=activityButton(name,false,()=>{homeBraces.wire=color;updateHomeBraces();});b.dataset.wire=color;
+ const swatch=document.createElement('span');swatch.className='brace-swatch';swatch.style.backgroundColor=color;swatch.setAttribute('aria-hidden','true');b.prepend(swatch);$('homeBracesColors').append(b);
+}
+for(const [id,[label]] of Object.entries(BRACE_CRYSTALS)){const b=activityButton('💎 '+label,false,()=>{homeBraces.gem=id;updateHomeBraces();});b.dataset.gem=id;$('homeBracesCrystals').append(b);}
+$('homeBracesCustomColor').oninput=e=>{homeBraces.wire=e.target.value;updateHomeBraces();};
+$('homeBracesAll').onclick=()=>{homeBraces.teeth=new Set(HOME_TEETH.map((_,i)=>i));updateHomeBraces();};
+$('homeBracesRemove').onclick=()=>{homeBraces.teeth.clear();updateHomeBraces();};
+$('homeBracesCanvas').onclick=e=>{
+ const canvas=$('homeBracesCanvas'),r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
+ const i=HOME_TEETH.findIndex(t=>x>=t.x&&x<=t.x+t.w&&y>=t.y&&y<=t.y+t.h);if(i>=0){homeBraces.teeth.add(i);updateHomeBraces();}
+};
+function renderBathroom(){
+ for(const [id,kind] of [['homeBrushTab','brush'],['homeBracesTab','braces']]){const b=$(id),on=bathActivity===kind;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ $('homeBrushPanel').hidden=bathActivity!=='brush';$('homeBracesPanel').hidden=bathActivity!=='braces';
+ if(bathActivity==='brush')renderBrush();else renderHomeBraces();
+}
+$('homeBrushTab').onclick=()=>{bathActivity='brush';renderBathroom();};
+$('homeBracesTab').onclick=()=>{bathActivity='braces';renderBathroom();};
 function drawHomeTeeth(){
  const c=$('homeTeethCanvas').getContext('2d'),s=brushState();
  c.fillStyle='#e0f4f2';c.fillRect(0,0,600,340);
  ellipse(c,300,169,226,133,'#e98291');ellipse(c,300,169,212,115,'#6f3946');
  ellipse(c,300,223,126,42,'#dd7588');
  HOME_TEETH.forEach((t,i)=>{houseRect(c,t.x,t.y,t.w,t.h,s.clean.has(i)?'#fffef9':'#f5da8d','#a97a75',15);if(!s.clean.has(i)){ellipse(c,t.x+17,t.y+32,8,5,'#dbac59');ellipse(c,t.x+35,t.y+47,6,4,'#dcac58');}});
+ drawCrystalBraces(c);
  if(s.pasted&&!s.rinsed&&s.point){const {x,y}=s.point;c.save();c.translate(x,y);c.rotate(-.37);houseRect(c,-18,-9,149,16,'#65a9ce','#397c9c',8);houseRect(c,-27,-12,52,25,'#ecf8ff','#6ba8b6',6);for(let i=0;i<6;i++)ellipse(c,-20+i*7,-12,5,8,'#ffffff');c.restore();}
  if(s.rinsed){c.font='32px sans-serif';for(const [x,y] of [[115,82],[468,78],[70,195],[517,197],[305,268]])c.fillText('✨',x,y);}
 }
@@ -4297,11 +4474,11 @@ function syncHomeActivities(){
  if(room!=='living'){pauseCoveTV();stopTVStudioPreview();}
  for(const b of document.querySelectorAll('[data-home-room]')){const on=b.dataset.homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeMapRoomLabel').textContent=HOME_ROOMS[homeRoomId].name+' floor map';
- const panels={kitchen:['homeKitchenActivity','🍳 Cook food'],bathroom:['homeBathActivity','🪥 Brush teeth'],living:['homeTVActivity','📺 Watch TV']};
+ const panels={bedroom:['homeBedroomActivity','🛏️ Sleep on the bed'],kitchen:['homeKitchenActivity','🍳 Cook food'],bathroom:['homeBathActivity','🪥 Brush teeth or braces'],living:['homeTVActivity','📺 Watch TV']};
  for(const [id,[panel]] of Object.entries(panels))$(panel).hidden=room!==id;
  $('homeActivities').hidden=!panels[room];$('homeActivityJump').hidden=!panels[room];
  if(panels[room])$('homeActivityJump').textContent=panels[room][1];
- if(room==='kitchen')renderKitchen();if(room==='bathroom')renderBrush();if(room==='living')renderCoveTV();
+ if(room!=='bedroom')homeSleeping=false;else renderBedroom();if(room==='kitchen')renderKitchen();if(room==='bathroom')renderBathroom();if(room==='living')renderCoveTV();
 }
 function chooseIndoorRoom(id){if(activeView!=='homes'||homeRoom!=='inside'||!HOME_ROOMS[id])return;if(homeRoomId!==id){homeRoomId=id;resetHomeWalk(selectedHome);}if($('homeMapDialog').open)$('homeMapDialog').close();renderHomes();}
 document.querySelectorAll('[data-home-room]').forEach(b=>b.onclick=()=>chooseIndoorRoom(b.dataset.homeRoom));
