@@ -414,6 +414,11 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .frame-tools #homeTVObjectControls{border-top:1px solid #bcd5ca;margin-top:9px;padding-top:8px}.frame-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.frame-nudge button{font-size:1.2rem}.frame-tools input[type=range]{padding:0;min-height:30px;accent-color:#225a59}
 .frame-bottom{border-top:1px solid #bed7ca;margin-top:13px;padding-top:5px}.frame-bottom .activity-row{max-width:660px;margin:auto}.frame-bottom .activity-row button{width:auto;flex:1}
 #homeTVEraseFrame:disabled,#homeTVPrevKey:disabled,#homeTVNextKey:disabled{opacity:.48}
+.frame-timeline #homeTVDeleteFrame,.frame-timeline #homeTVConfirmDeleteFrame{color:#922f2d;background:#fff0ed;border-color:#c9776e;min-height:44px;font-weight:800}
+.frame-timeline #homeTVDeleteFrame:disabled{opacity:.48}
+#homeTVDeleteFrameConfirm[hidden]{display:none}
+#homeTVDeleteFrameConfirm{margin-top:7px;padding:9px;border-radius:9px;background:#fff0ed;border:1px solid #c9776e}
+#homeTVDeleteFrameConfirm p{font-size:.88rem;margin:0 0 6px;color:#803b35;font-weight:700}
 @media(max-width:720px){.frame-editor{grid-template-columns:1fr}.frame-counter-row button{font-size:.8rem}.frame-timeline{padding:7px}.frame-num-label input{width:62px}.frame-stage-head strong{font-size:.9rem}.frame-stage-head span{font-size:.72rem}.frame-bottom .activity-row button{min-width:145px}}
 
 .frame-speech{margin-top:10px;border:1px solid #b9d6d1;border-radius:12px;background:#edf9f7;padding:9px}
@@ -679,7 +684,9 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
       <input id="homeTVFrameSeek" type="range" min="1" max="120" value="1" step="1" aria-label="Frame timeline">
       <div class="frame-counter-row"><button type="button" id="homeTVFramePrev">◀ Previous</button><label class="frame-num-label">Frame <input id="homeTVFrameNumber" type="number" min="1" max="120" value="1" inputmode="numeric"></label><button type="button" id="homeTVFrameNext">Next ▶</button></div>
       <div class="activity-row"><button id="homeTVPrevKey" type="button">Previous saved frame</button><button id="homeTVNextKey" type="button">Next saved frame</button></div>
-      <div class="activity-row"><button id="homeTVCapture" type="button">📷 Capture frame &amp; next</button><button id="homeTVEraseFrame" type="button">Remove saved frame</button></div>
+      <div class="activity-row"><button id="homeTVCapture" type="button">📷 Capture frame &amp; next</button><button id="homeTVEraseFrame" type="button" title="Clear this saved pose, keeping the frame in the movie">Remove saved frame</button></div>
+      <div class="activity-row"><button id="homeTVDeleteFrame" type="button">🗑 Delete frame</button></div>
+      <div id="homeTVDeleteFrameConfirm" hidden><p id="homeTVDeleteFrameQuestion" role="status"></p><div class="activity-row"><button id="homeTVConfirmDeleteFrame" type="button">Yes, delete frame</button><button id="homeTVCancelDeleteFrame" type="button">Cancel</button></div></div>
      </div>
      <div class="frame-options"><label><input type="checkbox" id="homeTVSmooth" checked> Smooth moves between saved frames</label><label><input type="checkbox" id="homeTVOnion" checked> Show previous pose while editing</label></div>
      <div class="frame-length"><label class="tv-field">Scene length (frames)<input id="homeTVFrameCount" type="number" min="1" max="7200" step="1" inputmode="numeric" value="120"></label><button type="button" id="homeTVExtend">+ 24 frames</button><p id="homeTVFrameLength"></p></div>
@@ -3792,6 +3799,23 @@ function frameSetPose(scene,frame,pose){
  if(frame===0){scene.place=entry.pose.place;scene.caption=entry.pose.caption;}
  return entry.pose;
 }
+// Remove one actual timeline frame. Keep the neighboring poses so smooth
+// movement, speech and scene changes on all remaining frames stay intact.
+function frameDeleteAt(scene,frame){
+ const m=scene.manual,n=m.frameCount;if(n<=1||!Number.isInteger(frame)||frame<0||frame>=n)return false;
+ const before=frame>0?framePoseAt(scene,frame-1):null,after=frame<n-1?framePoseAt(scene,frame+1):null,newKeys=new Map();
+ function store(oldFrame,pose){
+  const p=frameVisibleSpeech(frameCopy(pose),oldFrame),newFrame=oldFrame>frame?oldFrame-1:oldFrame;
+  for(const o of p.objects)if(Number.isInteger(o.speechEnd)&&o.speechEnd>frame)o.speechEnd--;
+  newKeys.set(newFrame,{frame:newFrame,pose:p});
+ }
+ for(const key of m.keys)if(key.frame!==frame)store(key.frame,key.pose);
+ if(before&&!newKeys.has(frame-1))store(frame-1,before);
+ if(after&&!newKeys.has(frame))store(frame+1,after);
+ m.frameCount=n-1;m.keys=[...newKeys.values()].sort((a,b)=>a.frame-b.frame);
+ scene.seconds=m.frameCount/TV_FPS;scene.place=m.keys[0].pose.place;scene.caption=m.keys[0].pose.caption;
+ return true;
+}
 function loadMyTVVideos(){try{const a=JSON.parse(localStorage.getItem(TV_SAVE_KEY)||'[]');return Array.isArray(a)?a.filter(v=>v&&typeof v.id==='string'&&v.id.startsWith('my-')&&Array.isArray(v.scenes)&&v.scenes.length).map(v=>({id:v.id,title:String(v.title||'My video').slice(0,60),icon:'🎬',description:'Your original cartoon',scenes:v.scenes.slice(0,8).map(tvCleanScene)})):[];}catch{return [];}}
 let myTVVideos=loadMyTVVideos(),tvDraft=null,tvDraftIndex=0,tvPreview=null,tvDeletePending=null,tvLibraryMine=false;
 const allTVShows=()=>[...HOME_SHOWS,...myTVVideos];
@@ -4082,7 +4106,7 @@ function buildTVCharacterGallery(){
  }));
 }
 buildTVCharacterGallery();
-let editorFrame=0,editorSelected=null,editorDrag=null,editorPreviewRAF=null,editorPreviewStart=null,editorPreviewLast=-1,editorOnion=true,editorNotice='',editorSpeechFor=null;
+let editorFrame=0,editorSelected=null,editorDrag=null,editorPreviewRAF=null,editorPreviewStart=null,editorPreviewLast=-1,editorOnion=true,editorNotice='',editorSpeechFor=null,editorFrameDeletePending=null;
 function tvDraftScene(){return tvDraft.scenes[tvDraftIndex];}
 function editorScene(){return tvDraftScene();}
 function editorPose(){return framePoseAt(editorScene(),editorFrame);}
@@ -4091,7 +4115,7 @@ function editorObjectName(o){return (TV_PROPS[o.kind]||TV_CAST[o.kind]||o.kind)+
 function editorExact(){const k=editorScene().manual.keys;return k[frameKeyIndex(k,editorFrame)].frame===editorFrame;}
 function editorMutate(change,refresh=true){if(!tvDraft)return;stopTVStudioPreview(false);const p=editorPose();change(p);frameSetPose(editorScene(),editorFrame,p);editorNotice='';if(refresh)renderEditorFrame();}
 function editorSetObject(change,refresh=true){editorMutate(p=>{const o=p.objects.find(v=>v.id===editorSelected);if(o)change(o,p);},refresh);}
-function editorSeek(f){if(!tvDraft)return;stopTVStudioPreview(false);editorFrame=Math.round(frameBound(f,0,editorScene().manual.frameCount-1,0));editorNotice='';renderEditorFrame();}
+function editorSeek(f){if(!tvDraft)return;editorFrameDeletePending=null;stopTVStudioPreview(false);editorFrame=Math.round(frameBound(f,0,editorScene().manual.frameCount-1,0));editorNotice='';renderEditorFrame();}
 function editorJumpKey(dir){const keys=editorScene().manual.keys;const k=dir>0?keys.find(k=>k.frame>editorFrame):[...keys].reverse().find(k=>k.frame<editorFrame);if(k)editorSeek(k.frame);}
 function editorFrameSeconds(s){const n=s.manual.frameCount/TV_FPS;return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})+' seconds';}
 function editorDrawMarks(){
@@ -4112,6 +4136,13 @@ function editorRenderObjects(p){
  if(selected){$('homeTVObjectSize').value=selected.size;$('homeTVObjectAngle').value=selected.angle;$('homeTVMood').value=selected.mood;}
  $('homeTVAddCharacter').disabled=p.objects.length>=TV_MAX_OBJECTS;$('homeTVAddProp').disabled=p.objects.length>=TV_MAX_OBJECTS;for(const button of $('homeTVCharacterGallery').children)button.disabled=p.objects.length>=TV_MAX_OBJECTS;
 }
+function editorRenderFrameDelete(){
+ if(!tvDraft)return;
+ const scene=editorScene(),canDelete=scene.manual.frameCount>1;
+ if(!canDelete||editorFrameDeletePending?.scene!==scene||editorFrameDeletePending?.frame!==editorFrame)editorFrameDeletePending=null;
+ $('homeTVDeleteFrame').disabled=!canDelete;$('homeTVDeleteFrameConfirm').hidden=!editorFrameDeletePending;
+ if(editorFrameDeletePending)$('homeTVDeleteFrameQuestion').textContent='Delete frame '+(editorFrame+1)+'? The other frames will stay in your movie.';
+}
 function renderEditorFrame({preserveSpeech=false}={}){
  if(!tvDraft)return;const s=editorScene(),m=s.manual,p=editorPose(),n=m.frameCount,exact=editorExact();
  $('homeTVFrameLabel').textContent='Frame '+(editorFrame+1).toLocaleString()+' / '+n.toLocaleString();$('homeTVFrameBadge').textContent=exact?'Saved frame':m.smooth?'In-between frame':'Held frame';
@@ -4122,7 +4153,7 @@ function renderEditorFrame({preserveSpeech=false}={}){
  $('homeTVFrameLength').textContent=editorFrameSeconds(s)+' at '+TV_FPS+' frames per second · '+m.keys.length.toLocaleString()+' saved pose'+(m.keys.length===1?'':'s')+'.';
  const total=tvDraft.scenes.reduce((sum,v)=>sum+v.manual.frameCount,0);
  $('homeTVStudioStatus').textContent=editorNotice||tvDraft.scenes.length+' scene'+(tvDraft.scenes.length===1?'':'s')+' · '+total.toLocaleString()+' total frames · '+tvClock(tvLength(tvDraft));
- editorRenderObjects(p);editorRenderSpeech(p,{preserveSpeech});editorDrawMarks();updateTVScenePreview();
+ editorRenderFrameDelete();editorRenderObjects(p);editorRenderSpeech(p,{preserveSpeech});editorDrawMarks();updateTVScenePreview();
 }
 function renderTVStudio(){if(!tvDraft)return;$('homeTVName').value=tvDraft.title;$('homeTVScenes').replaceChildren(...tvDraft.scenes.map((sc,i)=>activityButton('Scene '+(i+1)+' · '+sc.manual.frameCount+' frames',i===tvDraftIndex,()=>{stopTVStudioPreview(false);tvDraftIndex=i;editorFrame=0;editorSelected=null;editorNotice='';renderTVStudio();})));$('homeTVAddScene').disabled=tvDraft.scenes.length>=8;$('homeTVRemoveScene').disabled=tvDraft.scenes.length<=1;$('homeTVMoveScene').disabled=tvDraftIndex===0;renderEditorFrame();}
 function editorSetLength(value){
@@ -4130,7 +4161,7 @@ function editorSetLength(value){
  editorNotice=n>desired?'Remove later saved frames before shortening the scene.':'';m.frameCount=n;s.seconds=n/TV_FPS;editorFrame=Math.min(editorFrame,n-1);renderTVStudio();
 }
 function editorAddObject(kind){if(!tvDraft||editorPose().objects.length>=TV_MAX_OBJECTS)return;const count=editorPose().objects.length,o=editorMakeObject(kind,120+(count%4)*114,133+(Math.floor(count/4)%3)*60);let number=0;for(const k of editorScene().manual.keys)for(const obj of k.pose.objects)if(obj.kind===kind)number=Math.max(number,obj.number||0);o.number=number+1;editorSelected=o.id;editorMutate(p=>p.objects.push(o));}
-function editorShow(open){$('homeTVLibraryTabs').hidden=open;$('homeTVWatch').hidden=open;$('homeTVMake').hidden=open;$('homeTVStudio').hidden=!open;$('homeTVResume').hidden=open||!tvDraft;if(open){renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}}
+function editorShow(open){editorFrameDeletePending=null;$('homeTVLibraryTabs').hidden=open;$('homeTVWatch').hidden=open;$('homeTVMake').hidden=open;$('homeTVStudio').hidden=!open;$('homeTVResume').hidden=open||!tvDraft;if(open){renderTVStudio();$('homeTVStudio').scrollIntoView({behavior:'smooth',block:'start'});}}
 function editorFromLegacy(s){const pose={place:s.place,caption:s.caption,objects:[editorMakeObject(s.hero,160,176)]};if(s.friend!=='none')pose.objects.push(editorMakeObject(s.friend,435,176));return frameManualScene(Math.round(s.seconds*TV_FPS),pose);}
 function openTVStudio(video=null){
  pauseCoveTV();stopTVStudioPreview(false);const legacy=video&&video.scenes.some(s=>!s.manual);
@@ -4194,7 +4225,20 @@ $('homeTVFrameCount').onchange=()=>editorSetLength($('homeTVFrameCount').value);
 $('homeTVSmooth').onchange=()=>{stopTVStudioPreview(false);editorScene().manual.smooth=$('homeTVSmooth').checked;renderEditorFrame();};
 $('homeTVOnion').onchange=()=>{stopTVStudioPreview(false);editorOnion=$('homeTVOnion').checked;updateTVScenePreview();};
 $('homeTVCapture').onclick=()=>{if(!tvDraft||editorFrame>=TV_MAX_FRAMES-1)return;stopTVStudioPreview(false);let s=editorScene();frameSetPose(s,editorFrame,editorPose());if(editorFrame===s.manual.frameCount-1){s.manual.frameCount++;s.seconds=s.manual.frameCount/TV_FPS;}editorFrame++;editorNotice='Captured! Move something to make your next frame.';renderTVStudio();};
-$('homeTVEraseFrame').onclick=()=>{if(!tvDraft||editorFrame===0)return;stopTVStudioPreview(false);const s=editorScene();s.manual.keys=s.manual.keys.filter(k=>k.frame!==editorFrame);editorNotice='Saved pose removed. The frame is still part of the movie.';renderEditorFrame();};
+$('homeTVEraseFrame').onclick=()=>{if(!tvDraft||editorFrame===0)return;editorFrameDeletePending=null;stopTVStudioPreview(false);const s=editorScene();s.manual.keys=s.manual.keys.filter(k=>k.frame!==editorFrame);editorNotice='Saved pose removed. The frame is still part of the movie.';renderEditorFrame();};
+$('homeTVDeleteFrame').onclick=()=>{
+ if(!tvDraft||editorScene().manual.frameCount<=1)return;
+ stopTVStudioPreview();editorFrameDeletePending={scene:editorScene(),frame:editorFrame};editorRenderFrameDelete();
+};
+$('homeTVCancelDeleteFrame').onclick=()=>{editorFrameDeletePending=null;editorRenderFrameDelete();};
+$('homeTVConfirmDeleteFrame').onclick=()=>{
+ if(!tvDraft||editorFrameDeletePending?.scene!==editorScene()||editorFrameDeletePending?.frame!==editorFrame)return;
+ stopTVStudioPreview(false);const s=editorScene(),removed=editorFrame;
+ editorFrameDeletePending=null;
+ if(!frameDeleteAt(s,removed))return;
+ editorFrame=Math.min(removed,s.manual.frameCount-1);editorSpeechFor=null;
+ editorNotice='Deleted frame '+(removed+1)+'. Your other frames are safe.';renderTVStudio();
+};
 for(const [id,dx,dy] of [['homeTVNudgeLeft',-10,0],['homeTVNudgeRight',10,0],['homeTVNudgeUp',0,-10],['homeTVNudgeDown',0,10]])$(id).onclick=()=>editorSetObject(o=>{o.x=frameBound(o.x+dx,0,600,300);o.y=frameBound(o.y+dy,0,340,170);});
 $('homeTVObjectSize').oninput=()=>editorSetObject(o=>o.size=Number($('homeTVObjectSize').value));
 $('homeTVObjectAngle').oninput=()=>editorSetObject(o=>o.angle=Number($('homeTVObjectAngle').value));
@@ -4220,7 +4264,7 @@ function editorPreviewTick(now){
  if(k!==editorPreviewLast){drawTVScene($('homeTVScenePreview'),f.scene,f.time,f.index,tvDraft.scenes.length);$('homeTVFrameLabel').textContent='Playing scene '+(f.index+1)+' · Frame '+(frame+1);$('homeTVFrameBadge').textContent='Preview';editorPreviewLast=k;}
  editorPreviewRAF=requestAnimationFrame(editorPreviewTick);
 }
-$('homeTVPreview').onclick=()=>{if(!tvDraft)return;if(editorPreviewRAF!==null){stopTVStudioPreview();return;}pauseCoveTV();$('homeTVPreview').textContent='■ Stop preview';editorPreviewStart=null;editorPreviewLast=-1;editorPreviewRAF=requestAnimationFrame(editorPreviewTick);};
+$('homeTVPreview').onclick=()=>{if(!tvDraft)return;if(editorPreviewRAF!==null){stopTVStudioPreview();return;}editorFrameDeletePending=null;editorRenderFrameDelete();pauseCoveTV();$('homeTVPreview').textContent='■ Stop preview';editorPreviewStart=null;editorPreviewLast=-1;editorPreviewRAF=requestAnimationFrame(editorPreviewTick);};
 function saveTVCollection(){try{localStorage.setItem(TV_SAVE_KEY,JSON.stringify(myTVVideos));return true;}catch{return false;}}
 $('homeTVStudioClose').onclick=()=>{stopTVStudioPreview();editorShow(false);renderCoveTV();$('homeTVActivity').scrollIntoView({behavior:'smooth',block:'start'});};
 $('homeTVSave').onclick=()=>{
