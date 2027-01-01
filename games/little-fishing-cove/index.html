@@ -361,6 +361,28 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .home-activity .activity-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .home-activity .activity-row button{flex:1;min-width:92px}
 #homeTeethCanvas{touch-action:none;cursor:crosshair}
+.garden-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.garden-toolbar button{flex:1 1 110px;padding:8px}
+.garden-seeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.garden-seeds button{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;font-size:.82rem;min-height:58px;padding:5px 2px;overflow-wrap:anywhere}
+.garden-seeds button span{font-size:1.45rem}
+.garden-beds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;background:linear-gradient(#b7d9a1,#92bd86);border:1px solid #8ab784;border-radius:15px}
+.home-activity .garden-plot{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-start;position:relative;overflow:hidden;min-width:0;padding:6px 4px 9px;background:#f7fbef;border-color:#9bbd8d;border-radius:12px;font-size:.84rem;line-height:1.15}
+.home-activity .garden-plot:hover{border-color:#3c8263}
+.home-activity .garden-plot canvas{display:block;width:100%;aspect-ratio:160/106;border:0;border-radius:8px;background:transparent}
+.garden-plot .garden-plot-name{font-size:.85rem;overflow-wrap:anywhere}
+.garden-plot .garden-plot-stage{font-size:.77rem;color:#527a62}
+.garden-plot .garden-plot-meter{display:flex;justify-content:center;gap:3px;align-items:center;font-size:12px;line-height:12px;margin-top:3px}
+.garden-plot .garden-plot-meter i{height:6px;width:16px;border-radius:4px;background:#dce3d1}
+.garden-plot .garden-plot-meter i.watered{background:#61aeca}
+.garden-plot.garden-watering canvas{animation:gardenWater .5s ease}
+@keyframes gardenWater{0%,100%{filter:none}40%{filter:brightness(1.13) saturate(1.4)}}
+.garden-plot.garden-watering::after{content:"💧 💧";position:absolute;top:8px;left:0;right:0;text-align:center;pointer-events:none;font-size:23px;animation:gardenDrops .62s ease-out both}
+@keyframes gardenDrops{from{transform:translateY(-12px);opacity:0}25%{opacity:1}to{transform:translateY(52px);opacity:0}}
+.garden-info{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:6px}
+.garden-info h4{margin:0;font-size:1rem}.garden-info span{font-size:.88rem;color:#3d6f53;font-weight:750}
+@media(max-width:700px){.garden-beds{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.garden-seeds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.garden-plot.garden-watering canvas,.garden-plot.garden-watering::after{animation:none}.garden-plot.garden-watering::after{display:none}}
 .home-bath-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.home-bath-tabs button{flex:1}
 .home-bath-panel[hidden],.home-kitchen-panel[hidden],.home-creator-panel[hidden],.kitchen-controls [hidden]{display:none}
 .home-kitchen-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}
@@ -672,7 +694,25 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
    </div>
   </div>
  </div>
- <section class="home-activity" id="homeActivities" aria-label="Room activity" hidden>
+ <section class="home-activity" id="homeActivities" aria-label="House activity" hidden>
+ <div class="home-activity-panel" id="homeGardenActivity" hidden>
+  <div class="garden-info"><h3>🌷 My flower garden</h3><span id="homeGardenCount" aria-live="polite">0 flowers blooming</span></div>
+  <div class="activity-layout"><div>
+   <div class="garden-info"><h4>Flower beds</h4><span id="homeGardenPlanted">0 of 8 planted</span></div>
+   <div class="garden-beds" id="homeGardenBeds" role="group" aria-label="Eight garden planting spots"></div>
+   <p id="homeGardenStatus" role="status" class="activity-status">Choose a flower and tap an empty patch of soil.</p>
+  </div><div>
+   <h4 style="margin:0">Choose a flower</h4>
+   <div class="garden-seeds" id="homeGardenSeeds" role="group" aria-label="Flower seeds"></div>
+   <div class="garden-toolbar" role="group" aria-label="Garden tools">
+    <button id="homeGardenPlant" type="button" class="active" aria-pressed="true">🌱 Plant seeds</button>
+    <button id="homeGardenWater" type="button" aria-pressed="false">💧 Water flowers</button>
+    <button id="homeGardenDig" type="button" aria-pressed="false">🪴 Dig up</button>
+   </div>
+   <button id="homeGardenWaterAll" type="button" class="activity-primary" disabled>💦 Water the whole garden</button>
+   <p>Plant a seed, then water it three times to grow a blooming flower. Your garden is saved as you play.</p>
+  </div></div>
+ </div>
  <div class="home-activity-panel" id="homeBedroomActivity" hidden>
   <h3>🛏️ Your cozy bedroom</h3>
   <div class="activity-layout"><div><canvas id="homeBedroomCanvas" width="600" height="340" aria-label="Your bed in the daytime"></canvas></div>
@@ -3486,6 +3526,7 @@ function drawHomeExterior(c,i){
  if(style!=='cottage'){for(let j=0;j<7;j++){houseFlower(c,225+j*23,426+(j%3)*9,j%2?p.accent:p.trim,1.1);houseFlower(c,540+j*23,426+(j%3)*9,j%2?p.trim:p.accent,1.1);}}
  else for(const gx of [253,652]){ellipse(c,gx,418,28,11,'#7fa36c');}
  for(let j=0;j<13;j++){let gx=(j*77+25)%900,gy=472+(j*13)%51;if(Math.abs(gx-450)>123){houseLine(c,gx,gy,gx-4,gy-9,'#648f65',2);houseLine(c,gx,gy,gx+5,gy-8,'#648f65',2);}}
+ drawHomeGardenExterior(c,i);
  c.restore();
 }
 /* First-person indoor exploration. Position and heading are real coordinates
@@ -3764,6 +3805,138 @@ $('homeMore').onclick=()=>{homePage++;renderHomes();};
 $('homeFishHere').onclick=()=>{switchView('fishing');selectZone(selectedHome);};
 $('homesTab').onclick=()=>{ $('homeUnlockNotice').hidden=true;switchView('homes'); };
 $('homeUnlockNotice').onclick=()=>{$('homeUnlockNotice').hidden=true;switchView('homes');};
+
+// Eight persistent garden beds belong to each unlocked house.
+const HOME_GARDEN_KEY='littleFishingCove-home-gardens-v1';
+const HOME_GARDEN_FLOWERS={
+ rose:{name:'Rose',emoji:'🌹',color:'#ea5479',dark:'#ae3258',shape:'rose'},
+ tulip:{name:'Tulip',emoji:'🌷',color:'#f7a15c',dark:'#d36255',shape:'tulip'},
+ sunflower:{name:'Sunflower',emoji:'🌻',color:'#f8cc43',dark:'#dca52c',shape:'sunflower'},
+ daisy:{name:'Daisy',emoji:'🌼',color:'#fff7ea',dark:'#d9ddd2',shape:'daisy'},
+ lavender:{name:'Lavender',emoji:'🪻',color:'#a88add',dark:'#7860b2',shape:'lavender'},
+ lily:{name:'Lily',emoji:'🌸',color:'#f7a4c8',dark:'#ce689a',shape:'lily'},
+ bluebell:{name:'Bluebell',emoji:'🪻',color:'#78a9ef',dark:'#4b7bc4',shape:'bluebell'},
+ moonflower:{name:'Moonflower',emoji:'🌙',color:'#fff1c7',dark:'#d6b8dc',shape:'moonflower'}
+};
+const GARDEN_PLOTS=8,GARDEN_MAX_WATER=3;
+const homeGardens=new Map();
+try{
+ const data=JSON.parse(localStorage.getItem(HOME_GARDEN_KEY)||'{}');
+ if(data&&typeof data==='object')for(const [key,value] of Object.entries(data)){
+  const index=Number(key);if(!Number.isInteger(index)||index<0||!Array.isArray(value))continue;
+  homeGardens.set(index,Array.from({length:GARDEN_PLOTS},(_,i)=>{
+   const item=value[i];return item&&Object.hasOwn(HOME_GARDEN_FLOWERS,item.flower)&&Number.isInteger(item.water)?{flower:item.flower,water:Math.max(0,Math.min(GARDEN_MAX_WATER,item.water))}:null;
+  }));
+ }
+}catch{}
+let homeGardenMode='plant',homeGardenSeed='rose',homeGardenMessage='';
+function gardenForHome(i){if(!homeGardens.has(i))homeGardens.set(i,Array(GARDEN_PLOTS).fill(null));return homeGardens.get(i);}
+function saveHomeGardens(){try{localStorage.setItem(HOME_GARDEN_KEY,JSON.stringify(Object.fromEntries(homeGardens)));}catch{}}
+function gardenStage(plant){return !plant?'Empty soil':['Seed','Sprout','Bud','Blooming'][plant.water];}
+function paintGardenFlower(c,x,y,plant,s=1){
+ if(!plant)return;
+ const flower=HOME_GARDEN_FLOWERS[plant.flower],stage=plant.water;
+ c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
+ if(stage===0){ellipse(c,0,-2,5,3,'#d6ba79');ellipse(c,0,-3,2.5,1.5,'#f8dc97');c.restore();return;}
+ const h=stage===1?19:stage===2?34:flower.shape==='sunflower'?49:42;
+ houseLine(c,0,0,0,-h,'#39774f',4.2);c.save();c.translate(-7,-h*.37);c.rotate(.52);ellipse(c,0,0,10,4.6,'#66a053');c.restore();
+ c.save();c.translate(8,-h*.59);c.rotate(-.48);ellipse(c,0,0,10,4.4,'#82b66b');c.restore();
+ if(stage===1){c.restore();return;}
+ if(stage===2){ellipse(c,0,-h,6.8,10,flower.color);ellipse(c,-2,-h-3,2.6,4.6,'#ffffff80');path(c,[[-7,-h+6],[0,-h+11],[7,-h+6],[3,-h+4]],'#65974f');c.restore();return;}
+ c.translate(0,-h);
+ const petals=(n,rad,rx,ry,col,edge=null)=>{
+  for(let i=0;i<n;i++){let a=i*Math.PI*2/n;c.save();c.rotate(a);ellipse(c,rad,0,rx,ry,col);if(edge)ellipse(c,rad+2,-1,rx*.48,ry*.46,edge);c.restore();}
+ };
+ switch(flower.shape){
+ case 'rose':
+  petals(6,8,10,8,flower.dark);petals(6,7,9,7,flower.color,'#ffb1c0');petals(5,3,6,4.5,'#ed7897');ellipse(c,0,0,4,3.8,flower.dark);ellipse(c,-1,-2,2,1.8,'#ffb9c7');break;
+ case 'tulip':
+  c.beginPath();c.moveTo(-15,-13);c.quadraticCurveTo(-7,-8,-6,-17);c.quadraticCurveTo(0,-10,5,-17);c.quadraticCurveTo(9,-9,15,-13);c.bezierCurveTo(16,7,8,12,0,12);c.bezierCurveTo(-8,12,-16,7,-15,-13);c.fillStyle=flower.color;c.fill();c.strokeStyle=flower.dark;c.lineWidth=1.6;c.stroke();houseLine(c,-5,-10,-4,7,'#ffe1aa',2);break;
+ case 'sunflower':
+  petals(13,15,10,5.6,flower.dark);petals(13,14,10,4.8,flower.color);ellipse(c,0,0,11,11,'#775235');ellipse(c,-2,-2,7,7,'#a16d3f');for(let i=0;i<8;i++){let a=i*2.4;ellipse(c,Math.cos(a)*5,Math.sin(a)*5,1,1,'#e7c27d');}break;
+ case 'daisy':
+  petals(10,12,10,4.7,'#d9ddd2');petals(10,12,9,4.3,flower.color);ellipse(c,0,0,7,7,'#e9bb45');ellipse(c,-2,-2,3,3,'#ffe88a');break;
+ case 'lavender':
+  houseLine(c,0,14,0,-15,'#476f51',2.5);for(let i=0;i<5;i++){let yy=8-i*6;ellipse(c,-4,yy,5,4,flower.dark);ellipse(c,4,yy-2,6,4,flower.color);}ellipse(c,0,-17,4.3,6,flower.color);break;
+ case 'bluebell':
+  houseLine(c,0,10,0,-7,'#477f56',2.7);for(const [xx,yy] of [[-10,-2],[1,-13],[11,2]]){houseLine(c,0,yy-2,xx,yy-4,'#477f56',2);c.beginPath();c.moveTo(xx-6,yy+5);c.bezierCurveTo(xx-9,yy-9,xx+9,yy-9,xx+6,yy+5);c.lineTo(xx+8,yy+9);c.quadraticCurveTo(xx,yy+6,xx-8,yy+9);c.closePath();c.fillStyle=flower.color;c.fill();c.strokeStyle=flower.dark;c.lineWidth=1.2;c.stroke();}break;
+ case 'moonflower':
+  petals(5,10,13,10,flower.dark);petals(5,10,12,9,flower.color,'#ffffff');ellipse(c,0,0,5,5,'#e4c083');break;
+ default:
+  petals(6,12,13,6,flower.dark);petals(6,12,12,5.5,flower.color,'#ffe8ef');ellipse(c,0,0,5,5,'#f6d069');break;
+ }
+ c.restore();
+}
+function paintGardenSoil(c,x,y,w,h,wet){
+ ellipse(c,x,y+4,w,h,'#52643f40');ellipse(c,x,y,w,h,'#906a46');ellipse(c,x,y-2,w-4,h-4,wet?'#755235':'#a77c55');
+ for(const [dx,dy] of [[-.55,0],[-.22,.32],[.28,-.26],[.62,.22]])ellipse(c,x+dx*w,y+dy*h,1.8,1.1,'#d4ad7a88');
+}
+function drawHomeGardenExterior(c,i){
+ // The real garden is in the foreground, clear of the front-door path.
+ const garden=homeGardens.get(i);if(!garden||!garden.some(Boolean))return;
+ const spots=[[137,472],[240,472],[137,515],[240,515],[660,472],[763,472],[660,515],[763,515]];
+ for(let n=0;n<spots.length;n++){const plant=garden[n];if(!plant)continue;const [x,y]=spots[n];paintGardenSoil(c,x,y,38,12,plant.water>0);paintGardenFlower(c,x,y-2,plant,.82);}
+}
+function drawGardenPlot(canvas,plant){
+ const c=canvas.getContext('2d');c.clearRect(0,0,160,106);
+ const sky=c.createLinearGradient(0,0,0,106);sky.addColorStop(0,'#edf8dd');sky.addColorStop(1,'#b8d498');c.fillStyle=sky;c.fillRect(0,0,160,106);
+ for(const [x,y] of [[14,76],[145,80],[22,91],[133,91]]){houseLine(c,x,y,x-3,y-7,'#84b474',1.5);houseLine(c,x,y,x+3,y-6,'#84b474',1.5);}
+ paintGardenSoil(c,80,80,59,19,plant?.water>0);paintGardenFlower(c,80,80,plant,1.22);
+}
+function renderHomeGarden(wet=[]){
+ const garden=gardenForHome(selectedHome),planted=garden.filter(Boolean).length,blooming=garden.filter(p=>p?.water===GARDEN_MAX_WATER).length;
+ $('homeGardenCount').textContent=blooming+' '+(blooming===1?'flower':'flowers')+' blooming';
+ $('homeGardenPlanted').textContent=planted+' of '+GARDEN_PLOTS+' planted';
+ for(const [id,mode] of [['homeGardenPlant','plant'],['homeGardenWater','water'],['homeGardenDig','dig']]){
+  const b=$(id),on=homeGardenMode===mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+ }
+ for(const b of $('homeGardenSeeds').children){const on=homeGardenMode==='plant'&&b.dataset.gardenSeed===homeGardenSeed;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+ $('homeGardenWaterAll').disabled=!garden.some(p=>p&&p.water<GARDEN_MAX_WATER);
+ $('homeGardenStatus').textContent=homeGardenMessage||(homeGardenMode==='water'?'Tap a growing flower to water it.':homeGardenMode==='dig'?'Tap a plant to dig it up and replant the soil.':'Choose a flower and tap an empty patch of soil.');
+ $('homeGardenBeds').replaceChildren(...garden.map((plant,index)=>{
+  const b=document.createElement('button'),canvas=document.createElement('canvas'),name=document.createElement('strong'),stage=document.createElement('span'),meter=document.createElement('span');
+  b.type='button';b.className='garden-plot'+(wet.includes(index)?' garden-watering':'');b.dataset.gardenPlot=String(index);
+  canvas.width=160;canvas.height=106;canvas.setAttribute('aria-hidden','true');drawGardenPlot(canvas,plant);
+  name.className='garden-plot-name';name.textContent=plant?HOME_GARDEN_FLOWERS[plant.flower].name:'Empty soil';
+  stage.className='garden-plot-stage';stage.textContent=plant?gardenStage(plant):'Plant here';
+  meter.className='garden-plot-meter';meter.setAttribute('aria-hidden','true');
+  for(let j=0;j<GARDEN_MAX_WATER;j++){const dot=document.createElement('i');dot.className=plant&&plant.water>j?'watered':'';meter.append(dot);}
+  b.setAttribute('aria-label','Garden spot '+(index+1)+': '+name.textContent+(plant?', '+gardenStage(plant)+', '+plant.water+' of 3 waterings':''));
+  b.append(canvas,name,stage,meter);b.onclick=()=>useHomeGardenPlot(index);return b;
+ }));
+}
+function refreshGardenExterior(){
+ if(homeRoom==='outside')paintHome($('homeScene'),selectedHome,'outside');
+ const card=document.querySelector('#homeGrid [data-home="'+selectedHome+'"] canvas');
+ if(card)paintHome(card,selectedHome);
+}
+function updateGarden(wet=[]){saveHomeGardens();renderHomeGarden(wet);refreshGardenExterior();}
+function selectGardenMode(mode){homeGardenMode=mode;homeGardenMessage='';renderHomeGarden();}
+function useHomeGardenPlot(index){
+ const garden=gardenForHome(selectedHome),plant=garden[index];
+ if(homeGardenMode==='plant'){
+  if(plant){homeGardenMessage='This spot is planted. Choose empty soil or use Dig up.';renderHomeGarden();return;}
+  garden[index]={flower:homeGardenSeed,water:0};homeGardenMessage='You planted a '+HOME_GARDEN_FLOWERS[homeGardenSeed].name.toLowerCase()+' seed! Tap Water flowers to help it grow.';updateGarden();return;
+ }
+ if(homeGardenMode==='dig'){
+  if(!plant){homeGardenMessage='This soil is already empty.';renderHomeGarden();return;}
+  garden[index]=null;homeGardenMessage='You dug up the '+HOME_GARDEN_FLOWERS[plant.flower].name.toLowerCase()+'. The soil is ready for a new seed.';updateGarden();return;
+ }
+ if(!plant){homeGardenMessage='Plant a seed in this spot before watering.';renderHomeGarden();return;}
+ if(plant.water===GARDEN_MAX_WATER){homeGardenMessage='Your '+HOME_GARDEN_FLOWERS[plant.flower].name.toLowerCase()+' is already blooming!';renderHomeGarden();return;}
+ plant.water++;homeGardenMessage=plant.water===GARDEN_MAX_WATER?'Your '+HOME_GARDEN_FLOWERS[plant.flower].name.toLowerCase()+' bloomed!':'Your '+HOME_GARDEN_FLOWERS[plant.flower].name.toLowerCase()+' grew into a '+gardenStage(plant).toLowerCase()+'!';updateGarden([index]);
+}
+for(const [id,flower] of Object.entries(HOME_GARDEN_FLOWERS)){
+ const b=document.createElement('button'),e=document.createElement('span');b.type='button';b.dataset.gardenSeed=id;e.textContent=flower.emoji;e.setAttribute('aria-hidden','true');b.append(e,document.createTextNode(flower.name));b.onclick=()=>{homeGardenSeed=id;selectGardenMode('plant');};$('homeGardenSeeds').append(b);
+}
+$('homeGardenPlant').onclick=()=>selectGardenMode('plant');
+$('homeGardenWater').onclick=()=>selectGardenMode('water');
+$('homeGardenDig').onclick=()=>selectGardenMode('dig');
+$('homeGardenWaterAll').onclick=()=>{
+ const garden=gardenForHome(selectedHome),wet=[];let blooms=0;
+ garden.forEach((p,i)=>{if(p&&p.water<GARDEN_MAX_WATER){p.water++;wet.push(i);if(p.water===GARDEN_MAX_WATER)blooms++;}});
+ if(!wet.length)return;homeGardenMode='water';homeGardenMessage='You watered '+wet.length+' '+(wet.length===1?'plant':'plants')+'!'+(blooms?' '+blooms+' '+(blooms===1?'flower bloomed':'flowers bloomed')+'!':'');updateGarden(wet);
+};
 
 const HOME_RECIPES=[
  {name:'Pancakes',emoji:'🥞',items:['🥣 Flour','🥚 Egg','🥛 Milk'],steps:['Mix batter','Cook pancakes']},
@@ -4763,15 +4936,15 @@ function deleteSavedTV(id){
 }
 
 function syncHomeActivities(){
- const inside=activeView==='homes'&&homeRoom==='inside',room=inside?homeRoomId:null;
+ const inside=activeView==='homes'&&homeRoom==='inside',room=inside?homeRoomId:activeView==='homes'?'garden':null;
  if(room!=='living'){pauseCoveTV();stopTVStudioPreview();}
  for(const b of document.querySelectorAll('[data-home-room]')){const on=b.dataset.homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeMapRoomLabel').textContent=HOME_ROOMS[homeRoomId].name+' floor map';
- const panels={bedroom:['homeBedroomActivity','🛏️ Sleep on the bed'],kitchen:['homeKitchenActivity','🍳 Food & drinks'],bathroom:['homeBathActivity','🪥 Brush teeth or braces'],living:['homeTVActivity','📺 Watch TV']};
+ const panels={garden:['homeGardenActivity','🌷 My flower garden'],bedroom:['homeBedroomActivity','🛏️ Sleep on the bed'],kitchen:['homeKitchenActivity','🍳 Food & drinks'],bathroom:['homeBathActivity','🪥 Brush teeth or braces'],living:['homeTVActivity','📺 Watch TV']};
  for(const [id,[panel]] of Object.entries(panels))$(panel).hidden=room!==id;
  $('homeActivities').hidden=!panels[room];$('homeActivityJump').hidden=!panels[room];
  if(panels[room])$('homeActivityJump').textContent=panels[room][1];
- if(room!=='bedroom')homeSleeping=false;else renderBedroom();if(room==='kitchen')renderKitchen();if(room==='bathroom')renderBathroom();if(room==='living')renderCoveTV();
+ if(room!=='bedroom')homeSleeping=false;else renderBedroom();if(room==='garden'){homeGardenMessage='';renderHomeGarden();}if(room==='kitchen')renderKitchen();if(room==='bathroom')renderBathroom();if(room==='living')renderCoveTV();
 }
 function chooseIndoorRoom(id){if(activeView!=='homes'||homeRoom!=='inside'||!HOME_ROOMS[id])return;if(homeRoomId!==id){homeRoomId=id;resetHomeWalk(selectedHome);}if($('homeMapDialog').open)$('homeMapDialog').close();renderHomes();}
 document.querySelectorAll('[data-home-room]').forEach(b=>b.onclick=()=>chooseIndoorRoom(b.dataset.homeRoom));
