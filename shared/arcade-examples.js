@@ -94,6 +94,13 @@
       choices: ['▶ Start printing', 'Clear'], answer: 0,
       success: 'Your printer is building the rocket layer by layer. Wait for 100%!'
     },
+    'little-fishing-cove': {
+      name: 'Little Fishing Cove',
+      steps: ['Choose I fish, tap the water to aim, and tap Cast line.', 'When a fish bites, tap Hook fish! within 10 seconds.', 'Tap Reel in until you catch the fish. Visit your fish book or restaurant!'],
+      scene: '🎣 → 🐟', question: 'A fish is biting your line! What should you tap before it swims away?',
+      choices: ['🐟 Hook fish!', '📖 Fish book'], answer: 0,
+      success: 'You hooked the fish! In the game, keep tapping Reel in until it is caught.'
+    },
     'little-fashion-studio': {
       name: 'Little Fashion Studio',
       steps: ['Choose a style, fabric color, and print or make a pattern of your own.', 'Tap Cut & sew, then Snip! and Stitch! until your clothes are ready.', 'Add colorful patches, move them by dragging, and save your outfit to the wardrobe.'],
