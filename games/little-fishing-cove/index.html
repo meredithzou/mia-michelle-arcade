@@ -362,7 +362,29 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
 .home-activity .activity-row button{flex:1;min-width:92px}
 #homeTeethCanvas{touch-action:none;cursor:crosshair}
 .home-bath-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.home-bath-tabs button{flex:1}
-.home-bath-panel[hidden]{display:none}
+.home-bath-panel[hidden],.home-kitchen-panel[hidden],.home-creator-panel[hidden],.kitchen-controls [hidden]{display:none}
+.home-kitchen-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}
+.home-kitchen-tabs button{flex:1 1 125px;padding:9px}
+.home-kitchen-tabs #homeKitchenCreateTab{flex:1.75 1 220px}
+.kitchen-controls h4{font-size:.96rem;margin:12px 0 4px;color:#305b4e}
+.kitchen-controls .activity-choices{margin:5px 0}
+.kitchen-pantry{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:7px 0}
+.kitchen-pantry button{min-height:50px;font-size:.84rem;padding:5px;overflow-wrap:anywhere}
+.kitchen-pantry button span{display:block;font-size:1.3rem}
+.kitchen-ingredient-list{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.kitchen-ingredient-list button{min-height:38px;padding:6px 8px;font-size:.82rem;border-color:#d9c5a8;background:#fff9ed}
+.kitchen-preview{position:sticky;top:6px}
+.kitchen-preview h4{margin:6px 0;color:#305b4e}
+.kitchen-table{margin-top:16px;border-top:1px solid #dbe8dc;padding-top:12px}
+.kitchen-table-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.kitchen-table-head h4{margin:0;font-size:1rem}
+.kitchen-table-items{display:flex;flex-wrap:wrap;gap:9px;background:repeating-linear-gradient(0deg,#e2c49f 0px,#e2c49f 40px,#d3ac80 41px,#e2c49f 43px);border:2px solid #c5ab88;border-radius:12px;padding:12px;min-height:70px;align-items:center}
+.kitchen-table-items p{color:#654b36;font-weight:700;margin:0}
+.kitchen-table-item{background:#fffaf0;border:1px solid #d1bfa3;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;text-align:center;font-weight:700;font-size:.8rem;overflow-wrap:anywhere;color:#31594f}
+.kitchen-table-item canvas{width:96px;aspect-ratio:1.3;border:0;background:transparent}
+.kitchen-table-item button{min-height:30px;font-size:.78rem;padding:4px 7px}
+@media(max-width:700px){.kitchen-preview{position:static}.kitchen-table-item{width:100px}}
+
 #homeBracesCanvas{cursor:pointer;touch-action:manipulation}
 .home-brace-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0}
 .home-brace-colors button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78rem;min-height:54px;padding:5px 2px}
@@ -661,13 +683,62 @@ html,body,.board,#fishInfoDialog{touch-action:manipulation}
  </div>
  <div class="home-activity-panel" id="homeKitchenActivity" hidden>
   <h3>🍳 Cook in your kitchen</h3>
+  <div class="home-kitchen-tabs" role="group" aria-label="Kitchen activities">
+   <button id="homeKitchenRecipeTab" class="active" type="button" aria-pressed="true">🍳 Recipes</button>
+   <button id="homeKitchenDrinksTab" type="button" aria-pressed="false">🧃 Drinks</button>
+   <button id="homeKitchenCreateTab" type="button" aria-pressed="false">✨ Make your own food or drink</button>
+  </div>
+  <div id="homeKitchenRecipePanel" class="home-kitchen-panel">
   <div class="activity-layout"><div>
    <div class="activity-choices" id="homeRecipes" aria-label="Choose a recipe"></div>
    <p id="homeRecipePrompt" class="activity-status">Pick something to make.</p>
    <div class="activity-choices" id="homeIngredients" aria-label="Recipe ingredients"></div>
    <button class="activity-primary" type="button" id="homeCookStep" disabled>Choose a recipe</button>
    <div class="activity-row"><button type="button" id="homeCookReset">Make something else</button></div>
-  </div><div><canvas id="homeFoodCanvas" width="600" height="340" aria-label="Your food preparation"></canvas><p id="homeCookStatus" class="activity-status" role="status"></p></div></div>
+  </div><div><canvas id="homeFoodCanvas" width="600" height="340" aria-label="Your food preparation"></canvas><p id="homeCookStatus" class="activity-status" role="status"></p><button id="homeRecipeServe" type="button" class="activity-primary" disabled>Set on the table</button></div></div>
+  </div>
+  <div id="homeKitchenDrinkPanel" class="home-kitchen-panel" hidden>
+   <div class="activity-layout"><div class="kitchen-preview">
+    <canvas id="homeDrinkCanvas" width="600" height="340" aria-label="Drink preparation"></canvas>
+    <p id="homeDrinkStatus" class="activity-status" role="status">Choose a drink and a cup or glass.</p>
+   </div><div class="kitchen-controls">
+    <h4>Choose a drink</h4><div id="homeDrinkChoices" class="activity-choices"></div>
+    <h4>Choose your glass or cup</h4><div id="homeDrinkVessels" class="activity-choices"></div>
+    <button id="homeDrinkPour" type="button" class="activity-primary" disabled>Pour drink</button>
+    <div class="activity-row"><button id="homeDrinkServe" type="button" disabled>Set on the table</button><button id="homeDrinkReset" type="button">Make another drink</button></div>
+   </div></div>
+  </div>
+  <div id="homeKitchenCreatePanel" class="home-kitchen-panel" hidden>
+   <div class="home-kitchen-tabs" role="group" aria-label="Make a food or drink">
+    <button id="homeCreateFoodTab" type="button" aria-pressed="false">🍽️ Make my own food</button>
+    <button id="homeCreateDrinkTab" type="button" aria-pressed="false">🥤 Make my own drink</button>
+   </div>
+   <p id="homeCreatorPrompt" class="activity-status">Would you like to create a food or a drink?</p>
+   <div id="homeCreateFoodPanel" class="home-creator-panel" hidden>
+    <div class="activity-layout"><div class="kitchen-preview"><canvas id="homeOwnFoodCanvas" width="600" height="340" aria-label="Your custom food on the plate"></canvas><p id="homeOwnFoodStatus" role="status" class="activity-status"></p></div>
+     <div class="kitchen-controls"><h4>Choose any ingredients</h4><div id="homeFoodCategories" class="activity-choices"></div><div id="homeFoodPantry" class="kitchen-pantry"></div><h4>On your plate</h4><div id="homeFoodAdded" class="kitchen-ingredient-list"></div>
+      <button id="homeOwnFoodFinish" type="button" class="activity-primary" disabled>Finish my food</button>
+      <div class="activity-row"><button id="homeOwnFoodServe" type="button" disabled>Set on the table</button><button id="homeOwnFoodReset" type="button">Start again</button></div>
+     </div>
+    </div>
+   </div>
+   <div id="homeCreateDrinkPanel" class="home-creator-panel" hidden>
+    <div class="activity-layout"><div class="kitchen-preview"><canvas id="homeBlendCanvas" width="600" height="340" aria-label="Blender and cup for your custom drink"></canvas><progress id="homeBlendProgress" max="1" value="0" aria-label="Blending progress" hidden></progress><p id="homeBlendStatus" role="status" class="activity-status"></p></div>
+     <div class="kitchen-controls">
+      <h4>Choose a glass or cup</h4><div id="homeBlendVessels" class="activity-choices"></div>
+      <div id="homeBlendTypeSection" hidden><h4>What would you like to make?</h4><div id="homeBlendTypes" class="activity-choices"></div></div>
+      <div id="homeBlendIngredientSection" hidden><h4>Add ingredients to the blender</h4><div id="homeBlendPantry" class="kitchen-pantry"></div><h4>In the blender</h4><div id="homeBlendAdded" class="kitchen-ingredient-list"></div></div>
+      <button id="homeBlendButton" type="button" class="activity-primary" disabled>Blend!</button>
+      <div class="activity-row"><button id="homeBlendPour" type="button" disabled>Pour into cup</button><button id="homeBlendServe" type="button" disabled>Set on the table</button></div>
+      <button id="homeBlendReset" type="button" class="activity-primary" style="background:#fff;color:#31594f;border-color:#c5ddce">Make another drink</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <section class="kitchen-table" aria-label="Your kitchen table">
+   <div class="kitchen-table-head"><h4>🍽️ Your table</h4><span id="homeTableCount" role="status">0 items served</span></div>
+   <div id="homeTableItems" class="kitchen-table-items"></div>
+  </section>
  </div>
  <div class="home-activity-panel" id="homeBathActivity" hidden>
   <h3>🪥 Bathroom</h3>
@@ -3701,7 +3772,7 @@ const HOME_RECIPES=[
  {name:'Veggie soup',emoji:'🍲',items:['🥕 Carrot','🥔 Potato','🌽 Corn','🥣 Broth'],steps:['Chop vegetables','Simmer soup']}
 ];
 const kitchenStates=new Map(),brushStates=new Map();
-function kitchenState(){if(!kitchenStates.has(selectedHome))kitchenStates.set(selectedHome,{recipe:-1,added:new Set(),stage:0});return kitchenStates.get(selectedHome);}
+function kitchenState(){if(!kitchenStates.has(selectedHome))kitchenStates.set(selectedHome,{recipe:-1,added:new Set(),stage:0,served:false});return kitchenStates.get(selectedHome);}
 function brushState(){if(!brushStates.has(selectedHome))brushStates.set(selectedHome,{pasted:false,clean:new Set(),rinsed:false,point:null});return brushStates.get(selectedHome);}
 function activityButton(text,active,click){const b=document.createElement('button');b.type='button';b.textContent=text;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.onclick=click;return b;}
 function drawKitchen(){
@@ -3716,18 +3787,240 @@ function drawKitchen(){
  else if(r){c.font='60px sans-serif';[...s.added].sort((a,b)=>a-b).forEach((n,i)=>c.fillText(r.items[n].split(' ')[0],230+(i%2)*140,147+Math.floor(i/2)*75));}
  c.font='bold 22px system-ui';c.fillStyle='#624b38';c.fillText(r?r.name:'Your cooking board',300,35);
 }
-function renderKitchen(){
+function renderKitchenRecipes(){
  const s=kitchenState(),r=HOME_RECIPES[s.recipe];
- $('homeRecipes').replaceChildren(...HOME_RECIPES.map((v,i)=>activityButton(v.emoji+' '+v.name,i===s.recipe,()=>{kitchenStates.set(selectedHome,{recipe:i,added:new Set(),stage:0});renderKitchen();})));
+ $('homeRecipes').replaceChildren(...HOME_RECIPES.map((v,i)=>activityButton(v.emoji+' '+v.name,i===s.recipe,()=>{kitchenStates.set(selectedHome,{recipe:i,added:new Set(),stage:0,served:false});renderKitchen();})));
  $('homeIngredients').replaceChildren(...(r?r.items.map((v,i)=>{const b=activityButton(v,s.added.has(i),()=>{s.added.add(i);renderKitchen();});b.disabled=s.added.has(i)||s.stage>0;return b;}):[]));
  $('homeRecipePrompt').textContent=!r?'Pick something to make.':s.stage===2?'Your meal is ready!':s.stage===1?'Now '+r.steps[1].toLowerCase()+'.':'Add '+r.items.length+' ingredients ('+s.added.size+'/'+r.items.length+').';
  $('homeCookStep').textContent=!r?'Choose a recipe':s.stage===2?'Ready!':r.steps[s.stage];
  $('homeCookStep').disabled=!r||s.stage===2||s.added.size!==r.items.length;
+ $('homeRecipeServe').disabled=!r||s.stage!==2||s.served;$('homeRecipeServe').textContent=s.served?'On the table!':'Set on the table';
  $('homeCookStatus').textContent=!r?'':s.stage===2?'Delicious! You made '+r.name.toLowerCase()+'.':s.stage===1?'Prepared! Time for the last step.':'Tap the ingredients to put them on the board.';
  drawKitchen();
 }
 $('homeCookStep').onclick=()=>{const s=kitchenState(),r=HOME_RECIPES[s.recipe];if(r&&s.added.size===r.items.length&&s.stage<2){s.stage++;renderKitchen();}};
 $('homeCookReset').onclick=()=>{kitchenStates.delete(selectedHome);renderKitchen();};
+// Home kitchen: choices are local to each house. Keep dishes and drinks on the
+// table while you move between rooms or make a new creation.
+const KITCHEN_FRUITS=[
+ ['orange','🍊','Orange','#f6a528'],['apple','🍎','Apple','#e9b143'],['grape','🍇','Grapes','#8359be'],['kiwi','🥝','Kiwi','#85b846'],['berry','🍓','Strawberry','#ef6090'],['banana','🍌','Banana','#efcd65'],['mango','🥭','Mango','#f4aa37'],['pineapple','🍍','Pineapple','#eac950'],['blueberry','🫐','Blueberries','#5779bd'],['peach','🍑','Peach','#f5a07d'],['watermelon','🍉','Watermelon','#e96b81'],['lemon','🍋','Lemon','#f9df68'],['pear','🍐','Pear','#a9cc6b'],['cherry','🍒','Cherries','#da435d']
+];
+const KITCHEN_VEG=[['carrot','🥕','Carrot'],['broccoli','🥦','Broccoli'],['tomato','🍅','Tomato'],['cucumber','🥒','Cucumber'],['lettuce','🥬','Lettuce'],['corn','🌽','Corn'],['potato','🥔','Potato'],['avocado','🥑','Avocado'],['pepper','🫑','Bell pepper'],['mushroom','🍄','Mushroom'],['peas','🫛','Peas']];
+const KITCHEN_GRAINS=[['bread','🍞','Bread'],['rice','🍚','Rice'],['pasta','🍝','Pasta'],['noodles','🍜','Noodles'],['oats','🥣','Oats'],['cracker','🍘','Crackers'],['tortilla','🫓','Flatbread']];
+const KITCHEN_DAIRY=[['cheese','🧀','Cheese'],['egg','🥚','Egg'],['milk','🥛','Milk','#fff6db'],['yogurt','🥛','Yogurt','#fff4dc'],['chicken','🍗','Chicken'],['beans','🫘','Beans'],['tofu','◻️','Tofu'],['fish','🐟','Fish']];
+const KITCHEN_EXTRAS=[['ice','🧊','Ice','#cbeaff'],['water','💧','Water','#d2efff'],['cream','🍦','Ice cream','#fff0ca'],['cocoa','🍫','Chocolate','#926347'],['honey','🍯','Honey','#e6b14a'],['jam','🫙','Jam'],['butter','🧈','Butter']];
+const KITCHEN_INGREDIENTS=Object.fromEntries([...KITCHEN_FRUITS,...KITCHEN_VEG,...KITCHEN_GRAINS,...KITCHEN_DAIRY,...KITCHEN_EXTRAS].map(x=>[x[0],{id:x[0],emoji:x[1],name:x[2],color:x[3]||'#c8b183'}]));
+const KITCHEN_CATEGORIES=[['fruit','🍓 Fruits',KITCHEN_FRUITS],['veg','🥦 Vegetables',KITCHEN_VEG],['grains','🍞 Bread & grains',KITCHEN_GRAINS],['dairy','🧀 Dairy & protein',KITCHEN_DAIRY],['extras','🍯 Extras',KITCHEN_EXTRAS]];
+const READY_DRINKS=[{id:'orange',name:'Orange juice',emoji:'🍊',color:'#f6a528'},{id:'apple',name:'Apple juice',emoji:'🍎',color:'#e7af46'},{id:'water',name:'Water',emoji:'💧',color:'#b4e5fa'},{id:'milk',name:'Milk',emoji:'🥛',color:'#fff6db'},{id:'lemonade',name:'Lemonade',emoji:'🍋',color:'#f9dd73'},{id:'grape',name:'Grape juice',emoji:'🍇',color:'#9468c4'},{id:'cocoa',name:'Hot chocolate',emoji:'🍫',color:'#986747'},{id:'icedtea',name:'Iced tea',emoji:'🧋',color:'#c88f50'}];
+const BLEND_TYPES={juice:{name:'Fruit juice',label:'🍊 Make my own fruit juice',extra:['water','ice'],requires:'fruit'},milkshake:{name:'Milkshake',label:'🥛 Milkshake',extra:['milk','cream','cocoa','honey','ice'],requires:'milk'},smoothie:{name:'Smoothie',label:'🍓 Smoothie',extra:['milk','yogurt','water','honey','ice'],requires:'fruit'},slushie:{name:'Slushie',label:'🧊 Slushie',extra:['ice','water','honey'],requires:'ice'}};
+const KITCHEN_VESSELS=[['glass','🥛 Glass'],['cup','☕ Cup']];
+const KITCHEN_LIMIT=24;
+const creativeKitchens=new Map();
+let kitchenMode='recipes';
+function newReadyDrink(){return {drink:null,vessel:null,phase:'choose'};}
+function newOwnFood(){return {category:'fruit',ingredients:[],phase:'add'};}
+function newBlendDrink(){return {vessel:null,type:null,ingredients:[],phase:'choose',progress:0,color:null};}
+function creativeKitchen(){if(!creativeKitchens.has(selectedHome))creativeKitchens.set(selectedHome,{kind:null,ready:newReadyDrink(),food:newOwnFood(),blend:newBlendDrink(),table:[]});return creativeKitchens.get(selectedHome);}
+function kitchenTabs(cont,items,selected,choose,disabled=false){
+ $(cont).replaceChildren(...items.map(([id,label])=>{const b=activityButton(label,id===selected,()=>choose(id));b.disabled=disabled;return b;}));
+}
+function kitchenPantry(cont,ids,disabled,onAdd){
+ $(cont).replaceChildren(...ids.map(id=>{const v=KITCHEN_INGREDIENTS[id],b=document.createElement('button');b.type='button';b.disabled=disabled;b.setAttribute('aria-label','Add '+v.name);const e=document.createElement('span');e.setAttribute('aria-hidden','true');e.textContent=v.emoji;b.append(e,document.createTextNode(v.name));b.onclick=()=>onAdd(id);return b;}));
+}
+function kitchenAdded(cont,ingredients,locked,onRemove){
+ const counts=new Map();ingredients.forEach(id=>counts.set(id,(counts.get(id)||0)+1));
+ if(!counts.size){$(cont).textContent='Nothing added yet.';return;}
+ $(cont).replaceChildren(...[...counts].map(([id,n])=>{const v=KITCHEN_INGREDIENTS[id],b=document.createElement('button');b.type='button';b.disabled=locked;b.textContent=v.emoji+' '+v.name+(n>1?' ×'+n:'')+(locked?'':' −');b.setAttribute('aria-label','Remove one '+v.name);b.onclick=()=>onRemove(id);return b;}));
+}
+function removeKitchenIngredient(items,id){const i=items.lastIndexOf(id);if(i>=0)items.splice(i,1);}
+function kitchenTableBase(c,heading){
+ c.fillStyle='#f5ece0';c.fillRect(0,0,600,340);
+ for(let y=0;y<150;y+=39){houseLine(c,0,y,600,y,'#e1d2be',1.4);for(let x=(y/39)%2*58;x<600;x+=116)houseLine(c,x,y,x,y+39,'#e1d2be',1.4);}
+ c.fillStyle='#dcb78c';c.fillRect(0,145,600,195);
+ for(let y=152;y<340;y+=35)houseLine(c,0,y,600,y,'#b38d68',1.3);
+ c.font='bold 22px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#674e3a';c.fillText(heading,300,25);
+}
+function paintKitchenVessel(c,x,y,vessel,fill=null,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ ellipse(c,0,6,60,13,'#9a74583c');
+ if(vessel==='cup'){
+  // A large ceramic mug with an open top and a visible colored drink.
+  c.beginPath();c.arc(44,-46,27,-Math.PI/2,Math.PI/2);c.lineWidth=13;c.strokeStyle='#557e9c';c.stroke();c.lineWidth=8;c.strokeStyle='#b7ddf0';c.stroke();
+  houseRect(c,-50,-105,100,108,'#b7ddf0','#658aa2',17);
+  houseRect(c,-44,-101,88,14,'#e4f7fb',null,7);
+  ellipse(c,0,-103,45,13,fill||'#f7fcff');ellipse(c,0,-103,43,11,fill||'#e5f1f8');
+  c.fillStyle='#fff9';c.fillRect(-39,-82,9,61);
+ }else{
+  const shape=[[-49,-112],[49,-112],[38,-7],[26,0],[-26,0],[-38,-7]];
+  path(c,shape,'#e9fbff85','#648da2',3);
+  if(fill){path(c,[[-43,-87],[43,-87],[34,-9],[25,-5],[-25,-5],[-34,-9]],fill);ellipse(c,0,-87,43,8,shadeFisher(fill,.20));}
+  ellipse(c,0,-112,49,10,'#eaffff80');c.beginPath();c.ellipse(0,-112,49,10,0,0,Math.PI*2);c.strokeStyle='#648da2';c.lineWidth=2.4;c.stroke();
+  houseLine(c,-40,-99,-31,-19,'#ffffffa8',6);houseLine(c,35,-91,27,-20,'#cfeaf3b0',3);
+ }
+ c.restore();
+}
+function paintKitchenPlate(c,x,y,ids,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ ellipse(c,0,8,167,74,'#a07d5c44');ellipse(c,0,0,165,73,'#fefcf7');ellipse(c,0,-3,141,55,'#e3efe8');
+ const count=ids.length,positions=count<=8?count:Math.min(count,18),radius=positions<4?48:100;
+ c.textAlign='center';c.textBaseline='middle';c.font=(count>8?39:54)+'px sans-serif';
+ for(let i=0;i<positions;i++){let a=i*2.39996,n=positions===1?0:Math.sqrt(i/(positions-1));c.fillText(KITCHEN_INGREDIENTS[ids[i]]?.emoji||'🍽️',Math.cos(a)*radius*n,Math.sin(a)*35*n-5);}
+ if(count>18){c.font='bold 17px system-ui';c.fillStyle='#28564c';c.fillText('+'+(count-18),112,37);}
+ c.restore();
+}
+function drawReadyKitchenDrink(){
+ const s=creativeKitchen().ready,d=READY_DRINKS.find(v=>v.id===s.drink),c=$('homeDrinkCanvas').getContext('2d');
+ kitchenTableBase(c,d?d.name:'Choose a drink');
+ if(d&&s.phase==='choose'){
+  houseRect(c,115,92,124,183,d.color,'#9b886d',13);houseRect(c,120,83,113,26,'#f6f5e8','#9b886d',7);houseRect(c,129,136,96,87,'#fffaf0',null,9);
+  c.textAlign='center';c.font='44px sans-serif';c.fillText(d.emoji,177,171);c.font='bold 15px system-ui';c.fillStyle='#614b39';c.fillText(d.name,177,209);
+ }
+ if(s.vessel)paintKitchenVessel(c,s.phase==='choose'?400:300,277,s.vessel,s.phase==='choose'?null:d?.color,1.35);
+ if(s.phase==='served'){c.font='bold 18px system-ui';c.fillStyle='#28564c';c.fillText('On your table!',300,310);}
+}
+function renderReadyKitchenDrink(){
+ const k=creativeKitchen(),s=k.ready,on=s.phase==='choose';
+ kitchenTabs('homeDrinkChoices',READY_DRINKS.map(d=>[d.id,d.emoji+' '+d.name]),s.drink,id=>{s.drink=id;renderReadyKitchenDrink();},!on);
+ kitchenTabs('homeDrinkVessels',KITCHEN_VESSELS,s.vessel,id=>{s.vessel=id;renderReadyKitchenDrink();},!on);
+ $('homeDrinkStatus').textContent=s.phase==='served'?'Your drink is on the table!':s.phase==='poured'?'Your drink is ready. Set it on the table!':!s.drink?'Choose a drink.':!s.vessel?'Choose a glass or cup.':'Ready to pour!';
+ $('homeDrinkPour').disabled=!on||!s.drink||!s.vessel;$('homeDrinkPour').textContent='Pour into '+(s.vessel||'cup');
+ $('homeDrinkServe').disabled=s.phase!=='poured';$('homeDrinkServe').textContent=s.phase==='served'?'On the table!':'Set on the table';
+ drawReadyKitchenDrink();
+}
+function renderOwnKitchenFood(){
+ const s=creativeKitchen().food,open=s.phase==='add';
+ kitchenTabs('homeFoodCategories',KITCHEN_CATEGORIES.map(x=>[x[0],x[1]]),s.category,id=>{s.category=id;renderOwnKitchenFood();},!open);
+ const cat=KITCHEN_CATEGORIES.find(x=>x[0]===s.category);
+ kitchenPantry('homeFoodPantry',cat[2].map(x=>x[0]),!open||s.ingredients.length>=KITCHEN_LIMIT,id=>{s.ingredients.push(id);renderOwnKitchenFood();});
+ kitchenAdded('homeFoodAdded',s.ingredients,!open,id=>{removeKitchenIngredient(s.ingredients,id);renderOwnKitchenFood();});
+ $('homeOwnFoodFinish').disabled=!open||!s.ingredients.length;
+ $('homeOwnFoodServe').disabled=s.phase!=='finished';$('homeOwnFoodServe').textContent=s.phase==='served'?'On the table!':'Set on the table';
+ $('homeOwnFoodStatus').textContent=s.phase==='served'?'Your own creation is on the table!':s.phase==='finished'?'Your creation is ready! Set it on the table.':s.ingredients.length===KITCHEN_LIMIT?'Your plate is full! Finish your food or remove an ingredient.':'Tap ingredients to add them to your plate. '+s.ingredients.length+' added.';
+ const c=$('homeOwnFoodCanvas').getContext('2d');kitchenTableBase(c,s.phase==='served'?'My food is on the table':s.phase==='finished'?'My food is ready':'Make my own food');
+ paintKitchenPlate(c,300,218,s.ingredients,1.38);
+}
+function kitchenBlendColor(s){
+ let list=s.ingredients.filter(id=>id!=='ice'&&id!=='water').map(id=>KITCHEN_INGREDIENTS[id].color);
+ if(!list.length)list=['#d2efff'];
+ let channels=[0,0,0];list.forEach(hex=>[1,3,5].forEach((p,i)=>channels[i]+=parseInt(hex.slice(p,p+2),16)));
+ return '#'+channels.map(v=>Math.round(v/list.length).toString(16).padStart(2,'0')).join('');
+}
+function blendReady(s){
+ if(!s.vessel||!s.type||!s.ingredients.length||s.phase!=='choose')return false;
+ const fruit=s.ingredients.some(id=>KITCHEN_FRUITS.some(f=>f[0]===id));
+ if(s.type==='milkshake')return s.ingredients.includes('milk')||s.ingredients.includes('cream');
+ if(s.type==='slushie')return fruit&&s.ingredients.includes('ice');
+ return fruit;
+}
+function drawKitchenBlender(){
+ const s=creativeKitchen().blend,c=$('homeBlendCanvas').getContext('2d'),full=['blended','poured','served'].includes(s.phase),blending=s.phase==='blending',poured=s.phase==='poured'||s.phase==='served';
+ kitchenTableBase(c,s.type?BLEND_TYPES[s.type].name:'My own drink');
+ if(s.phase==='served'){paintKitchenVessel(c,300,278,s.vessel,s.color,1.5);c.font='bold 18px system-ui';c.fillStyle='#28564c';c.fillText('On your table!',300,311);return;}
+ // Blender motor base, clear pitcher, blades, and lid.
+ houseRect(c,116,229,172,69,'#87adae','#436c71',16);ellipse(c,202,263,22,22,'#e2f1ee');ellipse(c,202,263,11,11,blending?'#4ecb84':'#6f9495');
+ houseLine(c,202,263,202+Math.cos(s.progress*20)*8,263+Math.sin(s.progress*20)*8,'#305b4e',3);
+ const jug=[[123,66],[281,66],[263,216],[245,231],[159,231],[141,216]];
+ path(c,jug,'#d9f7fb90','#648da2',3);
+ c.beginPath();c.arc(279,130,36,-Math.PI/2,Math.PI/2);c.strokeStyle='#648da2';c.lineWidth=12;c.stroke();c.strokeStyle='#c5eaf1';c.lineWidth=7;c.stroke();
+ c.save();c.beginPath();jug.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.clip();
+ const color=s.color||kitchenBlendColor(s);
+ if((full&&!poured)||blending){
+  const top=blending?200-121*s.progress:Math.max(86,189-s.ingredients.length*5);
+  c.fillStyle=color;c.fillRect(130,top,150,235-top);ellipse(c,202,top,75,9,shadeFisher(color,.20));
+  if(blending){c.globalAlpha=.55;for(let i=0;i<7;i++){let a=s.progress*40+i*1.4;ellipse(c,202+Math.cos(a)*49,top+10+(Math.sin(a*1.2)+1)*22,4,4,'#fff');}c.globalAlpha=1;}
+ }
+ if(!full){
+  c.font='32px sans-serif';c.textAlign='center';c.textBaseline='middle';
+  let n=Math.min(s.ingredients.length,18);
+  if(blending)c.globalAlpha=Math.max(0,1-s.progress);
+  for(let i=0;i<n;i++){
+   let x=157+(i%3)*44,y=205-Math.floor(i/3)*24;
+   if(blending){const a=i*2.4+s.progress*40;x=202+Math.cos(a)*46;y=147+Math.sin(a+i)*53;}
+   c.fillText(KITCHEN_INGREDIENTS[s.ingredients[i]].emoji,x,y);
+  }c.globalAlpha=1;
+ }
+ houseLine(c,175,218,229,218,'#597c83',4);houseLine(c,189,211,215,224,'#8bb3b7',3);
+ c.restore();
+ houseRect(c,115,52,174,18,'#658e91','#436c71',6);houseRect(c,184,43,36,12,'#537b7d',null,4);
+ houseLine(c,144,85,157,185,'#ffffffb5',5);
+ if(s.vessel)paintKitchenVessel(c,426,277,s.vessel,poured?s.color:null,1.25);
+ else {c.font='bold 17px system-ui';c.fillStyle='#674e3a';c.textAlign='center';c.fillText('Choose a glass or cup',429,214);}
+}
+function renderOwnKitchenDrink(){
+ const s=creativeKitchen().blend,open=s.phase==='choose',spec=BLEND_TYPES[s.type];
+ kitchenTabs('homeBlendVessels',KITCHEN_VESSELS,s.vessel,id=>{s.vessel=id;renderOwnKitchenDrink();},!open);
+ $('homeBlendTypeSection').hidden=!s.vessel;
+ kitchenTabs('homeBlendTypes',Object.entries(BLEND_TYPES).map(([id,x])=>[id,x.label]),s.type,id=>{
+  if(s.type!==id){s.type=id;s.ingredients=id==='milkshake'?['milk']:id==='slushie'?['ice']:[];s.color=null;}
+  renderOwnKitchenDrink();
+ },!open);
+ $('homeBlendIngredientSection').hidden=!spec;
+ kitchenPantry('homeBlendPantry',spec?[...KITCHEN_FRUITS.map(x=>x[0]),...spec.extra]:[],!open||s.ingredients.length>=KITCHEN_LIMIT,id=>{s.ingredients.push(id);renderOwnKitchenDrink();});
+ kitchenAdded('homeBlendAdded',s.ingredients,!open,id=>{removeKitchenIngredient(s.ingredients,id);renderOwnKitchenDrink();});
+ $('homeBlendButton').disabled=!blendReady(s);$('homeBlendButton').textContent=s.phase==='blending'?'Blending…':s.phase==='choose'?'Blend!':'Blended!';
+ $('homeBlendPour').disabled=s.phase!=='blended';$('homeBlendPour').textContent='Pour into '+(s.vessel||'cup');
+ $('homeBlendServe').disabled=s.phase!=='poured';$('homeBlendServe').textContent=s.phase==='served'?'On the table!':'Set on the table';
+ $('homeBlendReset').disabled=s.phase==='blending';$('homeBlendProgress').hidden=s.phase!=='blending';$('homeBlendProgress').value=s.progress;
+ $('homeBlendStatus').textContent=s.phase==='served'?'Your special drink is on the table!':s.phase==='poured'?'Your '+spec.name.toLowerCase()+' is in the '+s.vessel+'. Set it on the table!':s.phase==='blended'?'All blended! Pour your drink into the '+s.vessel+'.':s.phase==='blending'?'Whirr! Mixing your ingredients…':!s.vessel?'First choose your glass or cup.':!spec?'What kind of drink would you like to blend?':s.ingredients.length===KITCHEN_LIMIT?'Your blender is full! Tap Blend.':blendReady(s)?s.ingredients.length+' ingredients ready. Add more or tap Blend!':spec.requires==='milk'?'Add milk or ice cream to make a milkshake.':spec.requires==='ice'?'Add ice and at least one fruit.':'Add any fruit you like to the blender.';
+ drawKitchenBlender();
+}
+function kitchenIsVisible(home,k,mode){return activeView==='homes'&&homeRoom==='inside'&&homeRoomId==='kitchen'&&selectedHome===home&&creativeKitchen()===k&&kitchenMode===mode;}
+function startKitchenBlend(){
+ const k=creativeKitchen(),s=k.blend,home=selectedHome;if(!blendReady(s))return;
+ s.phase='blending';s.progress=0;s.color=kitchenBlendColor(s);renderOwnKitchenDrink();
+ const start=performance.now();
+ function tick(now){
+  if(k.blend!==s||s.phase!=='blending')return;
+  s.progress=Math.min(1,(now-start)/1800);
+  const shown=kitchenIsVisible(home,k,'create')&&k.kind==='drink';
+  if(s.progress>=1){s.phase='blended';if(shown)renderOwnKitchenDrink();return;}
+  if(shown){$('homeBlendProgress').value=s.progress;drawKitchenBlender();}
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function renderKitchenTable(){
+ const k=creativeKitchen(),box=$('homeTableItems');
+ $('homeTableCount').textContent=k.table.length+' '+(k.table.length===1?'item':'items')+' served';
+ if(!k.table.length){box.innerHTML='<p>Your table is ready. Make some food or a drink and set it here!</p>';return;}
+ box.replaceChildren(...k.table.map((item,index)=>{
+  const tile=document.createElement('div');tile.className='kitchen-table-item';
+  const canvas=document.createElement('canvas');canvas.width=156;canvas.height=120;canvas.setAttribute('aria-hidden','true');const c=canvas.getContext('2d');
+  if(item.kind==='drink')paintKitchenVessel(c,78,105,item.vessel,item.color,.83);
+  else if(item.kind==='food')paintKitchenPlate(c,78,65,item.ingredients,.43);
+  else{c.textAlign='center';c.textBaseline='middle';c.font='64px sans-serif';c.fillText(item.emoji,78,62);}
+  const label=document.createElement('span');label.textContent=item.name;
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Take away';remove.setAttribute('aria-label','Take away '+item.name);remove.onclick=()=>{k.table.splice(index,1);renderKitchenTable();};
+  tile.append(canvas,label,remove);return tile;
+ }));
+}
+function kitchenServe(item){creativeKitchen().table.push(item);renderKitchenTable();}
+function renderKitchen(){
+ const k=creativeKitchen();
+ for(const [id,mode,panel] of [['homeKitchenRecipeTab','recipes','homeKitchenRecipePanel'],['homeKitchenDrinksTab','drinks','homeKitchenDrinkPanel'],['homeKitchenCreateTab','create','homeKitchenCreatePanel']]){
+  const on=kitchenMode===mode,b=$(id);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));$(panel).hidden=!on;
+ }
+ for(const [id,kind,panel] of [['homeCreateFoodTab','food','homeCreateFoodPanel'],['homeCreateDrinkTab','drink','homeCreateDrinkPanel']]){const on=k.kind===kind,b=$(id);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));$(panel).hidden=!on;}
+ $('homeCreatorPrompt').hidden=!!k.kind;
+ if(kitchenMode==='recipes')renderKitchenRecipes();else if(kitchenMode==='drinks')renderReadyKitchenDrink();else if(k.kind==='food')renderOwnKitchenFood();else if(k.kind==='drink')renderOwnKitchenDrink();
+ renderKitchenTable();
+}
+$('homeKitchenRecipeTab').onclick=()=>{kitchenMode='recipes';renderKitchen();};
+$('homeKitchenDrinksTab').onclick=()=>{kitchenMode='drinks';renderKitchen();};
+$('homeKitchenCreateTab').onclick=()=>{kitchenMode='create';renderKitchen();};
+$('homeCreateFoodTab').onclick=()=>{creativeKitchen().kind='food';renderKitchen();};
+$('homeCreateDrinkTab').onclick=()=>{creativeKitchen().kind='drink';renderKitchen();};
+$('homeRecipeServe').onclick=()=>{const s=kitchenState(),r=HOME_RECIPES[s.recipe];if(!r||s.stage!==2||s.served)return;s.served=true;kitchenServe({kind:'recipe',name:r.name,emoji:r.emoji});renderKitchen();};
+$('homeDrinkPour').onclick=()=>{const s=creativeKitchen().ready;if(s.phase!=='choose'||!s.drink||!s.vessel)return;s.phase='poured';renderReadyKitchenDrink();};
+$('homeDrinkServe').onclick=()=>{const s=creativeKitchen().ready,d=READY_DRINKS.find(v=>v.id===s.drink);if(s.phase!=='poured'||!d)return;s.phase='served';kitchenServe({kind:'drink',name:d.name,vessel:s.vessel,color:d.color});renderReadyKitchenDrink();};
+$('homeDrinkReset').onclick=()=>{creativeKitchen().ready=newReadyDrink();renderReadyKitchenDrink();};
+$('homeOwnFoodFinish').onclick=()=>{const s=creativeKitchen().food;if(s.phase==='add'&&s.ingredients.length){s.phase='finished';renderOwnKitchenFood();}};
+$('homeOwnFoodServe').onclick=()=>{const s=creativeKitchen().food;if(s.phase!=='finished')return;s.phase='served';kitchenServe({kind:'food',name:'My own food',ingredients:s.ingredients.slice()});renderOwnKitchenFood();};
+$('homeOwnFoodReset').onclick=()=>{creativeKitchen().food=newOwnFood();renderOwnKitchenFood();};
+$('homeBlendButton').onclick=startKitchenBlend;
+$('homeBlendPour').onclick=()=>{const s=creativeKitchen().blend;if(s.phase==='blended'){s.phase='poured';renderOwnKitchenDrink();}};
+$('homeBlendServe').onclick=()=>{const s=creativeKitchen().blend;if(s.phase!=='poured')return;s.phase='served';kitchenServe({kind:'drink',name:'My '+BLEND_TYPES[s.type].name.toLowerCase(),vessel:s.vessel,color:s.color});renderOwnKitchenDrink();};
+$('homeBlendReset').onclick=()=>{let k=creativeKitchen();if(k.blend.phase==='blending')return;k.blend=newBlendDrink();renderOwnKitchenDrink();};
 // Sleep is a pretend bedroom activity, separate from fishing health.
 let homeSleeping=false;
 function drawHomeBedroom(){
@@ -4474,7 +4767,7 @@ function syncHomeActivities(){
  if(room!=='living'){pauseCoveTV();stopTVStudioPreview();}
  for(const b of document.querySelectorAll('[data-home-room]')){const on=b.dataset.homeRoom===room;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
  $('homeMapRoomLabel').textContent=HOME_ROOMS[homeRoomId].name+' floor map';
- const panels={bedroom:['homeBedroomActivity','🛏️ Sleep on the bed'],kitchen:['homeKitchenActivity','🍳 Cook food'],bathroom:['homeBathActivity','🪥 Brush teeth or braces'],living:['homeTVActivity','📺 Watch TV']};
+ const panels={bedroom:['homeBedroomActivity','🛏️ Sleep on the bed'],kitchen:['homeKitchenActivity','🍳 Food & drinks'],bathroom:['homeBathActivity','🪥 Brush teeth or braces'],living:['homeTVActivity','📺 Watch TV']};
  for(const [id,[panel]] of Object.entries(panels))$(panel).hidden=room!==id;
  $('homeActivities').hidden=!panels[room];$('homeActivityJump').hidden=!panels[room];
  if(panels[room])$('homeActivityJump').textContent=panels[room][1];
